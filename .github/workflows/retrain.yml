@@ -1,0 +1,53 @@
+name: Retrain KickCoach ML Model Parameters
+
+on:
+  push:
+    paths:
+      - 'data/*.csv'
+      - 'data/**/*.csv'
+      - 'train.py'
+  workflow_dispatch:
+
+concurrency:
+  group: retrain-model-params
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'train.py'
+
+      - name: Install ML dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas numpy scikit-learn
+
+      - name: Run supervised learning pipeline
+        run: python train.py
+
+      - name: Commit and push updated model_params.json
+        run: |
+          if git diff --quiet model_params.json; then
+            echo "Keine Änderung an model_params.json – kein Commit erforderlich."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add model_params.json
+          git commit -m "chore(ml): auto-update model_params.json [skip ci]"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"

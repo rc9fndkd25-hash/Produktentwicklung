@@ -1,0 +1,788 @@
+{
+  "schema_version": "4.0.0",
+  "trained_at": "2026-11-30T00:00:00Z",
+  "training_mode": "physics_cold_start",
+  "min_samples_full_ml": 25,
+  "sample_counts_per_technique": {
+    "Vollspann": 0,
+    "Flatterball": 0,
+    "Innenseite-Effet": 0,
+    "Aussenrist": 0,
+    "Chip": 0,
+    "Top-Spin": 0
+  },
+  "default_power_reference": {
+    "v_max_mps": 30.0,
+    "v_treff_max_mps": 23.0,
+    "a_peak_max_g": 86.0
+  },
+  "techniques": {
+    "Vollspann": {
+      "label": "Vollspann (Kraftstoß)",
+      "blend_alpha": 0.0,
+      "features": {
+        "v_ball_rel": {
+          "mode": "maximize",
+          "target_min": 0.88,
+          "target_max": 1.05,
+          "tolerance_outer": 0.35,
+          "weight": 0.24,
+          "unit": "x Max",
+          "label": "Relative Schusshärte"
+        },
+        "Q_omega": {
+          "mode": "sweet_spot",
+          "target_min": 0.75,
+          "target_max": 0.83,
+          "tolerance_outer": 0.14,
+          "weight": 0.2,
+          "unit": "-",
+          "label": "Drehraten-Erhaltung (Steifigkeit)"
+        },
+        "dtheta_norm": {
+          "mode": "minimize",
+          "target_min": 0.0,
+          "target_max": 0.22,
+          "tolerance_outer": 0.2,
+          "weight": 0.16,
+          "unit": "°/(m/s)",
+          "label": "Sprunggelenk-Stabilität (Wegknicken)"
+        },
+        "psi_n_deg": {
+          "mode": "sweet_spot",
+          "target_min": -10.0,
+          "target_max": 10.0,
+          "tolerance_outer": 25.0,
+          "weight": 0.14,
+          "unit": "°",
+          "label": "Frontaler Treffwinkel"
+        },
+        "theta_ft_deg": {
+          "mode": "sweet_spot",
+          "target_min": 50.0,
+          "target_max": 75.0,
+          "tolerance_outer": 28.0,
+          "weight": 0.14,
+          "unit": "°",
+          "label": "Durchschwungwinkel"
+        },
+        "tau_half_ms": {
+          "mode": "sweet_spot",
+          "target_min": 65.0,
+          "target_max": 88.0,
+          "tolerance_outer": 30.0,
+          "weight": 0.06,
+          "unit": "ms",
+          "label": "Brems-Halbwertszeit"
+        },
+        "alpha_rel_s1": {
+          "mode": "maximize",
+          "target_min": 0.8,
+          "target_max": 4.0,
+          "tolerance_outer": 1.4,
+          "weight": 0.06,
+          "unit": "1/s",
+          "label": "Beschleunigungszug im Treffpunkt"
+        }
+      },
+      "height_overrides": {
+        "low": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -66.0,
+            "target_max": -53.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.1
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -11.0,
+            "target_max": -4.0,
+            "tolerance_outer": 10.0,
+            "weight": 0.1
+          }
+        },
+        "mid": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -53.0,
+            "target_max": -39.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.1
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -17.0,
+            "target_max": -9.0,
+            "tolerance_outer": 10.0,
+            "weight": 0.1
+          }
+        },
+        "high": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -39.0,
+            "target_max": -25.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.1
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -26.0,
+            "target_max": -15.0,
+            "tolerance_outer": 12.0,
+            "weight": 0.1
+          }
+        }
+      },
+      "cap_rules": [
+        {
+          "feature": "psi_n_deg",
+          "op": "abs_gt",
+          "threshold": 32.0,
+          "max_score": 60.0,
+          "reason": "Kein frontaler Vollspann-Kontakt (stark seitlicher Treffwinkel)"
+        },
+        {
+          "feature": "Q_omega",
+          "op": "lt",
+          "threshold": 0.62,
+          "max_score": 65.0,
+          "reason": "Sprunggelenk beim Kontakt zu weich nachgegeben"
+        }
+      ]
+    },
+    "Flatterball": {
+      "label": "Flatterball (Knuckleball)",
+      "blend_alpha": 0.0,
+      "features": {
+        "E_tan": {
+          "mode": "minimize",
+          "target_min": 0.0,
+          "target_max": 0.04,
+          "tolerance_outer": 0.12,
+          "weight": 0.26,
+          "unit": "-",
+          "label": "Tangentiales Scherverhältnis (Spin-Freiheit)"
+        },
+        "Q_omega": {
+          "mode": "maximize",
+          "target_min": 0.81,
+          "target_max": 0.92,
+          "tolerance_outer": 0.12,
+          "weight": 0.18,
+          "unit": "-",
+          "label": "Drehraten-Erhaltung (Steifigkeit)"
+        },
+        "dtheta_norm": {
+          "mode": "minimize",
+          "target_min": 0.0,
+          "target_max": 0.09,
+          "tolerance_outer": 0.14,
+          "weight": 0.16,
+          "unit": "°/(m/s)",
+          "label": "Sprunggelenk-Stabilität (Maximale Verriegelung)"
+        },
+        "theta_ft_deg": {
+          "mode": "sweet_spot",
+          "target_min": 15.0,
+          "target_max": 28.0,
+          "tolerance_outer": 20.0,
+          "weight": 0.16,
+          "unit": "°",
+          "label": "Kurzer Durchschwungwinkel (Punch-Stopp)"
+        },
+        "tau_half_ms": {
+          "mode": "sweet_spot",
+          "target_min": 28.0,
+          "target_max": 47.0,
+          "tolerance_outer": 22.0,
+          "weight": 0.1,
+          "unit": "ms",
+          "label": "Brems-Halbwertszeit (Abruptes Abstoppen)"
+        },
+        "alpha_rel_s1": {
+          "mode": "maximize",
+          "target_min": 1.6,
+          "target_max": 4.5,
+          "tolerance_outer": 1.5,
+          "weight": 0.06,
+          "unit": "1/s",
+          "label": "Peitschen-Beschleunigungszug"
+        },
+        "v_ball_rel": {
+          "mode": "maximize",
+          "target_min": 0.84,
+          "target_max": 1.05,
+          "tolerance_outer": 0.3,
+          "weight": 0.08,
+          "unit": "x Max",
+          "label": "Relative Schusshärte"
+        }
+      },
+      "height_overrides": {
+        "low": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -65.0,
+            "target_max": -52.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.1
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -11.0,
+            "target_max": -4.0,
+            "tolerance_outer": 10.0,
+            "weight": 0.1
+          }
+        },
+        "mid": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -52.0,
+            "target_max": -38.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.1
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -17.0,
+            "target_max": -9.0,
+            "tolerance_outer": 10.0,
+            "weight": 0.1
+          }
+        },
+        "high": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -38.0,
+            "target_max": -24.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.1
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -26.0,
+            "target_max": -15.0,
+            "tolerance_outer": 12.0,
+            "weight": 0.1
+          }
+        }
+      },
+      "cap_rules": [
+        {
+          "feature": "E_tan",
+          "op": "gt",
+          "threshold": 0.14,
+          "max_score": 55.0,
+          "reason": "Zu viel Eigenrotation für einen Flatterball (Scheranteil zu hoch)"
+        },
+        {
+          "feature": "theta_ft_deg",
+          "op": "gt",
+          "threshold": 42.0,
+          "max_score": 65.0,
+          "reason": "Durchschwung zu lang (kein abrupter Knuckle-Punch-Stopp)"
+        }
+      ]
+    },
+    "Innenseite-Effet": {
+      "label": "Innenseite-Effet (Schlenzer)",
+      "blend_alpha": 0.0,
+      "features": {
+        "E_tan": {
+          "mode": "sweet_spot",
+          "target_min": 0.25,
+          "target_max": 0.45,
+          "tolerance_outer": 0.18,
+          "weight": 0.26,
+          "unit": "-",
+          "label": "Tangentiales Scherverhältnis (Effet-Zug)"
+        },
+        "psi_n_deg": {
+          "mode": "sweet_spot",
+          "target_min": 45.0,
+          "target_max": 82.0,
+          "tolerance_outer": 28.0,
+          "weight": 0.2,
+          "unit": "°",
+          "label": "Innenseiten-Treffwinkel"
+        },
+        "phi_roll_deg": {
+          "mode": "sweet_spot",
+          "target_min": 18.0,
+          "target_max": 45.0,
+          "tolerance_outer": 22.0,
+          "weight": 0.16,
+          "unit": "°",
+          "label": "Schuh-Kippwinkel (Fußöffnung)"
+        },
+        "Q_omega": {
+          "mode": "sweet_spot",
+          "target_min": 0.74,
+          "target_max": 0.83,
+          "tolerance_outer": 0.14,
+          "weight": 0.14,
+          "unit": "-",
+          "label": "Drehraten-Erhaltung (Steifigkeit)"
+        },
+        "theta_ft_deg": {
+          "mode": "sweet_spot",
+          "target_min": 40.0,
+          "target_max": 58.0,
+          "tolerance_outer": 24.0,
+          "weight": 0.12,
+          "unit": "°",
+          "label": "Durchschwungwinkel"
+        },
+        "v_ball_rel": {
+          "mode": "sweet_spot",
+          "target_min": 0.68,
+          "target_max": 0.88,
+          "tolerance_outer": 0.28,
+          "weight": 0.12,
+          "unit": "x Max",
+          "label": "Dosierte Schusshärte"
+        }
+      },
+      "height_overrides": {
+        "low": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -41.0,
+            "target_max": -27.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.1
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -12.0,
+            "target_max": -4.0,
+            "tolerance_outer": 10.0,
+            "weight": 0.1
+          }
+        },
+        "mid": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -27.0,
+            "target_max": -13.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.1
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -20.0,
+            "target_max": -10.0,
+            "tolerance_outer": 10.0,
+            "weight": 0.1
+          }
+        },
+        "high": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -13.0,
+            "target_max": 2.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.1
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -28.0,
+            "target_max": -16.0,
+            "tolerance_outer": 12.0,
+            "weight": 0.1
+          }
+        }
+      },
+      "cap_rules": [
+        {
+          "feature": "psi_n_deg",
+          "op": "lt",
+          "threshold": 22.0,
+          "max_score": 58.0,
+          "reason": "Fuß nicht weit genug geöffnet (kein sauberer Innenseiten-Kontakt)"
+        },
+        {
+          "feature": "E_tan",
+          "op": "lt",
+          "threshold": 0.15,
+          "max_score": 60.0,
+          "reason": "Zu wenig tangentialer Effet-Wischimpuls"
+        }
+      ]
+    },
+    "Aussenrist": {
+      "label": "Aussenrist (Trivela)",
+      "blend_alpha": 0.0,
+      "features": {
+        "E_tan": {
+          "mode": "sweet_spot",
+          "target_min": 0.25,
+          "target_max": 0.45,
+          "tolerance_outer": 0.18,
+          "weight": 0.26,
+          "unit": "-",
+          "label": "Tangentiales Scherverhältnis (Trivela-Drall)"
+        },
+        "psi_n_deg": {
+          "mode": "sweet_spot",
+          "target_min": -72.0,
+          "target_max": -32.0,
+          "tolerance_outer": 26.0,
+          "weight": 0.2,
+          "unit": "°",
+          "label": "Aussenrist-Treffwinkel"
+        },
+        "phi_roll_deg": {
+          "mode": "sweet_spot",
+          "target_min": -40.0,
+          "target_max": -14.0,
+          "tolerance_outer": 20.0,
+          "weight": 0.16,
+          "unit": "°",
+          "label": "Schuh-Kippwinkel (Innenkippung)"
+        },
+        "Q_omega": {
+          "mode": "sweet_spot",
+          "target_min": 0.68,
+          "target_max": 0.78,
+          "tolerance_outer": 0.15,
+          "weight": 0.14,
+          "unit": "-",
+          "label": "Drehraten-Erhaltung (Steifigkeit)"
+        },
+        "theta_ft_deg": {
+          "mode": "sweet_spot",
+          "target_min": 38.0,
+          "target_max": 56.0,
+          "tolerance_outer": 24.0,
+          "weight": 0.12,
+          "unit": "°",
+          "label": "Durchschwungwinkel"
+        },
+        "v_ball_rel": {
+          "mode": "sweet_spot",
+          "target_min": 0.74,
+          "target_max": 0.94,
+          "tolerance_outer": 0.28,
+          "weight": 0.12,
+          "unit": "x Max",
+          "label": "Relative Schusshärte"
+        }
+      },
+      "height_overrides": {
+        "low": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -58.0,
+            "target_max": -44.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.1
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -12.0,
+            "target_max": -4.0,
+            "tolerance_outer": 10.0,
+            "weight": 0.1
+          }
+        },
+        "mid": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -44.0,
+            "target_max": -30.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.1
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -19.0,
+            "target_max": -10.0,
+            "tolerance_outer": 10.0,
+            "weight": 0.1
+          }
+        },
+        "high": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -30.0,
+            "target_max": -16.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.1
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -27.0,
+            "target_max": -16.0,
+            "tolerance_outer": 12.0,
+            "weight": 0.1
+          }
+        }
+      },
+      "cap_rules": [
+        {
+          "feature": "psi_n_deg",
+          "op": "gt",
+          "threshold": -15.0,
+          "max_score": 58.0,
+          "reason": "Kein Aussenrist-Kontakt (Treffpunkt zu mittig oder auf der Innenseite)"
+        },
+        {
+          "feature": "E_tan",
+          "op": "lt",
+          "threshold": 0.15,
+          "max_score": 62.0,
+          "reason": "Zu wenig tangentialer Aussendrall-Impuls"
+        }
+      ]
+    },
+    "Chip": {
+      "label": "Chip (Heber / Lupfer)",
+      "blend_alpha": 0.0,
+      "features": {
+        "Q_omega": {
+          "mode": "sweet_spot",
+          "target_min": 0.55,
+          "target_max": 0.68,
+          "tolerance_outer": 0.16,
+          "weight": 0.2,
+          "unit": "-",
+          "label": "Weiche Drehraten-Erhaltung"
+        },
+        "T_stoss_ms": {
+          "mode": "sweet_spot",
+          "target_min": 10.8,
+          "target_max": 13.5,
+          "tolerance_outer": 2.8,
+          "weight": 0.18,
+          "unit": "ms",
+          "label": "Kontaktzeit (Unterlöffeln)"
+        },
+        "theta_ft_deg": {
+          "mode": "sweet_spot",
+          "target_min": 16.0,
+          "target_max": 30.0,
+          "tolerance_outer": 18.0,
+          "weight": 0.18,
+          "unit": "°",
+          "label": "Kurzer Chip-Durchschwung"
+        },
+        "alpha_n_deg": {
+          "mode": "sweet_spot",
+          "target_min": -34.0,
+          "target_max": -18.0,
+          "tolerance_outer": 14.0,
+          "weight": 0.18,
+          "unit": "°",
+          "label": "Vertikaler Stoßwinkel (Loft)"
+        },
+        "theta_pitch_deg": {
+          "mode": "sweet_spot",
+          "target_min": -26.0,
+          "target_max": 5.0,
+          "tolerance_outer": 22.0,
+          "weight": 0.14,
+          "unit": "°",
+          "label": "Schuh-Neigung (Flacher Keil)"
+        },
+        "v_ball_rel": {
+          "mode": "sweet_spot",
+          "target_min": 0.48,
+          "target_max": 0.68,
+          "tolerance_outer": 0.25,
+          "weight": 0.12,
+          "unit": "x Max",
+          "label": "Dosierte Chip-Härte"
+        }
+      },
+      "height_overrides": {
+        "low": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -31.0,
+            "target_max": -18.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.14
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -22.0,
+            "target_max": -12.0,
+            "tolerance_outer": 12.0,
+            "weight": 0.18
+          }
+        },
+        "mid": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -18.0,
+            "target_max": -4.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.14
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -29.0,
+            "target_max": -18.0,
+            "tolerance_outer": 12.0,
+            "weight": 0.18
+          }
+        },
+        "high": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -4.0,
+            "target_max": 10.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.14
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -38.0,
+            "target_max": -24.0,
+            "tolerance_outer": 14.0,
+            "weight": 0.18
+          }
+        }
+      },
+      "cap_rules": [
+        {
+          "feature": "v_ball_rel",
+          "op": "gt",
+          "threshold": 0.82,
+          "max_score": 58.0,
+          "reason": "Schuss zu hart für einen gefühlvollen Chip"
+        },
+        {
+          "feature": "theta_ft_deg",
+          "op": "gt",
+          "threshold": 42.0,
+          "max_score": 64.0,
+          "reason": "Durchschwung zu weit durchgezogen (kein kurzer Chip-Impuls)"
+        }
+      ]
+    },
+    "Top-Spin": {
+      "label": "Top-Spin (Fallender Dip-Stoß)",
+      "blend_alpha": 0.0,
+      "features": {
+        "E_tan": {
+          "mode": "sweet_spot",
+          "target_min": 0.16,
+          "target_max": 0.32,
+          "tolerance_outer": 0.16,
+          "weight": 0.24,
+          "unit": "-",
+          "label": "Tangentiales Scherverhältnis (Top-Spin-Bürsten)"
+        },
+        "psi_n_deg": {
+          "mode": "sweet_spot",
+          "target_min": -16.0,
+          "target_max": 16.0,
+          "tolerance_outer": 24.0,
+          "weight": 0.16,
+          "unit": "°",
+          "label": "Frontaler Treffwinkel"
+        },
+        "theta_pitch_deg": {
+          "mode": "sweet_spot",
+          "target_min": -58.0,
+          "target_max": -36.0,
+          "tolerance_outer": 18.0,
+          "weight": 0.16,
+          "unit": "°",
+          "label": "Schuh-Neigung (Pitch)"
+        },
+        "theta_ft_deg": {
+          "mode": "sweet_spot",
+          "target_min": 46.0,
+          "target_max": 68.0,
+          "tolerance_outer": 24.0,
+          "weight": 0.16,
+          "unit": "°",
+          "label": "Hochgezogener Durchschwungwinkel"
+        },
+        "Q_omega": {
+          "mode": "sweet_spot",
+          "target_min": 0.74,
+          "target_max": 0.84,
+          "tolerance_outer": 0.14,
+          "weight": 0.14,
+          "unit": "-",
+          "label": "Drehraten-Erhaltung (Steifigkeit)"
+        },
+        "v_ball_rel": {
+          "mode": "maximize",
+          "target_min": 0.82,
+          "target_max": 1.05,
+          "tolerance_outer": 0.3,
+          "weight": 0.14,
+          "unit": "x Max",
+          "label": "Relative Schusshärte"
+        }
+      },
+      "height_overrides": {
+        "low": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -62.0,
+            "target_max": -48.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.16
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -12.0,
+            "target_max": -5.0,
+            "tolerance_outer": 10.0,
+            "weight": 0.1
+          }
+        },
+        "mid": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -50.0,
+            "target_max": -36.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.16
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -19.0,
+            "target_max": -10.0,
+            "tolerance_outer": 10.0,
+            "weight": 0.1
+          }
+        },
+        "high": {
+          "theta_pitch_deg": {
+            "mode": "sweet_spot",
+            "target_min": -38.0,
+            "target_max": -24.0,
+            "tolerance_outer": 18.0,
+            "weight": 0.16
+          },
+          "alpha_n_deg": {
+            "mode": "sweet_spot",
+            "target_min": -27.0,
+            "target_max": -16.0,
+            "tolerance_outer": 12.0,
+            "weight": 0.1
+          }
+        }
+      },
+      "cap_rules": [
+        {
+          "feature": "E_tan",
+          "op": "lt",
+          "threshold": 0.08,
+          "max_score": 62.0,
+          "reason": "Zu wenig vertikaler Top-Spin-Zug am Ball"
+        }
+      ]
+    }
+  }
+}

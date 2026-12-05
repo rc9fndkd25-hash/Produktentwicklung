@@ -2,12 +2,12 @@
 """KickCoach v4.1 – Supervised-Learning- & Auto-Kalibrierungs-Pipeline (train.py).
 
 Liest rekursiv alle 45-Spalten-Validierungs-CSVs unter data/**/*.csv ein,
-spiegelt Linksfuß-Schüsse auf den Referenzfuß 'right', normiert Kraftwerte
-konsistent pro (player_id, foot), schätzt orthogonale Feature-Gewichte über
-GroupKFold(player_id) + Permutation Importance und aktualisiert model_params.json
-mit weichem Kaltstart-Blending (alpha = min(1.0, n / 25.0)) für die 6
-Basis-Techniken sowie dynamischer Erkennung selbst erstellter Schusstechniken
-ab n >= 20 validen Schüssen.
+ignoriert etwaige veraltete 'Chip'-Altzeilen defensiv, spiegelt Linksfuß-Schüsse
+auf den Referenzfuß 'right', normiert Kraftwerte konsistent pro (player_id, foot),
+schätzt orthogonale Feature-Gewichte über GroupKFold(player_id) + Permutation
+Importance und aktualisiert model_params.json mit weichem Kaltstart-Blending
+(alpha = min(1.0, n / 25.0)) für die 5 nativen Zieltechniken sowie dynamischer
+Erkennung selbst erstellter Schusstechniken ab n >= 20 validen Schüssen.
 """
 
 from __future__ import annotations
@@ -25,14 +25,20 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.inspection import permutation_importance
 from sklearn.model_selection import GroupKFold, KFold
 
-SCHEMA_VERSION = "4.0.0"
-COLD_START_TIMESTAMP = "2026-11-30T00:00:00Z"
+SCHEMA_VERSION = "4.1.0"
+COLD_START_TIMESTAMP = "2026-12-02T00:00:00Z"
 MIN_SAMPLES_FULL_ML = 25
 MIN_SAMPLES_BLEND_START = 5
 MIN_CUSTOM_VALIDATION_SHOTS = 20
 WEIGHT_FLOOR = 0.03
 
-# Verbindliches 45-Spalten-CSV-Schema (Abschnitt 5.2 & Spezifikation 1)
+DEFAULT_POWER_REFERENCE: dict[str, float] = {
+    "v_max_mps": 29.5,
+    "v_treff_max_mps": 22.0,
+    "a_peak_max_g": 72.0,
+}
+
+# Verbindliches 45-Spalten-CSV-Schema (100 % unverändert)
 REQUIRED_CSV_COLUMNS: list[str] = [
     "shot_id",
     "timestamp_ms",
@@ -98,14 +104,21 @@ CORE_NUMERIC_COLUMNS: list[str] = [
     "tau_half_ms",
 ]
 
-BASE_TECHNIQUES: list[str] = [
+CANONICAL_TECHNIQUES: list[str] = [
     "Vollspann",
     "Flatterball",
     "Innenseite-Effet",
     "Aussenrist",
-    "Chip",
     "Top-Spin",
 ]
+BASE_TECHNIQUES: list[str] = CANONICAL_TECHNIQUES
+
+# Entfallene Alt-Technik (defensiv beim CSV-Import ignorieren, niemals als Custom-Technik lernen)
+DEPRECATED_TECHNIQUES: set[str] = {
+    "chip",
+    "heber",
+    "lupfer",
+}
 
 TECHNIQUE_ALIASES: dict[str, str] = {
     "vollspann": "Vollspann",
@@ -122,16 +135,13 @@ TECHNIQUE_ALIASES: dict[str, str] = {
     "aussenrist": "Aussenrist",
     "außenrist": "Aussenrist",
     "trivela": "Aussenrist",
-    "chip": "Chip",
-    "heber": "Chip",
-    "lupfer": "Chip",
     "top-spin": "Top-Spin",
     "topspin": "Top-Spin",
     "top_spin": "Top-Spin",
     "dip": "Top-Spin",
 }
 
-# 9 orthogonale Kern-Kennwerte für dynamische Custom-Techniken (Spezifikation 2)
+# 9 orthogonale Kern-Kennwerte für dynamische Custom-Techniken
 CUSTOM_TECHNIQUE_FEATURES: list[str] = [
     "E_tan",
     "psi_n_deg",
@@ -212,18 +222,14 @@ CUSTOM_FEATURE_META: dict[str, dict[str, Any]] = {
 
 
 def build_cold_start_params() -> dict[str, Any]:
-    """Erzeugt das physikalisch fundierte Kaltstart-Gehirn (Abschnitt 4.2)."""
+    """Erzeugt die 6660-Hz-MC-validierten Kaltstart-Parameter für die 5 Zieltechniken."""
     return {
         "schema_version": SCHEMA_VERSION,
         "trained_at": COLD_START_TIMESTAMP,
         "training_mode": "physics_cold_start",
         "min_samples_full_ml": MIN_SAMPLES_FULL_ML,
-        "sample_counts_per_technique": {tech: 0 for tech in BASE_TECHNIQUES},
-        "default_power_reference": {
-            "v_max_mps": 30.0,
-            "v_treff_max_mps": 23.0,
-            "a_peak_max_g": 86.0,
-        },
+        "sample_counts_per_technique": {tech: 0 for tech in CANONICAL_TECHNIQUES},
+        "default_power_reference": copy.deepcopy(DEFAULT_POWER_REFERENCE),
         "techniques": {
             "Vollspann": {
                 "label": "Vollspann (Kraftstoß)",
@@ -231,7 +237,7 @@ def build_cold_start_params() -> dict[str, Any]:
                 "features": {
                     "v_ball_rel": {
                         "mode": "maximize",
-                        "target_min": 0.88,
+                        "target_min": 0.85,
                         "target_max": 1.05,
                         "tolerance_outer": 0.35,
                         "weight": 0.24,
@@ -250,7 +256,7 @@ def build_cold_start_params() -> dict[str, Any]:
                     "dtheta_norm": {
                         "mode": "minimize",
                         "target_min": 0.00,
-                        "target_max": 0.22,
+                        "target_max": 0.23,
                         "tolerance_outer": 0.20,
                         "weight": 0.16,
                         "unit": "°/(m/s)",
@@ -267,8 +273,8 @@ def build_cold_start_params() -> dict[str, Any]:
                     },
                     "theta_ft_deg": {
                         "mode": "sweet_spot",
-                        "target_min": 50.0,
-                        "target_max": 75.0,
+                        "target_min": 56.0,
+                        "target_max": 86.0,
                         "tolerance_outer": 28.0,
                         "weight": 0.14,
                         "unit": "°",
@@ -276,16 +282,16 @@ def build_cold_start_params() -> dict[str, Any]:
                     },
                     "tau_half_ms": {
                         "mode": "sweet_spot",
-                        "target_min": 65.0,
-                        "target_max": 88.0,
-                        "tolerance_outer": 30.0,
+                        "target_min": 52.0,
+                        "target_max": 74.0,
+                        "tolerance_outer": 26.0,
                         "weight": 0.06,
                         "unit": "ms",
                         "label": "Brems-Halbwertszeit",
                     },
                     "alpha_rel_s1": {
                         "mode": "maximize",
-                        "target_min": 0.80,
+                        "target_min": 1.10,
                         "target_max": 4.00,
                         "tolerance_outer": 1.40,
                         "weight": 0.06,
@@ -297,33 +303,41 @@ def build_cold_start_params() -> dict[str, Any]:
                     "low": {
                         "theta_pitch_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -66.0,
-                            "target_max": -53.0,
+                            "target_min": -64.0,
+                            "target_max": -50.0,
                             "tolerance_outer": 18.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Schuh-Pitchwinkel",
                         },
                         "alpha_n_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -11.0,
+                            "target_min": -14.0,
                             "target_max": -4.0,
                             "tolerance_outer": 10.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Vertikaler Stoßwinkel",
                         },
                     },
                     "mid": {
                         "theta_pitch_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -53.0,
-                            "target_max": -39.0,
+                            "target_min": -52.0,
+                            "target_max": -38.0,
                             "tolerance_outer": 18.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Schuh-Pitchwinkel",
                         },
                         "alpha_n_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -17.0,
-                            "target_max": -9.0,
-                            "tolerance_outer": 10.0,
+                            "target_min": -22.5,
+                            "target_max": -10.0,
+                            "tolerance_outer": 11.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Vertikaler Stoßwinkel",
                         },
                     },
                     "high": {
@@ -333,13 +347,17 @@ def build_cold_start_params() -> dict[str, Any]:
                             "target_max": -25.0,
                             "tolerance_outer": 18.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Schuh-Pitchwinkel",
                         },
                         "alpha_n_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -26.0,
-                            "target_max": -15.0,
+                            "target_min": -32.0,
+                            "target_max": -17.5,
                             "tolerance_outer": 12.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Vertikaler Stoßwinkel",
                         },
                     },
                 },
@@ -367,11 +385,11 @@ def build_cold_start_params() -> dict[str, Any]:
                     "E_tan": {
                         "mode": "minimize",
                         "target_min": 0.00,
-                        "target_max": 0.04,
+                        "target_max": 0.055,
                         "tolerance_outer": 0.12,
                         "weight": 0.26,
                         "unit": "-",
-                        "label": "Tangentiales Scherverhältnis (Spin-Freiheit)",
+                        "label": "Minimales Effet-Scherverhältnis",
                     },
                     "Q_omega": {
                         "mode": "maximize",
@@ -380,48 +398,48 @@ def build_cold_start_params() -> dict[str, Any]:
                         "tolerance_outer": 0.12,
                         "weight": 0.18,
                         "unit": "-",
-                        "label": "Drehraten-Erhaltung (Steifigkeit)",
+                        "label": "Maximale Gelenkverriegelung",
                     },
                     "dtheta_norm": {
                         "mode": "minimize",
                         "target_min": 0.00,
-                        "target_max": 0.09,
+                        "target_max": 0.095,
                         "tolerance_outer": 0.14,
                         "weight": 0.16,
                         "unit": "°/(m/s)",
-                        "label": "Sprunggelenk-Stabilität (Maximale Verriegelung)",
+                        "label": "Minimales Gelenk-Wegknicken",
                     },
                     "theta_ft_deg": {
                         "mode": "sweet_spot",
-                        "target_min": 15.0,
-                        "target_max": 28.0,
-                        "tolerance_outer": 20.0,
+                        "target_min": 20.0,
+                        "target_max": 36.0,
+                        "tolerance_outer": 18.0,
                         "weight": 0.16,
                         "unit": "°",
-                        "label": "Kurzer Durchschwungwinkel (Punch-Stopp)",
+                        "label": "Kurzer Punch-Durchschwung",
                     },
                     "tau_half_ms": {
                         "mode": "sweet_spot",
-                        "target_min": 28.0,
-                        "target_max": 47.0,
-                        "tolerance_outer": 22.0,
+                        "target_min": 19.0,
+                        "target_max": 34.0,
+                        "tolerance_outer": 20.0,
                         "weight": 0.10,
                         "unit": "ms",
-                        "label": "Brems-Halbwertszeit (Abruptes Abstoppen)",
+                        "label": "Abruptes Abstoppen (Punch)",
                     },
                     "alpha_rel_s1": {
                         "mode": "maximize",
-                        "target_min": 1.60,
+                        "target_min": 1.80,
                         "target_max": 4.50,
                         "tolerance_outer": 1.50,
                         "weight": 0.06,
                         "unit": "1/s",
-                        "label": "Peitschen-Beschleunigungszug",
+                        "label": "Explosiver Zug in den Ball",
                     },
                     "v_ball_rel": {
                         "mode": "maximize",
-                        "target_min": 0.84,
-                        "target_max": 1.05,
+                        "target_min": 0.83,
+                        "target_max": 1.06,
                         "tolerance_outer": 0.30,
                         "weight": 0.08,
                         "unit": "x Max",
@@ -432,33 +450,41 @@ def build_cold_start_params() -> dict[str, Any]:
                     "low": {
                         "theta_pitch_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -65.0,
-                            "target_max": -52.0,
+                            "target_min": -63.0,
+                            "target_max": -49.0,
                             "tolerance_outer": 18.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Schuh-Pitchwinkel",
                         },
                         "alpha_n_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -11.0,
+                            "target_min": -14.0,
                             "target_max": -4.0,
                             "tolerance_outer": 10.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Vertikaler Stoßwinkel",
                         },
                     },
                     "mid": {
                         "theta_pitch_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -52.0,
-                            "target_max": -38.0,
+                            "target_min": -51.0,
+                            "target_max": -37.0,
                             "tolerance_outer": 18.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Schuh-Pitchwinkel",
                         },
                         "alpha_n_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -17.0,
-                            "target_max": -9.0,
-                            "tolerance_outer": 10.0,
+                            "target_min": -22.5,
+                            "target_max": -10.0,
+                            "tolerance_outer": 11.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Vertikaler Stoßwinkel",
                         },
                     },
                     "high": {
@@ -468,13 +494,17 @@ def build_cold_start_params() -> dict[str, Any]:
                             "target_max": -24.0,
                             "tolerance_outer": 18.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Schuh-Pitchwinkel",
                         },
                         "alpha_n_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -26.0,
-                            "target_max": -15.0,
+                            "target_min": -32.0,
+                            "target_max": -17.5,
                             "tolerance_outer": 12.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Vertikaler Stoßwinkel",
                         },
                     },
                 },
@@ -484,14 +514,14 @@ def build_cold_start_params() -> dict[str, Any]:
                         "op": "gt",
                         "threshold": 0.14,
                         "max_score": 55.0,
-                        "reason": "Zu viel Eigenrotation für einen Flatterball (Scheranteil zu hoch)",
+                        "reason": "Zu viel Effet/Brush – Ball rotiert statt zu flattern",
                     },
                     {
                         "feature": "theta_ft_deg",
                         "op": "gt",
-                        "threshold": 42.0,
+                        "threshold": 44.0,
                         "max_score": 65.0,
-                        "reason": "Durchschwung zu lang (kein abrupter Knuckle-Punch-Stopp)",
+                        "reason": "Durchschwung zu lang – kein trockener Knuckle-Stopp",
                     },
                 ],
             },
@@ -501,30 +531,30 @@ def build_cold_start_params() -> dict[str, Any]:
                 "features": {
                     "E_tan": {
                         "mode": "sweet_spot",
-                        "target_min": 0.25,
-                        "target_max": 0.45,
+                        "target_min": 0.22,
+                        "target_max": 0.42,
                         "tolerance_outer": 0.18,
                         "weight": 0.26,
                         "unit": "-",
-                        "label": "Tangentiales Scherverhältnis (Effet-Zug)",
+                        "label": "Effet-Scherverhältnis (Seitschnitt)",
                     },
                     "psi_n_deg": {
                         "mode": "sweet_spot",
-                        "target_min": 45.0,
-                        "target_max": 82.0,
-                        "tolerance_outer": 28.0,
+                        "target_min": 48.0,
+                        "target_max": 76.0,
+                        "tolerance_outer": 26.0,
                         "weight": 0.20,
                         "unit": "°",
-                        "label": "Innenseiten-Treffwinkel",
+                        "label": "Geöffneter Innenrist-Winkel",
                     },
                     "phi_roll_deg": {
                         "mode": "sweet_spot",
-                        "target_min": 18.0,
-                        "target_max": 45.0,
+                        "target_min": 21.0,
+                        "target_max": 44.0,
                         "tolerance_outer": 22.0,
                         "weight": 0.16,
                         "unit": "°",
-                        "label": "Schuh-Kippwinkel (Fußöffnung)",
+                        "label": "Schuh-Außenkanten-Öffnung (Roll)",
                     },
                     "Q_omega": {
                         "mode": "sweet_spot",
@@ -533,74 +563,86 @@ def build_cold_start_params() -> dict[str, Any]:
                         "tolerance_outer": 0.14,
                         "weight": 0.14,
                         "unit": "-",
-                        "label": "Drehraten-Erhaltung (Steifigkeit)",
+                        "label": "Gelenkführung im Kontakt",
                     },
                     "theta_ft_deg": {
                         "mode": "sweet_spot",
-                        "target_min": 40.0,
-                        "target_max": 58.0,
+                        "target_min": 41.0,
+                        "target_max": 62.0,
                         "tolerance_outer": 24.0,
                         "weight": 0.12,
                         "unit": "°",
-                        "label": "Durchschwungwinkel",
+                        "label": "Geführter Schlenzer-Durchschwung",
                     },
                     "v_ball_rel": {
                         "mode": "sweet_spot",
-                        "target_min": 0.68,
-                        "target_max": 0.88,
-                        "tolerance_outer": 0.28,
+                        "target_min": 0.53,
+                        "target_max": 0.75,
+                        "tolerance_outer": 0.25,
                         "weight": 0.12,
                         "unit": "x Max",
-                        "label": "Dosierte Schusshärte",
+                        "label": "Kontrolliertes Schlenzer-Tempo",
                     },
                 },
                 "height_overrides": {
                     "low": {
                         "theta_pitch_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -41.0,
-                            "target_max": -27.0,
+                            "target_min": -39.0,
+                            "target_max": -25.0,
                             "tolerance_outer": 18.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Schuh-Pitchwinkel",
                         },
                         "alpha_n_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -12.0,
+                            "target_min": -14.0,
                             "target_max": -4.0,
                             "tolerance_outer": 10.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Vertikaler Stoßwinkel",
                         },
                     },
                     "mid": {
                         "theta_pitch_deg": {
                             "mode": "sweet_spot",
                             "target_min": -27.0,
-                            "target_max": -13.0,
+                            "target_max": -12.0,
                             "tolerance_outer": 18.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Schuh-Pitchwinkel",
                         },
                         "alpha_n_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -20.0,
+                            "target_min": -22.5,
                             "target_max": -10.0,
-                            "tolerance_outer": 10.0,
+                            "tolerance_outer": 11.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Vertikaler Stoßwinkel",
                         },
                     },
                     "high": {
                         "theta_pitch_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -13.0,
-                            "target_max": 2.0,
+                            "target_min": -14.0,
+                            "target_max": 1.0,
                             "tolerance_outer": 18.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Schuh-Pitchwinkel",
                         },
                         "alpha_n_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -28.0,
-                            "target_max": -16.0,
+                            "target_min": -32.0,
+                            "target_max": -17.5,
                             "tolerance_outer": 12.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Vertikaler Stoßwinkel",
                         },
                     },
                 },
@@ -610,19 +652,19 @@ def build_cold_start_params() -> dict[str, Any]:
                         "op": "lt",
                         "threshold": 22.0,
                         "max_score": 58.0,
-                        "reason": "Fuß nicht weit genug geöffnet (kein sauberer Innenseiten-Kontakt)",
+                        "reason": "Fuß kaum geöffnet – zu frontal für einen Innenrist-Schlenzer",
                     },
                     {
                         "feature": "E_tan",
                         "op": "lt",
                         "threshold": 0.15,
                         "max_score": 60.0,
-                        "reason": "Zu wenig tangentialer Effet-Wischimpuls",
+                        "reason": "Zu wenig Tangential-Effet am Ball erzeugt",
                     },
                 ],
             },
             "Aussenrist": {
-                "label": "Aussenrist (Trivela)",
+                "label": "Außenrist",
                 "blend_alpha": 0.0,
                 "features": {
                     "E_tan": {
@@ -632,25 +674,25 @@ def build_cold_start_params() -> dict[str, Any]:
                         "tolerance_outer": 0.18,
                         "weight": 0.26,
                         "unit": "-",
-                        "label": "Tangentiales Scherverhältnis (Trivela-Drall)",
+                        "label": "Effet-Scherverhältnis (Außenschnitt)",
                     },
                     "psi_n_deg": {
                         "mode": "sweet_spot",
-                        "target_min": -72.0,
-                        "target_max": -32.0,
+                        "target_min": -68.0,
+                        "target_max": -38.0,
                         "tolerance_outer": 26.0,
                         "weight": 0.20,
                         "unit": "°",
-                        "label": "Aussenrist-Treffwinkel",
+                        "label": "Eingedrehter Außenrist-Winkel",
                     },
                     "phi_roll_deg": {
                         "mode": "sweet_spot",
-                        "target_min": -40.0,
-                        "target_max": -14.0,
+                        "target_min": -41.0,
+                        "target_max": -17.0,
                         "tolerance_outer": 20.0,
                         "weight": 0.16,
                         "unit": "°",
-                        "label": "Schuh-Kippwinkel (Innenkippung)",
+                        "label": "Schuh-Innenkanten-Neigung (Roll)",
                     },
                     "Q_omega": {
                         "mode": "sweet_spot",
@@ -659,12 +701,12 @@ def build_cold_start_params() -> dict[str, Any]:
                         "tolerance_outer": 0.15,
                         "weight": 0.14,
                         "unit": "-",
-                        "label": "Drehraten-Erhaltung (Steifigkeit)",
+                        "label": "Sprunggelenk-Festigkeit",
                     },
                     "theta_ft_deg": {
                         "mode": "sweet_spot",
-                        "target_min": 38.0,
-                        "target_max": 56.0,
+                        "target_min": 40.0,
+                        "target_max": 63.0,
                         "tolerance_outer": 24.0,
                         "weight": 0.12,
                         "unit": "°",
@@ -672,12 +714,159 @@ def build_cold_start_params() -> dict[str, Any]:
                     },
                     "v_ball_rel": {
                         "mode": "sweet_spot",
-                        "target_min": 0.74,
-                        "target_max": 0.94,
-                        "tolerance_outer": 0.28,
+                        "target_min": 0.59,
+                        "target_max": 0.85,
+                        "tolerance_outer": 0.26,
                         "weight": 0.12,
                         "unit": "x Max",
-                        "label": "Relative Schusshärte",
+                        "label": "Relative Außenrist-Schusshärte",
+                    },
+                },
+                "height_overrides": {
+                    "low": {
+                        "theta_pitch_deg": {
+                            "mode": "sweet_spot",
+                            "target_min": -56.0,
+                            "target_max": -41.0,
+                            "tolerance_outer": 18.0,
+                            "weight": 0.10,
+                            "unit": "°",
+                            "label": "Schuh-Pitchwinkel",
+                        },
+                        "alpha_n_deg": {
+                            "mode": "sweet_spot",
+                            "target_min": -14.0,
+                            "target_max": -4.0,
+                            "tolerance_outer": 10.0,
+                            "weight": 0.10,
+                            "unit": "°",
+                            "label": "Vertikaler Stoßwinkel",
+                        },
+                    },
+                    "mid": {
+                        "theta_pitch_deg": {
+                            "mode": "sweet_spot",
+                            "target_min": -43.0,
+                            "target_max": -29.0,
+                            "tolerance_outer": 18.0,
+                            "weight": 0.10,
+                            "unit": "°",
+                            "label": "Schuh-Pitchwinkel",
+                        },
+                        "alpha_n_deg": {
+                            "mode": "sweet_spot",
+                            "target_min": -22.5,
+                            "target_max": -10.0,
+                            "tolerance_outer": 11.0,
+                            "weight": 0.10,
+                            "unit": "°",
+                            "label": "Vertikaler Stoßwinkel",
+                        },
+                    },
+                    "high": {
+                        "theta_pitch_deg": {
+                            "mode": "sweet_spot",
+                            "target_min": -31.0,
+                            "target_max": -17.0,
+                            "tolerance_outer": 18.0,
+                            "weight": 0.10,
+                            "unit": "°",
+                            "label": "Schuh-Pitchwinkel",
+                        },
+                        "alpha_n_deg": {
+                            "mode": "sweet_spot",
+                            "target_min": -32.0,
+                            "target_max": -17.5,
+                            "tolerance_outer": 12.0,
+                            "weight": 0.10,
+                            "unit": "°",
+                            "label": "Vertikaler Stoßwinkel",
+                        },
+                    },
+                },
+                "cap_rules": [
+                    {
+                        "feature": "psi_n_deg",
+                        "op": "gt",
+                        "threshold": -15.0,
+                        "max_score": 58.0,
+                        "reason": "Kein Außenrist-Treffwinkel (Fuß nicht nach innen eingedreht)",
+                    },
+                    {
+                        "feature": "E_tan",
+                        "op": "lt",
+                        "threshold": 0.15,
+                        "max_score": 62.0,
+                        "reason": "Zu wenig seitlicher Schnitt am Ball",
+                    },
+                ],
+            },
+            "Top-Spin": {
+                "label": "Top-Spin (Fallender Dip-Stoß)",
+                "blend_alpha": 0.0,
+                "features": {
+                    "E_tan": {
+                        "mode": "sweet_spot",
+                        "target_min": 0.17,
+                        "target_max": 0.34,
+                        "tolerance_outer": 0.15,
+                        "weight": 0.24,
+                        "unit": "-",
+                        "label": "Aufwärts-Brush (Top-Spin-Übertragung)",
+                    },
+                    "alpha_rel_s1": {
+                        "mode": "maximize",
+                        "target_min": 1.80,
+                        "target_max": 4.20,
+                        "tolerance_outer": 1.50,
+                        "weight": 0.16,
+                        "unit": "1/s",
+                        "label": "Aktiver Aufwärts-Peitschenzug",
+                    },
+                    "psi_n_deg": {
+                        "mode": "sweet_spot",
+                        "target_min": 6.0,
+                        "target_max": 26.0,
+                        "tolerance_outer": 20.0,
+                        "weight": 0.16,
+                        "unit": "°",
+                        "label": "Halbfrontaler Innenspann-Treffwinkel",
+                    },
+                    "v_ball_rel": {
+                        "mode": "sweet_spot",
+                        "target_min": 0.75,
+                        "target_max": 0.98,
+                        "tolerance_outer": 0.28,
+                        "weight": 0.14,
+                        "unit": "x Max",
+                        "label": "Hohe Freistoß-Schusshärte",
+                    },
+                    "Q_omega": {
+                        "mode": "sweet_spot",
+                        "target_min": 0.76,
+                        "target_max": 0.84,
+                        "tolerance_outer": 0.14,
+                        "weight": 0.12,
+                        "unit": "-",
+                        "label": "Verriegeltes Sprunggelenk",
+                    },
+                    "theta_ft_deg": {
+                        "mode": "sweet_spot",
+                        "target_min": 48.0,
+                        "target_max": 72.0,
+                        "tolerance_outer": 24.0,
+                        "weight": 0.10,
+                        "unit": "°",
+                        "label": "Hoher Peitschen-Durchschwung",
+                    },
+                    "phi_roll_deg": {
+                        "mode": "sweet_spot",
+                        "target_min": 1.0,
+                        "target_max": 19.0,
+                        "tolerance_outer": 18.0,
+                        "weight": 0.08,
+                        "unit": "°",
+                        "label": "Leichte Innenspann-Schuhneigung",
                     },
                 },
                 "height_overrides": {
@@ -688,322 +877,105 @@ def build_cold_start_params() -> dict[str, Any]:
                             "target_max": -44.0,
                             "tolerance_outer": 18.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Schuh-Pitchwinkel",
                         },
                         "alpha_n_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -12.0,
+                            "target_min": -14.0,
                             "target_max": -4.0,
                             "tolerance_outer": 10.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Vertikaler Stoßwinkel",
                         },
                     },
                     "mid": {
                         "theta_pitch_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -44.0,
-                            "target_max": -30.0,
+                            "target_min": -46.0,
+                            "target_max": -32.0,
                             "tolerance_outer": 18.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Schuh-Pitchwinkel",
                         },
                         "alpha_n_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -19.0,
+                            "target_min": -22.5,
                             "target_max": -10.0,
-                            "tolerance_outer": 10.0,
+                            "tolerance_outer": 11.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Vertikaler Stoßwinkel",
                         },
                     },
                     "high": {
                         "theta_pitch_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -30.0,
-                            "target_max": -16.0,
+                            "target_min": -34.0,
+                            "target_max": -20.0,
                             "tolerance_outer": 18.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Schuh-Pitchwinkel",
                         },
                         "alpha_n_deg": {
                             "mode": "sweet_spot",
-                            "target_min": -27.0,
-                            "target_max": -16.0,
+                            "target_min": -32.0,
+                            "target_max": -17.5,
                             "tolerance_outer": 12.0,
                             "weight": 0.10,
+                            "unit": "°",
+                            "label": "Vertikaler Stoßwinkel",
                         },
                     },
                 },
                 "cap_rules": [
+                    {
+                        "feature": "E_tan",
+                        "op": "lt",
+                        "threshold": 0.11,
+                        "max_score": 60.0,
+                        "reason": "Zu wenig Aufwärts-Brush am Ball – kaum Top-Spin-Dip erzeugt",
+                    },
                     {
                         "feature": "psi_n_deg",
                         "op": "gt",
-                        "threshold": -15.0,
-                        "max_score": 58.0,
-                        "reason": "Kein Aussenrist-Kontakt (Treffpunkt zu mittig oder auf der Innenseite)",
-                    },
-                    {
-                        "feature": "E_tan",
-                        "op": "lt",
-                        "threshold": 0.15,
+                        "threshold": 40.0,
                         "max_score": 62.0,
-                        "reason": "Zu wenig tangentialer Aussendrall-Impuls",
-                    },
-                ],
-            },
-            "Chip": {
-                "label": "Chip (Heber / Lupfer)",
-                "blend_alpha": 0.0,
-                "features": {
-                    "Q_omega": {
-                        "mode": "sweet_spot",
-                        "target_min": 0.55,
-                        "target_max": 0.68,
-                        "tolerance_outer": 0.16,
-                        "weight": 0.20,
-                        "unit": "-",
-                        "label": "Weiche Drehraten-Erhaltung",
-                    },
-                    "T_stoss_ms": {
-                        "mode": "sweet_spot",
-                        "target_min": 10.8,
-                        "target_max": 13.5,
-                        "tolerance_outer": 2.8,
-                        "weight": 0.18,
-                        "unit": "ms",
-                        "label": "Kontaktzeit (Unterlöffeln)",
-                    },
-                    "theta_ft_deg": {
-                        "mode": "sweet_spot",
-                        "target_min": 16.0,
-                        "target_max": 30.0,
-                        "tolerance_outer": 18.0,
-                        "weight": 0.18,
-                        "unit": "°",
-                        "label": "Kurzer Chip-Durchschwung",
-                    },
-                    "alpha_n_deg": {
-                        "mode": "sweet_spot",
-                        "target_min": -34.0,
-                        "target_max": -18.0,
-                        "tolerance_outer": 14.0,
-                        "weight": 0.18,
-                        "unit": "°",
-                        "label": "Vertikaler Stoßwinkel (Loft)",
-                    },
-                    "theta_pitch_deg": {
-                        "mode": "sweet_spot",
-                        "target_min": -26.0,
-                        "target_max": 5.0,
-                        "tolerance_outer": 22.0,
-                        "weight": 0.14,
-                        "unit": "°",
-                        "label": "Schuh-Neigung (Flacher Keil)",
-                    },
-                    "v_ball_rel": {
-                        "mode": "sweet_spot",
-                        "target_min": 0.48,
-                        "target_max": 0.68,
-                        "tolerance_outer": 0.25,
-                        "weight": 0.12,
-                        "unit": "x Max",
-                        "label": "Dosierte Chip-Härte",
-                    },
-                },
-                "height_overrides": {
-                    "low": {
-                        "theta_pitch_deg": {
-                            "mode": "sweet_spot",
-                            "target_min": -31.0,
-                            "target_max": -18.0,
-                            "tolerance_outer": 18.0,
-                            "weight": 0.14,
-                        },
-                        "alpha_n_deg": {
-                            "mode": "sweet_spot",
-                            "target_min": -22.0,
-                            "target_max": -12.0,
-                            "tolerance_outer": 12.0,
-                            "weight": 0.18,
-                        },
-                    },
-                    "mid": {
-                        "theta_pitch_deg": {
-                            "mode": "sweet_spot",
-                            "target_min": -18.0,
-                            "target_max": -4.0,
-                            "tolerance_outer": 18.0,
-                            "weight": 0.14,
-                        },
-                        "alpha_n_deg": {
-                            "mode": "sweet_spot",
-                            "target_min": -29.0,
-                            "target_max": -18.0,
-                            "tolerance_outer": 12.0,
-                            "weight": 0.18,
-                        },
-                    },
-                    "high": {
-                        "theta_pitch_deg": {
-                            "mode": "sweet_spot",
-                            "target_min": -4.0,
-                            "target_max": 10.0,
-                            "tolerance_outer": 18.0,
-                            "weight": 0.14,
-                        },
-                        "alpha_n_deg": {
-                            "mode": "sweet_spot",
-                            "target_min": -38.0,
-                            "target_max": -24.0,
-                            "tolerance_outer": 14.0,
-                            "weight": 0.18,
-                        },
-                    },
-                },
-                "cap_rules": [
-                    {
-                        "feature": "v_ball_rel",
-                        "op": "gt",
-                        "threshold": 0.82,
-                        "max_score": 58.0,
-                        "reason": "Schuss zu hart für einen gefühlvollen Chip",
+                        "reason": "Fuß zu weit geöffnet – eher weicher Innenrist-Schlenzer als Top-Spin",
                     },
                     {
-                        "feature": "theta_ft_deg",
-                        "op": "gt",
-                        "threshold": 42.0,
-                        "max_score": 64.0,
-                        "reason": "Durchschwung zu weit durchgezogen (kein kurzer Chip-Impuls)",
-                    },
-                ],
-            },
-            "Top-Spin": {
-                "label": "Top-Spin (Fallender Dip-Stoß)",
-                "blend_alpha": 0.0,
-                "features": {
-                    "E_tan": {
-                        "mode": "sweet_spot",
-                        "target_min": 0.16,
-                        "target_max": 0.32,
-                        "tolerance_outer": 0.16,
-                        "weight": 0.24,
-                        "unit": "-",
-                        "label": "Tangentiales Scherverhältnis (Top-Spin-Bürsten)",
-                    },
-                    "psi_n_deg": {
-                        "mode": "sweet_spot",
-                        "target_min": -16.0,
-                        "target_max": 16.0,
-                        "tolerance_outer": 24.0,
-                        "weight": 0.16,
-                        "unit": "°",
-                        "label": "Frontaler Treffwinkel",
-                    },
-                    "theta_pitch_deg": {
-                        "mode": "sweet_spot",
-                        "target_min": -58.0,
-                        "target_max": -36.0,
-                        "tolerance_outer": 18.0,
-                        "weight": 0.16,
-                        "unit": "°",
-                        "label": "Schuh-Neigung (Pitch)",
-                    },
-                    "theta_ft_deg": {
-                        "mode": "sweet_spot",
-                        "target_min": 46.0,
-                        "target_max": 68.0,
-                        "tolerance_outer": 24.0,
-                        "weight": 0.16,
-                        "unit": "°",
-                        "label": "Hochgezogener Durchschwungwinkel",
-                    },
-                    "Q_omega": {
-                        "mode": "sweet_spot",
-                        "target_min": 0.74,
-                        "target_max": 0.84,
-                        "tolerance_outer": 0.14,
-                        "weight": 0.14,
-                        "unit": "-",
-                        "label": "Drehraten-Erhaltung (Steifigkeit)",
-                    },
-                    "v_ball_rel": {
-                        "mode": "maximize",
-                        "target_min": 0.82,
-                        "target_max": 1.05,
-                        "tolerance_outer": 0.30,
-                        "weight": 0.14,
-                        "unit": "x Max",
-                        "label": "Relative Schusshärte",
-                    },
-                },
-                "height_overrides": {
-                    "low": {
-                        "theta_pitch_deg": {
-                            "mode": "sweet_spot",
-                            "target_min": -62.0,
-                            "target_max": -48.0,
-                            "tolerance_outer": 18.0,
-                            "weight": 0.16,
-                        },
-                        "alpha_n_deg": {
-                            "mode": "sweet_spot",
-                            "target_min": -12.0,
-                            "target_max": -5.0,
-                            "tolerance_outer": 10.0,
-                            "weight": 0.10,
-                        },
-                    },
-                    "mid": {
-                        "theta_pitch_deg": {
-                            "mode": "sweet_spot",
-                            "target_min": -50.0,
-                            "target_max": -36.0,
-                            "tolerance_outer": 18.0,
-                            "weight": 0.16,
-                        },
-                        "alpha_n_deg": {
-                            "mode": "sweet_spot",
-                            "target_min": -19.0,
-                            "target_max": -10.0,
-                            "tolerance_outer": 10.0,
-                            "weight": 0.10,
-                        },
-                    },
-                    "high": {
-                        "theta_pitch_deg": {
-                            "mode": "sweet_spot",
-                            "target_min": -38.0,
-                            "target_max": -24.0,
-                            "tolerance_outer": 18.0,
-                            "weight": 0.16,
-                        },
-                        "alpha_n_deg": {
-                            "mode": "sweet_spot",
-                            "target_min": -27.0,
-                            "target_max": -16.0,
-                            "tolerance_outer": 12.0,
-                            "weight": 0.10,
-                        },
-                    },
-                },
-                "cap_rules": [
-                    {
-                        "feature": "E_tan",
+                        "feature": "psi_n_deg",
                         "op": "lt",
-                        "threshold": 0.08,
-                        "max_score": 62.0,
-                        "reason": "Zu wenig vertikaler Top-Spin-Zug am Ball",
-                    }
+                        "threshold": -12.0,
+                        "max_score": 60.0,
+                        "reason": "Außenrist-Treffpunkt statt halbfrontalem Innenspann-Top-Spin",
+                    },
                 ],
             },
         },
     }
 
 
+def is_deprecated_technique(raw_name: Any) -> bool:
+    """Prüft defensiv auf entfallene Alt-Techniken (z. B. 'Chip' / 'Heber' / 'Lupfer')."""
+    if raw_name is None or (isinstance(raw_name, float) and np.isnan(raw_name)):
+        return False
+    return str(raw_name).strip().lower() in DEPRECATED_TECHNIQUES
+
+
 def normalize_technique_name(raw_name: Any) -> str:
-    """Normalisiert bekannte Tippvarianten auf die 6 Basis-Techniken und erhält Custom-Namen."""
+    """Normalisiert bekannte Tippvarianten auf die 5 Zieltechniken und erhält Custom-Namen."""
     if raw_name is None or (isinstance(raw_name, float) and np.isnan(raw_name)):
         return ""
     cleaned = str(raw_name).strip()
     if not cleaned:
         return ""
     key = cleaned.lower()
+    if key in DEPRECATED_TECHNIQUES:
+        return ""
     return TECHNIQUE_ALIASES.get(key, cleaned)
 
 
@@ -1080,7 +1052,7 @@ def load_and_prepare_dataset(data_dir: Path) -> pd.DataFrame:
         missing_cols = required_set - set(df_part.columns)
         if missing_cols:
             print(
-                f"[WARN] Überspringe '{csv_path}': Fehlende Pflichtspalten uit 45er-Schema: {sorted(missing_cols)}",
+                f"[WARN] Überspringe '{csv_path}': Fehlende Pflichtspalten aus 45er-Schema: {sorted(missing_cols)}",
                 file=sys.stderr,
             )
             continue
@@ -1141,6 +1113,19 @@ def load_and_prepare_dataset(data_dir: Path) -> pd.DataFrame:
         .replace("", "P01")
     )
     df["foot"] = df["foot"].apply(normalize_foot)
+
+    # Entfallene Alt-Zeilen (z. B. target_technique == 'Chip') defensiv ignorieren
+    deprecated_mask = df["target_technique"].apply(is_deprecated_technique)
+    n_deprecated = int(deprecated_mask.sum())
+    if n_deprecated > 0:
+        print(
+            f"[INFO] Ignoriere {n_deprecated} veraltete 'Chip'-CSV-Zeilen defensiv (5-Klassen-System).",
+            file=sys.stderr,
+        )
+        df = df[~deprecated_mask].copy()
+        if df.empty:
+            return pd.DataFrame()
+
     df["target_technique"] = df["target_technique"].apply(normalize_technique_name)
     df = df[df["target_technique"] != ""].copy()
     if df.empty:
@@ -1154,13 +1139,13 @@ def load_and_prepare_dataset(data_dir: Path) -> pd.DataFrame:
         .str.lower()
     )
 
-    # Linksfuß-Spiegelung auf Referenzfuß 'right' (Abschnitt 6.1.2)
+    # Linksfuß-Spiegelung auf Referenzfuß 'right' (psi_n_deg *= -1, phi_roll_deg *= -1)
     left_mask = df["foot"] == "left"
     for mirror_col in ["psi_n_deg", "phi_roll_deg", "y_goal_m", "y_clicked_m"]:
         if mirror_col in df.columns:
             df.loc[left_mask, mirror_col] = -1.0 * df.loc[left_mask, mirror_col]
 
-    # Konsistente Kraft-Normierung pro (player_id, foot) (Abschnitt 6.1.3)
+    # Konsistente Kraft-Normierung pro (player_id, foot) ohne Kalibrier-Sperre
     apply_power_normalization(df)
     return df
 
@@ -1168,9 +1153,11 @@ def load_and_prepare_dataset(data_dir: Path) -> pd.DataFrame:
 def apply_power_normalization(df: pd.DataFrame) -> None:
     """Berechnet v_ball_rel und v_treff_rel hierarchisch je (player_id, foot)."""
     vollspann_df = df[df["target_technique"] == "Vollspann"]
+    default_v_max = float(DEFAULT_POWER_REFERENCE["v_max_mps"])
+    default_vt_max = float(DEFAULT_POWER_REFERENCE["v_treff_max_mps"])
 
-    v_max_refs = np.full(len(df), 30.0, dtype=float)
-    v_treff_refs = np.full(len(df), 23.0, dtype=float)
+    v_max_refs = np.full(len(df), default_v_max, dtype=float)
+    v_treff_refs = np.full(len(df), default_vt_max, dtype=float)
 
     for (pid, foot), group_idx in df.groupby(["player_id", "foot"]).groups.items():
         vs_pf = vollspann_df[(vollspann_df["player_id"] == pid) & (vollspann_df["foot"] == foot)]
@@ -1188,8 +1175,8 @@ def apply_power_normalization(df: pd.DataFrame) -> None:
             v_ref = float(np.clip(np.percentile(all_pf["v_ball_mps"], 95), 16.0, 42.0))
             vt_ref = float(np.clip(np.percentile(all_pf["v_treff_mps"], 95), 12.0, 32.0))
         else:
-            v_ref = 30.0
-            vt_ref = 23.0
+            v_ref = default_v_max
+            vt_ref = default_vt_max
 
         pos = df.index.get_indexer(group_idx)
         v_max_refs[pos] = v_ref
@@ -1200,12 +1187,12 @@ def apply_power_normalization(df: pd.DataFrame) -> None:
 
 
 def compute_target_variable(df_tech: pd.DataFrame, technique_name: str) -> np.ndarray:
-    """Berechnet y_target gemäß Abschnitt 6.1.5 inkl. Fallback für Custom-Techniken."""
+    """Berechnet y_target für die 5 Zieltechniken sowie Fallback für Custom-Techniken."""
     tech = df_tech["tech_score"].to_numpy(dtype=float)
     effet = df_tech["effet_score"].to_numpy(dtype=float)
     dip = df_tech["dip_score"].to_numpy(dtype=float)
 
-    if technique_name in {"Vollspann", "Chip"}:
+    if technique_name == "Vollspann":
         return tech.copy()
 
     if technique_name in {"Innenseite-Effet", "Aussenrist"}:
@@ -1354,7 +1341,7 @@ def update_base_technique(
     phys_profile: dict[str, Any],
     df_tech: pd.DataFrame,
 ) -> dict[str, Any]:
-    """Aktualisiert eine der 6 Basis-Techniken inkl. Kaltstart-Blending (Abschnitt 6.1)."""
+    """Aktualisiert eine der 5 Zieltechniken inkl. Kaltstart-Blending."""
     updated = copy.deepcopy(phys_profile)
     n_valid = len(df_tech)
     if n_valid < MIN_SAMPLES_BLEND_START:
@@ -1533,6 +1520,8 @@ def build_custom_technique_profile(
                 "target_max": max(round(p_min_h + 2.0, 2), p_max_h),
                 "tolerance_outer": 18.0,
                 "weight": features_dict["theta_pitch_deg"]["weight"],
+                "unit": "°",
+                "label": "Schuh-Pitchwinkel",
             },
             "alpha_n_deg": {
                 "mode": "sweet_spot",
@@ -1540,6 +1529,8 @@ def build_custom_technique_profile(
                 "target_max": max(round(a_min_h + 2.0, 2), a_max_h),
                 "tolerance_outer": 11.0,
                 "weight": 0.10,
+                "unit": "°",
+                "label": "Vertikaler Stoßwinkel",
             },
         }
 
@@ -1590,8 +1581,8 @@ def main() -> int:
 
     any_ml_active = False
 
-    # 1. Trainiere / aktualisiere die 6 Basis-Techniken
-    for base_tech in BASE_TECHNIQUES:
+    # 1. Trainiere / aktualisiere die 5 nativen Zieltechniken
+    for base_tech in CANONICAL_TECHNIQUES:
         df_tech = df[df["target_technique"] == base_tech]
         n_valid = int(len(df_tech))
         params["sample_counts_per_technique"][base_tech] = n_valid
@@ -1604,7 +1595,7 @@ def main() -> int:
             )
 
     # 2. Erkenne und trainiere dynamisch neue Custom-Techniken ab n >= 20 validen Schüssen
-    discovered_techniques = sorted(set(df["target_technique"].unique()) - set(BASE_TECHNIQUES))
+    discovered_techniques = sorted(set(df["target_technique"].unique()) - set(CANONICAL_TECHNIQUES))
     for custom_tech in discovered_techniques:
         df_custom = df[df["target_technique"] == custom_tech]
         n_custom = int(len(df_custom))

@@ -226,6 +226,9 @@
 <span class="text-neutral-400" id="desktopScreenLabel">Hauptmenü</span>
 </div>
 <div class="flex items-center gap-1.5">
+<button class="px-2.5 py-1 rounded-lg bg-neutral-700 hover:bg-neutral-600 text-emerald-300 font-semibold transition" onclick="triggerDemoShot()" title="Lokalen Demo-Schuss für gewählte Zieltechnik simulieren" type="button">
+        🎯 Demo
+      </button>
 <button class="px-2.5 py-1 rounded-lg bg-neutral-700 hover:bg-neutral-600 text-amber-300 font-semibold transition" onclick="openLexiconModal()">
         📖 Lexikon
       </button>
@@ -454,7 +457,7 @@
 <div class="hidden mt-1.5 rounded-xl bg-rose-600 text-white px-2.5 py-1.5 text-[10px] font-extrabold leading-snug shadow-sm" id="imuHardwareErrorBanner">
 ⚠️ LSM6DSOX Hardware-Fehler (SPI WHO_AM_I != 0x6C) – Kabel/Lötstellen D7–D10 prüfen!
 </div>
-<!-- Einklappbarer Live-Achsen- & Einbau-Check -->
+<!-- Einklappbarer Live-Achsen- & Diagnose-Drawer -->
 <div class="hidden mt-1.5 pt-1.5 border-t border-neutral-200/80 space-y-1.5" id="liveAxesDrawer">
 <div class="grid grid-cols-5 gap-1 text-center font-mono text-[10px]">
 <span class="rounded-lg bg-cream px-1.5 py-1 font-bold text-charcoal border border-neutral-200/70" id="liveAxisAx">ax –</span>
@@ -463,9 +466,16 @@
 <span class="rounded-lg bg-cream px-1.5 py-1 font-bold text-terracotta border border-neutral-200/70" id="liveAxisPitch">Neigung –</span>
 <span class="rounded-lg bg-cream px-1.5 py-1 font-bold text-terracotta border border-neutral-200/70" id="liveAxisRoll">Kippung –</span>
 </div>
-<div class="flex items-center justify-between text-[9px] text-neutral-500">
-<span>Einbau-Check: Flacher Stand az ≈ +1,0g · Ferse heben → Neigung negativ</span>
+<div class="flex items-center justify-between text-[9px] text-neutral-500 font-mono bg-cream/70 rounded-lg px-2 py-1 border border-neutral-200/60">
+<span>ESP32-Konstanten (fest):</span>
+<span id="diagFrozenCalibText">e_Ball 0,550 · gamma_scale 1,000</span>
+</div>
+<div class="flex items-center justify-between gap-1.5 text-[9px] text-neutral-500">
+<span class="truncate">Einbau-Check: Flacher Stand az ≈ +1,0g · Ferse heben → Neigung negativ</span>
+<div class="flex items-center gap-1 shrink-0">
+<button class="px-2 py-0.5 rounded-md bg-sageDark text-white font-bold hover:opacity-90 transition" onclick="triggerDemoShot()" title="Realistischen Demo-Schuss simulieren" type="button">Demo</button>
 <button class="px-2 py-0.5 rounded-md bg-charcoal text-sand font-bold hover:opacity-90 transition" onclick="manualSyncBle()" type="button">Sync</button>
+</div>
 </div>
 </div>
 </div>
@@ -742,6 +752,18 @@
 </label>
 </div>
 </div>
+<div class="pt-2.5 border-t border-neutral-200/80">
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-500">Zielhöhe (`target_height`)</span>
+<span class="text-[10px] font-mono font-extrabold text-charcoal" id="techTargetHeightBadge">Frei</span>
+</div>
+<div class="grid grid-cols-4 gap-1.5 text-[10px] font-extrabold">
+<button class="py-1.5 px-2 rounded-xl bg-charcoal text-sand shadow-sm transition" id="btnTargetHeight-any" onclick="setTargetHeight('any')" type="button">Frei</button>
+<button class="py-1.5 px-2 rounded-xl bg-neutral-200/80 text-charcoal/80 hover:bg-neutral-200 transition" id="btnTargetHeight-low" onclick="setTargetHeight('low')" type="button">Flach</button>
+<button class="py-1.5 px-2 rounded-xl bg-neutral-200/80 text-charcoal/80 hover:bg-neutral-200 transition" id="btnTargetHeight-mid" onclick="setTargetHeight('mid')" type="button">Halbhoch</button>
+<button class="py-1.5 px-2 rounded-xl bg-neutral-200/80 text-charcoal/80 hover:bg-neutral-200 transition" id="btnTargetHeight-high" onclick="setTargetHeight('high')" type="button">Hoch</button>
+</div>
+</div>
 </div>
 <div class="flex justify-center mb-2.5">
 <div class="glass-pill px-6 py-2.5 rounded-2xl text-center shadow-sm">
@@ -755,7 +777,7 @@
 <span class="text-xs font-extrabold text-charcoal tracking-wide">Schusstechnik erstellen</span>
 </button>
 </div>
-<!-- Expandable Technique Cards (6 Standard-Techniken + Custom-Techniken) -->
+<!-- Expandable Technique Cards (5 Standard-Techniken + Custom-Techniken) -->
 <div class="flex flex-col gap-3 my-auto" id="techniqueCardsList">
 <!-- Populated dynamically via renderTechniqueCards() -->
 </div>
@@ -795,12 +817,12 @@
 <div class="apple-card p-4 border-2 border-terracotta/30">
 <div class="flex items-center justify-between mb-2 gap-2">
 <div>
-<span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta block" id="goalCardSubtitle">Präzision / Tor-Übersicht</span>
+<span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta block" id="goalCardSubtitle">2D-Einbauwinkel &amp; Tor-Übersicht</span>
 <h3 class="text-sm font-extrabold text-charcoal" id="goalCardMainTitle">Trefferbild</h3>
 </div>
 <div class="flex items-center gap-1.5">
-<span class="px-2.5 py-1 rounded-full bg-terracotta/15 text-terracotta text-[10px] font-extrabold" id="calibCountBadge">Kalibrierung 0/5</span>
-<button class="px-2 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-600 text-[10px] font-bold transition" onclick="confirmResetCalibration()" title="Sensor-Kalibrierung zurücksetzen" type="button">Reset</button>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold" id="calibCountBadge"><span class="w-2 h-2 rounded-full bg-rose-500" id="calibAmpelDot"></span><span id="calibCountBadgeText">Ungeschärft (0 Klicks)</span></span>
+<button class="px-2 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-600 text-[10px] font-bold transition" onclick="confirmResetCalibration()" title="2D-Einbauwinkel-Kalibrierung zurücksetzen" type="button">Reset</button>
 </div>
 </div>
 <div class="relative w-full bg-[#E6ECE4] rounded-2xl p-2 border border-neutral-300 shadow-inner">
@@ -819,10 +841,30 @@
 <span id="activeGoalContextText">Distanz 16,00 m · Tor 7,32 × 2,44 m</span>
 <span class="font-bold text-charcoal" id="goalHitRateText">Treffer: –</span>
 </div>
+<!-- 2D-Einbauwinkel-Kalibrierung (nur Pitch-Offset & Yaw-Offset + Konvergenz-Ampel; gamma_scale & e_Ball ausgeblendet) -->
+<div class="mt-2.5 pt-2.5 border-t border-neutral-200/80 space-y-1.5">
+<div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+<div class="rounded-xl bg-cream/90 border border-neutral-200/80 px-2 py-1.5">
+<span class="block text-[9px] font-bold uppercase text-neutral-400">Pitch-Offset</span>
+<strong class="font-mono font-extrabold text-charcoal" id="calPitchOffsetText">0,0°</strong>
+</div>
+<div class="rounded-xl bg-cream/90 border border-neutral-200/80 px-2 py-1.5">
+<span class="block text-[9px] font-bold uppercase text-neutral-400">Yaw-Offset</span>
+<strong class="font-mono font-extrabold text-charcoal" id="calYawOffsetText">0,0°</strong>
+</div>
+<div class="rounded-xl bg-cream/90 border border-neutral-200/80 px-2 py-1.5">
+<span class="block text-[9px] font-bold uppercase text-neutral-400">Konvergenz</span>
+<strong class="font-extrabold text-rose-700" id="calConvergenceText">Ungeschärft (0)</strong>
+</div>
+</div>
+<p class="text-[10px] leading-snug text-neutral-600 bg-neutral-100/85 rounded-xl px-2.5 py-2 border border-neutral-200/70">
+Tor-Klicks kalibrieren die <strong>2D-Einbauwinkel</strong> des Sensors am Schuh (<span class="font-mono">Pitch-Offset</span> &amp; <span class="font-mono">Yaw-Offset</span>; <span class="font-semibold">0–2 = Ungeschärft, 3–5 = Gut, ≥ 6 = Konvergiert</span>). Empfehlung: <strong>4–6 gerade Vollspann-Schüsse</strong> anklicken – die gelernten Einbauwinkel übertragen sich automatisch auf alle 5 Schusstechniken.
+</p>
+</div>
 </div>
 <div class="apple-card p-3.5 flex flex-col gap-2.5">
 <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2"><span class="text-[11px] font-extrabold uppercase tracking-wider text-terracotta" id="dashboardFootIndicator">Rechter Fuß</span><span class="px-2 py-0.5 rounded-full bg-neutral-200/90 text-[10px] font-extrabold text-charcoal" id="sessionShotsCountBadge">0 Schüsse</span></div><div class="inline-flex w-full max-w-[230px] rounded-xl bg-neutral-200/80 p-0.5 text-[10px] font-bold"><button class="flex-1 px-2 py-1.5 rounded-lg bg-white text-charcoal shadow-sm" id="btnToggleViewLast" onclick="switchMetricDisplayMode('last')">Aktueller Schuss</button><button class="flex-1 px-2 py-1.5 rounded-lg text-neutral-600" id="btnToggleViewAvg" onclick="switchMetricDisplayMode('avg')">Durchschnitt</button></div></div>
-<div class="rounded-xl bg-neutral-100 px-3 py-2 text-[11px] text-neutral-600 flex items-center justify-between"><span>Kraft-Referenz (<span id="powerBaselinePlayerLabel">P01</span>)</span><strong class="text-charcoal font-mono text-[10px]" id="powerBaselineStatusText">Standard 30,0 m/s</strong></div>
+<div class="rounded-xl bg-neutral-100 px-3 py-2 text-[11px] text-neutral-600 flex items-center justify-between"><span>Kraft-Referenz (<span id="powerBaselinePlayerLabel">P01</span>)</span><strong class="text-charcoal font-mono text-[10px]" id="powerBaselineStatusText">Standard 29,5 m/s</strong></div>
 <div class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-2" id="validationSessionTools">
 <div class="flex items-center justify-between">
 <div>
@@ -962,7 +1004,6 @@
 <option value="Flatterball">Flatterball</option>
 <option value="Innenseite-Effet">Innenseite-Effet</option>
 <option value="Aussenrist">Außenrist</option>
-<option value="Chip">Chip</option>
 <option value="Top-Spin">Top-Spin</option>
 </select>
 </div>
@@ -1061,7 +1102,7 @@
 </div>
 <div class="p-2.5 rounded-xl bg-cream border border-neutral-200">
 <strong class="text-charcoal block">6. Abbremsen (Bremshalbwertszeit τ_1/2 &amp; Durchschwungwinkel Θ_FT)</strong>
-<span class="text-neutral-600">Zeitspanne nach dem Stoß bis zur halben Winkelgeschwindigkeit. Beim Top-Spin ist ein kurzes, peitschenartiges Abbremsen optimal.</span>
+<span class="text-neutral-600">Zeitspanne nach dem Stoß bis zur halben Winkelgeschwindigkeit. Beim Flatterball ist ein kurzes, abruptes Abstoppen (Punch, 19–34 ms) optimal, beim Top-Spin ein hoher Peitschen-Durchschwung (48–72°).</span>
 </div>
 <div class="p-2.5 rounded-xl bg-cream border border-neutral-200">
 <strong class="text-charcoal block">7. Schusshärte (Ballabfluggeschwindigkeit v_Ball &amp; Kontaktzeit T_Stoß)</strong>
@@ -1208,7 +1249,7 @@
 
 <div class="hidden absolute inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3" id="modalShotGoal">
 <div class="w-full max-w-[405px] max-h-[94%] overflow-y-auto no-scrollbar bg-white rounded-3xl p-4 shadow-2xl border border-neutral-200">
-<div class="flex items-center justify-between gap-2 mb-2"><div><span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta" id="shotGoalEyebrow">Kalibrierungsschuss</span><h3 class="text-lg font-extrabold text-charcoal" id="shotGoalTitle">Wo ist der Ball eingeschlagen?</h3></div><span class="px-2.5 py-1 rounded-full bg-terracotta/15 text-terracotta text-[11px] font-extrabold" id="modalCalibrationProgress">0/5</span></div>
+<div class="flex items-center justify-between gap-2 mb-2"><div><span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta" id="shotGoalEyebrow">Kalibrierungsschuss</span><h3 class="text-lg font-extrabold text-charcoal" id="shotGoalTitle">Wo ist der Ball eingeschlagen?</h3></div><span class="px-2.5 py-1 rounded-full bg-terracotta/15 text-terracotta text-[11px] font-extrabold" id="modalCalibrationProgress">0 Klicks</span></div>
 <p class="text-xs leading-relaxed text-neutral-600 mb-3" id="shotGoalHelp">Schieße einen Ball. Tippe danach den tatsächlichen Einschlagpunkt an – auch weit neben dem Tor oder oberhalb der Latte.</p>
 <div class="rounded-2xl bg-[#E6ECE4] p-2 border border-neutral-300 shadow-inner"><svg aria-label="Tippbare Torfläche von minus sechs bis plus sechs Metern und null bis fünf Metern Höhe" class="w-full h-auto touch-manipulation cursor-crosshair" id="shotGoalPickSvg" onclick="handleShotGoalClick(event)" viewbox="0 0 600 300">
 <rect fill="#EDF2EB" height="300" rx="10" width="600" x="0" y="0"></rect><rect fill="#B5C7B0" height="25" width="600" x="0" y="275"></rect>
@@ -1218,7 +1259,7 @@
 </svg></div>
 <div class="flex justify-between mt-2 text-[10px] text-neutral-500"><span>Links −6,0 m</span><span id="modalGoalWidthCaption">Torbreite ±3,66 m (2,44 m hoch)</span><span>Rechts +6,0 m</span></div>
 <label class="mt-2 flex items-center justify-between rounded-xl bg-cream px-2.5 py-1.5 text-[10px] font-bold text-charcoal border border-neutral-200/80 cursor-pointer">
-<span>Klick kalibriert Sensor (`calibrate` senden)</span>
+<span>Klick kalibriert 2D-Einbauwinkel (`calibrate` senden)</span>
 <input checked="" class="accent-[#C27655] w-3.5 h-3.5" id="chkClickCalibratesSensor" type="checkbox"/>
 </label>
 <div class="flex items-center justify-between gap-2 mt-3"><button class="hidden flex-1 py-2.5 rounded-xl bg-neutral-100 text-charcoal font-bold text-xs" id="btnSkipShotGoal" onclick="skipShotGoal()">Überspringen</button><button class="py-2.5 px-3 rounded-xl bg-charcoal text-sand font-bold text-xs" id="btnShotGoalConnect" onclick="toggleSensorConnection()">Mit Sensor verbinden</button><button class="py-2.5 px-3 rounded-xl bg-neutral-100 text-neutral-600 font-bold text-xs" id="btnSkipCalibrationPreview" onclick="byId('modalShotGoal').classList.add('hidden')">Ohne Sensor ansehen</button><button class="hidden flex-1 py-2.5 rounded-xl bg-sageDark text-white font-extrabold text-xs" id="btnCloseCalibration" onclick="closeShotGoalModal()">Kalibrierung abschließen</button></div>
@@ -1281,7 +1322,7 @@
 <div class="p-3 rounded-2xl bg-neutral-100 border border-neutral-200 flex items-center justify-between gap-2">
 <div>
 <strong class="block text-[11px] text-charcoal">Persönliche 100-%-Kraft-Baseline</strong>
-<span class="text-[10px] text-neutral-600 font-mono" id="settingsBaselineSummary">Standard 30,0 m/s</span>
+<span class="text-[10px] text-neutral-600 font-mono" id="settingsBaselineSummary">Standard 29,5 m/s</span>
 </div>
 <button class="px-2.5 py-1.5 rounded-xl bg-white border border-rose-300 text-rose-700 text-[10px] font-extrabold shrink-0" onclick="resetCurrentPowerBaseline()" type="button">Zurücksetzen</button>
 </div>
@@ -1376,7 +1417,9 @@ const RECONSTRUCTED_CSV_FIELDS = [
   'tau_half_ms','y_goal_m','z_goal_m','on_target'
 ];
 
-const KICKCOACH_SYSTEM_PROMPT = `Du bist KickCoach, ein präziser deutscher Fußball-Biomechanik-Coach. Antworte direkt in der Du-Form in maximal 4 prägnanten Sätzen oder kurzen Punkten: 1. Treffer- und Technik-Fazit in 0–100 %, 2. größte Stärke loben, 3. wichtigsten Korrekturhebel aus top_losses oder active_cap_reasons in eine körperlich spürbare Bewegungsanweisung übersetzen (z. B. Standfußposition, Sprunggelenk verriegeln, Durchschwung abstoppen, Fußöffnung), 4. kurze Motivation oder präzise Antwort auf eine Rückfrage. Verwende niemals eine 1–10-Skala, erfinde keine Messwerte und überinterpretiere a_peak_g nicht isoliert (bekannter -15,7 % Halbsinus-Bias).`;
+const KICKCOACH_SYSTEM_PROMPT = `Du bist KickCoach, ein präziser deutscher Fußball-Biomechanik-Coach für das 5-Klassen-Sensorsystem (Vollspann, Flatterball, Innenseite-Effet, Aussenrist, Top-Spin). Antworte stets neutral ohne Spielernamen direkt in der Du-Form in maximal 4 prägnanten Sätzen oder kurzen Punkten: 1. Treffer- und Technik-Fazit in 0–100 % (inkl. Abgleich von target_technique mit esp_shot_type_foot_adjusted aus "vollspann", "flatterball", "innenrist", "aussenrist", "topspin"), 2. größte Stärke loben, 3. wichtigsten Korrekturhebel aus top_losses oder active_cap_reason in eine körperlich spürbare Bewegungsanweisung übersetzen (z. B. Standfußposition, Sprunggelenk verriegeln, Durchschwung steuern, Fußöffnung), 4. kurze Motivation oder präzise Antwort auf eine Rückfrage.
+Technik-Leitbild Top-Spin: Kraftvoller, halbfrontaler Innenspann-Stoß (psi_n_deg +6°..+26° Rechtsfuß-Referenz, v_ball_rel 0.75–0.98) mit aktivem Aufwärts-Peitschenzug (alpha_rel_s1 > 1.8 s⁻¹) und kontrolliertem Aufwärts-Brush (E_tan 0.17–0.34) für starken Magnus-Abtrieb.
+Messfehler-Hierarchie (6660-Hz-Validierung): Höchste Präzision bei Q_omega (0.2 %), tau_half_ms (0.3 %), T_stoss_ms (1.1 %), theta_ft_deg (1.1 %), k_ind (1.9 %), M_eff_kg (2.6 %) sowie kalibriertem psi_n_deg (1.94° MAE), theta_pitch_deg (2.44° MAE), E_tan (0.037 MAE) und v_ball_rel (5.51 % MAPE). Bewerte Schusshärte und Impulsübertragung über v_ball_rel, Q_omega und T_stoss_ms – a_peak_g hat durch ±16-g-Clipping + Halbsinus-Fit einen bekannten systematischen Bias von -24.1 % (niemals ein moderates a_peak_g als zu schwachen Stoß interpretieren!). Verwende niemals eine 1–10-Skala und erfinde keine Messwerte.`;
 
 const MODES_META = {
   'Basics': { title: 'Basics', desc: 'Freies Schießen ohne Zeitdruck' },
@@ -1390,110 +1433,156 @@ const GOAL_PRESETS = {
   mini: { width: 3.00, height: 2.00, label: 'Kleinfeld 3,00×2,00 m' }
 };
 
+const TARGET_HEIGHT_LABELS = {
+  any: 'Frei',
+  low: 'Flach',
+  mid: 'Halbhoch',
+  high: 'Hoch'
+};
+
 const BASE_TECHNIQUE_ORDER = [
   'Vollspann',
   'Flatterball',
   'Innenseite-Effet',
   'Aussenrist',
-  'Chip',
   'Top-Spin'
 ];
+
+const DEPRECATED_TECHNIQUES = new Set(['chip', 'heber', 'lupfer']);
 
 const TECHNIQUES_META = {
   'Vollspann': {
     id: 'Vollspann', espType: 'vollspann', title: 'Vollspann',
-    subtitle: 'Maximale gradlinige Power',
+    subtitle: 'Vollspann (Kraftstoß)',
     description: 'Triff den Ball zentral mit dem Spann, halte das Sprunggelenk verriegelt und schwinge das Bein kraftvoll durch.',
     zoneLabel: 'Zentraler Spann', qOmegaHint: '75–83%',
     cleanTargets: {
-      trefferflaeche: 'Zentraler Spann (-10° bis +10°)',
-      gelenkstabilitaet: 'Sprunggelenk stabil verriegeln (≤ 0,22)',
+      trefferflaeche: 'Frontaler Spann (-10° bis +10°)',
+      gelenkstabilitaet: 'Sprunggelenk stabil verriegeln (≤ 0,23)',
       kraftuebertragung: 'Hohe Impulsübertragung (75–83%)',
       fusshaltung: 'Fußspitze gestreckt halten',
-      schwungdynamik: 'Explosiv durch den Ball beschleunigen',
-      abbremsen: 'Flüssig durchschwingen (50–75°)',
-      schusshaerte: 'Maximale Abfluggeschwindigkeit (≥ 88% Max)',
-      effet: 'Geradliniger Ballflug'
+      schwungdynamik: 'Explosiv durch den Ball beschleunigen (≥ 1,10 s⁻¹)',
+      abbremsen: 'Kraftvoll durchschwingen (56–86° / 52–74 ms)',
+      schusshaerte: 'Maximale Abfluggeschwindigkeit (≥ 85% Max)',
+      effet: 'Geradliniger Kraftstoß'
     }
   },
   'Flatterball': {
     id: 'Flatterball', espType: 'flatterball', title: 'Flatterball',
-    subtitle: 'Spin-freier Knuckleball mit Punch-Stopp',
-    description: 'Triff den Ball exakt im Zentrum mit maximal verriegeltem Knöchel und stoppe den Durchschwung unmittelbar nach dem Kontakt abrupt ab.',
+    subtitle: 'Flatterball (Knuckleball)',
+    description: 'Triff den Ball exakt im Zentrum mit maximal verriegeltem Knöchel und stoppe den Durchschwung unmittelbar nach dem Kontakt trocken ab.',
     zoneLabel: 'Zentraler Spann (Spin-frei)', qOmegaHint: '81–92%',
     cleanTargets: {
       trefferflaeche: 'Exakt mittig ohne Seitwischen',
-      gelenkstabilitaet: 'Maximale Verriegelung (≤ 0,09)',
+      gelenkstabilitaet: 'Maximale Verriegelung (≤ 0,095)',
       kraftuebertragung: 'Sehr steife Stoßkette (≥ 81%)',
       fusshaltung: 'Gerade und starr geführt',
-      schwungdynamik: 'Peitschenartiger Beschleunigungszug',
-      abbremsen: 'Kurzer Punch-Stopp (15–28° / 28–47 ms)',
-      schusshaerte: 'Hohe Schusshärte (≥ 84% Max)',
-      effet: 'Minimale Eigenrotation (E_tan ≤ 4%)'
+      schwungdynamik: 'Explosiver Zug in den Ball (≥ 1,80 s⁻¹)',
+      abbremsen: 'Kurzer Punch-Stopp (20–36° / 19–34 ms)',
+      schusshaerte: 'Hohe Schusshärte (≥ 83% Max)',
+      effet: 'Minimale Eigenrotation (E_tan ≤ 5,5%)'
     }
   },
   'Innenseite-Effet': {
     id: 'Innenseite-Effet', espType: 'innenrist', title: 'Innenseite-Effet',
-    subtitle: 'Präziser Schlenzer mit Effet',
+    subtitle: 'Innenseite-Effet (Schlenzer)',
     description: 'Öffne den Fuß klar nach außen, wische mit der breiten Innenseite tangential am Ball vorbei und führe den Schwung kontrolliert herum.',
     zoneLabel: 'Breite Innenseite', qOmegaHint: '74–83%',
     cleanTargets: {
-      trefferflaeche: 'Breite Innenseite (+45° bis +82°)',
-      gelenkstabilitaet: 'Geöffnet stabil anspannen',
+      trefferflaeche: 'Geöffneter Innenrist (+48° bis +76°)',
+      gelenkstabilitaet: 'Geöffnet stabil führen',
       kraftuebertragung: 'Kontrollierte Übertragung (74–83%)',
-      fusshaltung: 'Fuß klar öffnen (Roll +18° bis +45°)',
+      fusshaltung: 'Schuh-Außenkanten-Öffnung (Roll +21° bis +44°)',
       schwungdynamik: 'Seitlich tangential am Ball vorbeiwischen',
-      abbremsen: 'Kontrollierter Bogen-Nachschwung (40–58°)',
-      schusshaerte: 'Dosiert und präzise (68–88% Max)',
-      effet: 'Ausgeprägter Seitenspin (E_tan 25–45%)'
+      abbremsen: 'Geführter Schlenzer-Durchschwung (41–62°)',
+      schusshaerte: 'Kontrolliertes Schlenzer-Tempo (53–75% Max)',
+      effet: 'Ausgeprägter Seitschnitt (E_tan 22–42%)'
     }
   },
   'Aussenrist': {
     id: 'Aussenrist', espType: 'aussenrist', title: 'Außenrist',
-    subtitle: 'Trivela-Flugkurve mit Außendrall',
-    description: 'Kippe den Fuß kontrolliert nach innen ein, triff den Ball mit dem vorderen Außenrist und erzeuge einen druckvollen Außendrall.',
+    subtitle: 'Außenrist',
+    description: 'Drehe den Fuß kontrolliert nach innen ein, triff den Ball mit dem Außenrist und erzeuge einen druckvollen Außenschnitt.',
     zoneLabel: 'Vorderer Außenrist', qOmegaHint: '68–78%',
     cleanTargets: {
-      trefferflaeche: 'Vorderer Außenrist (-72° bis -32°)',
-      gelenkstabilitaet: 'Innenkippung stabil halten',
-      kraftuebertragung: 'Sauberer Trivela-Impuls (68–78%)',
-      fusshaltung: 'Fuß kontrolliert einkippen (Roll -40° bis -14°)',
+      trefferflaeche: 'Eingedrehter Außenrist (-68° bis -38°)',
+      gelenkstabilitaet: 'Innenkanten-Neigung stabil halten',
+      kraftuebertragung: 'Sprunggelenk-Festigkeit (68–78%)',
+      fusshaltung: 'Schuh-Innenkanten-Neigung (Roll -41° bis -17°)',
       schwungdynamik: 'Zügig tangential anschneiden',
-      abbremsen: 'Mittlerer Durchschwung (38–56°)',
-      schusshaerte: 'Druckvoller Effetschuss (74–94% Max)',
-      effet: 'Starker Außendrall (E_tan 25–45%)'
-    }
-  },
-  'Chip': {
-    id: 'Chip', espType: 'chip', title: 'Chip',
-    subtitle: 'Gefühlvoller Heber / Lupfer',
-    description: 'Unterfahre den Ball mit flachem Schuhkeil, kurzem weichem Impuls ohne weiten Durchschwung für eine hohe Bogenlampe.',
-    zoneLabel: 'Vorderer Spannkeil', qOmegaHint: '55–68%',
-    cleanTargets: {
-      trefferflaeche: 'Flach unter dem Ballschwerpunkt',
-      gelenkstabilitaet: 'Dosiert federnd geführt',
-      kraftuebertragung: 'Weiche Impulsdosierung (55–68%)',
-      fusshaltung: 'Flacher Keil (-26° bis +5° Pitch)',
-      schwungdynamik: 'Kurzes Unterlöffeln (10,8–13,5 ms Kontakt)',
-      abbremsen: 'Sehr kurzer Nachschwung (16–30°)',
-      schusshaerte: 'Gefühlvoll dosiert (48–68% Max)',
-      effet: 'Leichter Backspin / hoher Loft'
+      abbremsen: 'Durchschwungwinkel (40–63°)',
+      schusshaerte: 'Relative Außenrist-Schusshärte (59–85% Max)',
+      effet: 'Starker Außenschnitt (E_tan 25–45%)'
     }
   },
   'Top-Spin': {
-    id: 'Top-Spin', espType: 'flatterball', title: 'Top-Spin',
-    subtitle: 'Steil abfallende Dip-Flugkurve',
-    description: 'Triff den Ball frontal und bürste den Fuß mit steiler Neigung explosiv von unten nach oben über den Ball für maximalen Vorwärtsdrall.',
-    zoneLabel: 'Oberer Spann', qOmegaHint: '74–84%',
+    id: 'Top-Spin', espType: 'topspin', title: 'Top-Spin',
+    subtitle: 'Top-Spin (Fallender Dip-Stoß)',
+    description: 'Kraftvoller, halbfrontaler Innenspann-Stoß mit aktivem Aufwärts-Peitschenzug und kontrolliertem Aufwärts-Brush für starken Magnus-Abtrieb.',
+    zoneLabel: 'Halbfrontaler Innenspann', qOmegaHint: '76–84%',
     cleanTargets: {
-      trefferflaeche: 'Frontaler Spann (-16° bis +16°)',
-      gelenkstabilitaet: 'Festes Sprunggelenk im Aufwärtszug',
-      kraftuebertragung: 'Hohe Effizienz (74–84%)',
-      fusshaltung: 'Gestreckte Neigung (-58° bis -36° Pitch)',
-      schwungdynamik: 'Explosiver Aufwärts-Bürstimpuls',
-      abbremsen: 'Hochgezogener Durchschwung (46–68°)',
-      schusshaerte: 'Druckvoller Dip-Stoß (≥ 82% Max)',
-      effet: 'Vertikaler Top-Spin (E_tan 16–32%)'
+      trefferflaeche: 'Halbfrontaler Innenspann (+6° bis +26°)',
+      gelenkstabilitaet: 'Verriegeltes Sprunggelenk (76–84%)',
+      kraftuebertragung: 'Hohe Stoß-Effizienz (76–84%)',
+      fusshaltung: 'Leichte Innenspann-Neigung (Roll +1° bis +19°)',
+      schwungdynamik: 'Aktiver Aufwärts-Peitschenzug (≥ 1,80 s⁻¹)',
+      abbremsen: 'Hoher Peitschen-Durchschwung (48–72°)',
+      schusshaerte: 'Hohe Freistoß-Schusshärte (75–98% Max)',
+      effet: 'Aufwärts-Brush / Top-Spin (E_tan 17–34%)'
+    }
+  }
+};
+
+// Lokaler Demo-/Mock-Generator für die 5 Zieltechniken (exakte Top-Spin-Referenzwerte aus update2.txt)
+const DEMO_SHOT_PRESETS = {
+  'Vollspann': {
+    shot_type: 'vollspann', height_level: 'mid',
+    reconstructed: {
+      v_ball_mps: 28.4, v_ball_kmh: 102.2, T_stoss_ms: 8.95, a_peak_g: 64.2, dv_stoss_mps: 3.92,
+      delta_max_cm: 6.1, dtheta_norm: 0.165, v_treff_mps: 21.4, v_normal_mps: 21.2, v_tan_mps: 1.6,
+      E_tan: 0.075, Q_omega: 0.792, M_eff_kg: 2.84, k_ind: 1.42, psi_n_deg: 2.4, alpha_n_deg: -15.5,
+      theta_pitch_deg: -45.0, phi_roll_deg: 3.2, alpha_rel_s1: 2.45, theta_ft_deg: 69.5, tau_half_ms: 62.4,
+      y_goal_m: 0.85, z_goal_m: 1.42, on_target: true
+    }
+  },
+  'Flatterball': {
+    shot_type: 'flatterball', height_level: 'mid',
+    reconstructed: {
+      v_ball_mps: 27.2, v_ball_kmh: 97.9, T_stoss_ms: 8.60, a_peak_g: 61.8, dv_stoss_mps: 3.70,
+      delta_max_cm: 5.8, dtheta_norm: 0.068, v_treff_mps: 20.6, v_normal_mps: 20.5, v_tan_mps: 0.8,
+      E_tan: 0.039, Q_omega: 0.852, M_eff_kg: 3.12, k_ind: 1.51, psi_n_deg: 1.8, alpha_n_deg: -16.2,
+      theta_pitch_deg: -44.0, phi_roll_deg: 2.1, alpha_rel_s1: 2.85, theta_ft_deg: 28.9, tau_half_ms: 25.4,
+      y_goal_m: -0.62, z_goal_m: 1.68, on_target: true
+    }
+  },
+  'Innenseite-Effet': {
+    shot_type: 'innenrist', height_level: 'mid',
+    reconstructed: {
+      v_ball_mps: 19.2, v_ball_kmh: 69.1, T_stoss_ms: 10.35, a_peak_g: 41.6, dv_stoss_mps: 2.68,
+      delta_max_cm: 4.4, dtheta_norm: 0.172, v_treff_mps: 15.6, v_normal_mps: 14.8, v_tan_mps: 5.0,
+      E_tan: 0.321, Q_omega: 0.785, M_eff_kg: 2.62, k_ind: 1.24, psi_n_deg: 62.4, alpha_n_deg: -16.8,
+      theta_pitch_deg: -19.5, phi_roll_deg: 32.5, alpha_rel_s1: 1.95, theta_ft_deg: 51.2, tau_half_ms: 58.0,
+      y_goal_m: 2.15, z_goal_m: 1.76, on_target: true
+    }
+  },
+  'Aussenrist': {
+    shot_type: 'aussenrist', height_level: 'mid',
+    reconstructed: {
+      v_ball_mps: 21.5, v_ball_kmh: 77.4, T_stoss_ms: 9.85, a_peak_g: 46.2, dv_stoss_mps: 2.95,
+      delta_max_cm: 4.9, dtheta_norm: 0.198, v_treff_mps: 17.1, v_normal_mps: 16.0, v_tan_mps: 6.0,
+      E_tan: 0.351, Q_omega: 0.734, M_eff_kg: 2.41, k_ind: 1.29, psi_n_deg: -53.2, alpha_n_deg: -16.4,
+      theta_pitch_deg: -36.0, phi_roll_deg: -28.8, alpha_rel_s1: 2.15, theta_ft_deg: 51.8, tau_half_ms: 56.5,
+      y_goal_m: -2.05, z_goal_m: 1.62, on_target: true
+    }
+  },
+  'Top-Spin': {
+    shot_type: 'topspin', height_level: 'mid',
+    reconstructed: {
+      v_ball_mps: 25.6, v_ball_kmh: 92.2, T_stoss_ms: 9.52, a_peak_g: 50.5, dv_stoss_mps: 3.45,
+      delta_max_cm: 5.5, dtheta_norm: 0.178, v_treff_mps: 19.3, v_normal_mps: 18.7, v_tan_mps: 4.7,
+      E_tan: 0.251, Q_omega: 0.798, M_eff_kg: 2.68, k_ind: 1.33, psi_n_deg: 17.1, alpha_n_deg: -17.0,
+      theta_pitch_deg: -39.0, phi_roll_deg: 9.6, alpha_rel_s1: 3.05, theta_ft_deg: 58.5, tau_half_ms: 55.3,
+      y_goal_m: -1.45, z_goal_m: 1.84, on_target: true
     }
   }
 };
@@ -1510,106 +1599,132 @@ const CUSTOM_FEATURE_SPEC = {
   v_ball_rel:      { unit: 'x Max',   label: 'Relative Schusshärte',                        defaultTol: 0.28, minSpan: 0.06, digits: 3 }
 };
 
-// Eingebetteter Offline-Fallback identisch zu model_params.json (Abschnitt 4.2)
+// Eingebetteter Offline-Fallback 1:1 identisch zu model_params.json (Schema 4.1.0 – 5 Zieltechniken)
 const FALLBACK_MODEL_PARAMS = {
-  schema_version: '4.0.0',
-  trained_at: '2026-11-30T00:00:00Z',
-  training_mode: 'physics_cold_start',
-  min_samples_full_ml: 25,
-  sample_counts_per_technique: {
-    'Vollspann': 0, 'Flatterball': 0, 'Innenseite-Effet': 0, 'Aussenrist': 0, 'Chip': 0, 'Top-Spin': 0
+  "schema_version": "4.1.0",
+  "trained_at": "2026-12-02T00:00:00Z",
+  "training_mode": "physics_cold_start",
+  "min_samples_full_ml": 25,
+  "sample_counts_per_technique": {
+    "Vollspann": 0,
+    "Flatterball": 0,
+    "Innenseite-Effet": 0,
+    "Aussenrist": 0,
+    "Top-Spin": 0
   },
-  default_power_reference: { v_max_mps: 30.0, v_treff_max_mps: 23.0, a_peak_max_g: 86.0 },
-  techniques: {
-    'Vollspann': {
-      label: 'Vollspann (Kraftstoß)', blend_alpha: 0.0,
-      features: {
-        v_ball_rel:   { mode: 'maximize',   target_min: 0.88,  target_max: 1.05, tolerance_outer: 0.35, weight: 0.24, unit: 'x Max',   label: 'Relative Schusshärte' },
-        Q_omega:      { mode: 'sweet_spot', target_min: 0.75,  target_max: 0.83, tolerance_outer: 0.14, weight: 0.20, unit: '-',       label: 'Drehraten-Erhaltung (Steifigkeit)' },
-        dtheta_norm:  { mode: 'minimize',   target_min: 0.00,  target_max: 0.22, tolerance_outer: 0.20, weight: 0.16, unit: '°/(m/s)', label: 'Sprunggelenk-Stabilität (Wegknicken)' },
-        psi_n_deg:    { mode: 'sweet_spot', target_min: -10.0, target_max: 10.0, tolerance_outer: 25.0, weight: 0.14, unit: '°',       label: 'Frontaler Treffwinkel' },
-        theta_ft_deg: { mode: 'sweet_spot', target_min: 50.0,  target_max: 75.0, tolerance_outer: 28.0, weight: 0.14, unit: '°',       label: 'Durchschwungwinkel' },
-        tau_half_ms:  { mode: 'sweet_spot', target_min: 65.0,  target_max: 88.0, tolerance_outer: 30.0, weight: 0.06, unit: 'ms',      label: 'Brems-Halbwertszeit' },
-        alpha_rel_s1: { mode: 'maximize',   target_min: 0.80,  target_max: 4.00, tolerance_outer: 1.40, weight: 0.06, unit: '1/s',     label: 'Beschleunigungszug im Treffpunkt' }
+  "default_power_reference": {
+    "v_max_mps": 29.5,
+    "v_treff_max_mps": 22.0,
+    "a_peak_max_g": 72.0
+  },
+  "techniques": {
+    "Vollspann": {
+      "label": "Vollspann (Kraftstoß)",
+      "blend_alpha": 0.0,
+      "features": {
+        "v_ball_rel":   { "mode": "maximize",   "target_min": 0.85,  "target_max": 1.05, "tolerance_outer": 0.35, "weight": 0.24, "unit": "x Max",   "label": "Relative Schusshärte" },
+        "Q_omega":      { "mode": "sweet_spot", "target_min": 0.75,  "target_max": 0.83, "tolerance_outer": 0.14, "weight": 0.20, "unit": "-",       "label": "Drehraten-Erhaltung (Steifigkeit)" },
+        "dtheta_norm":  { "mode": "minimize",   "target_min": 0.00,  "target_max": 0.23, "tolerance_outer": 0.20, "weight": 0.16, "unit": "°/(m/s)", "label": "Sprunggelenk-Stabilität (Wegknicken)" },
+        "psi_n_deg":    { "mode": "sweet_spot", "target_min": -10.0, "target_max": 10.0, "tolerance_outer": 25.0, "weight": 0.14, "unit": "°",       "label": "Frontaler Treffwinkel" },
+        "theta_ft_deg": { "mode": "sweet_spot", "target_min": 56.0,  "target_max": 86.0, "tolerance_outer": 28.0, "weight": 0.14, "unit": "°",       "label": "Durchschwungwinkel" },
+        "tau_half_ms":  { "mode": "sweet_spot", "target_min": 52.0,  "target_max": 74.0, "tolerance_outer": 26.0, "weight": 0.06, "unit": "ms",      "label": "Brems-Halbwertszeit" },
+        "alpha_rel_s1": { "mode": "maximize",   "target_min": 1.10,  "target_max": 4.00, "tolerance_outer": 1.40, "weight": 0.06, "unit": "1/s",     "label": "Beschleunigungszug im Treffpunkt" }
       },
-      cap_rules: [
-        { feature: 'psi_n_deg', op: 'abs_gt', threshold: 32.0, max_score: 60.0, reason: 'Kein frontaler Vollspann-Kontakt (stark seitlicher Treffwinkel)' },
-        { feature: 'Q_omega',   op: 'lt',     threshold: 0.62, max_score: 65.0, reason: 'Sprunggelenk beim Kontakt zu weich nachgegeben' }
+      "height_overrides": {
+        "low":  { "theta_pitch_deg": { "mode": "sweet_spot", "target_min": -64.0, "target_max": -50.0, "tolerance_outer": 18.0, "weight": 0.10, "unit": "°", "label": "Schuh-Pitchwinkel" }, "alpha_n_deg": { "mode": "sweet_spot", "target_min": -14.0, "target_max": -4.0,  "tolerance_outer": 10.0, "weight": 0.10, "unit": "°", "label": "Vertikaler Stoßwinkel" } },
+        "mid":  { "theta_pitch_deg": { "mode": "sweet_spot", "target_min": -52.0, "target_max": -38.0, "tolerance_outer": 18.0, "weight": 0.10, "unit": "°", "label": "Schuh-Pitchwinkel" }, "alpha_n_deg": { "mode": "sweet_spot", "target_min": -22.5, "target_max": -10.0, "tolerance_outer": 11.0, "weight": 0.10, "unit": "°", "label": "Vertikaler Stoßwinkel" } },
+        "high": { "theta_pitch_deg": { "mode": "sweet_spot", "target_min": -39.0, "target_max": -25.0, "tolerance_outer": 18.0, "weight": 0.10, "unit": "°", "label": "Schuh-Pitchwinkel" }, "alpha_n_deg": { "mode": "sweet_spot", "target_min": -32.0, "target_max": -17.5, "tolerance_outer": 12.0, "weight": 0.10, "unit": "°", "label": "Vertikaler Stoßwinkel" } }
+      },
+      "cap_rules": [
+        { "feature": "psi_n_deg", "op": "abs_gt", "threshold": 32.0, "max_score": 60.0, "reason": "Kein frontaler Vollspann-Kontakt (stark seitlicher Treffwinkel)" },
+        { "feature": "Q_omega",   "op": "lt",     "threshold": 0.62, "max_score": 65.0, "reason": "Sprunggelenk beim Kontakt zu weich nachgegeben" }
       ]
     },
-    'Flatterball': {
-      label: 'Flatterball (Knuckleball)', blend_alpha: 0.0,
-      features: {
-        E_tan:        { mode: 'minimize',   target_min: 0.00, target_max: 0.04, tolerance_outer: 0.12, weight: 0.26, unit: '-',       label: 'Tangentiales Scherverhältnis (Spin-Freiheit)' },
-        Q_omega:      { mode: 'maximize',   target_min: 0.81, target_max: 0.92, tolerance_outer: 0.12, weight: 0.18, unit: '-',       label: 'Drehraten-Erhaltung (Steifigkeit)' },
-        dtheta_norm:  { mode: 'minimize',   target_min: 0.00, target_max: 0.09, tolerance_outer: 0.14, weight: 0.16, unit: '°/(m/s)', label: 'Sprunggelenk-Stabilität (Maximale Verriegelung)' },
-        theta_ft_deg: { mode: 'sweet_spot', target_min: 15.0, target_max: 28.0, tolerance_outer: 20.0, weight: 0.16, unit: '°',       label: 'Kurzer Durchschwungwinkel (Punch-Stopp)' },
-        tau_half_ms:  { mode: 'sweet_spot', target_min: 28.0, target_max: 47.0, tolerance_outer: 22.0, weight: 0.10, unit: 'ms',      label: 'Brems-Halbwertszeit (Abruptes Abstoppen)' },
-        alpha_rel_s1: { mode: 'maximize',   target_min: 1.60, target_max: 4.50, tolerance_outer: 1.50, weight: 0.06, unit: '1/s',     label: 'Peitschen-Beschleunigungszug' },
-        v_ball_rel:   { mode: 'maximize',   target_min: 0.84, target_max: 1.05, tolerance_outer: 0.30, weight: 0.08, unit: 'x Max',   label: 'Relative Schusshärte' }
+    "Flatterball": {
+      "label": "Flatterball (Knuckleball)",
+      "blend_alpha": 0.0,
+      "features": {
+        "E_tan":        { "mode": "minimize",   "target_min": 0.00,  "target_max": 0.055, "tolerance_outer": 0.12, "weight": 0.26, "unit": "-",       "label": "Minimales Effet-Scherverhältnis" },
+        "Q_omega":      { "mode": "maximize",   "target_min": 0.81,  "target_max": 0.92,  "tolerance_outer": 0.12, "weight": 0.18, "unit": "-",       "label": "Maximale Gelenkverriegelung" },
+        "dtheta_norm":  { "mode": "minimize",   "target_min": 0.00,  "target_max": 0.095, "tolerance_outer": 0.14, "weight": 0.16, "unit": "°/(m/s)", "label": "Minimales Gelenk-Wegknicken" },
+        "theta_ft_deg": { "mode": "sweet_spot", "target_min": 20.0,  "target_max": 36.0,  "tolerance_outer": 18.0, "weight": 0.16, "unit": "°",       "label": "Kurzer Punch-Durchschwung" },
+        "tau_half_ms":  { "mode": "sweet_spot", "target_min": 19.0,  "target_max": 34.0,  "tolerance_outer": 20.0, "weight": 0.10, "unit": "ms",      "label": "Abruptes Abstoppen (Punch)" },
+        "alpha_rel_s1": { "mode": "maximize",   "target_min": 1.80,  "target_max": 4.50,  "tolerance_outer": 1.50, "weight": 0.06, "unit": "1/s",     "label": "Explosiver Zug in den Ball" },
+        "v_ball_rel":   { "mode": "maximize",   "target_min": 0.83,  "target_max": 1.06,  "tolerance_outer": 0.30, "weight": 0.08, "unit": "x Max",   "label": "Relative Schusshärte" }
       },
-      cap_rules: [
-        { feature: 'E_tan',        op: 'gt', threshold: 0.14, max_score: 55.0, reason: 'Zu viel Eigenrotation für einen Flatterball (Scheranteil zu hoch)' },
-        { feature: 'theta_ft_deg', op: 'gt', threshold: 42.0, max_score: 65.0, reason: 'Durchschwung zu lang (kein abrupter Knuckle-Punch-Stopp)' }
+      "height_overrides": {
+        "low":  { "theta_pitch_deg": { "mode": "sweet_spot", "target_min": -63.0, "target_max": -49.0, "tolerance_outer": 18.0, "weight": 0.10, "unit": "°", "label": "Schuh-Pitchwinkel" }, "alpha_n_deg": { "mode": "sweet_spot", "target_min": -14.0, "target_max": -4.0,  "tolerance_outer": 10.0, "weight": 0.10, "unit": "°", "label": "Vertikaler Stoßwinkel" } },
+        "mid":  { "theta_pitch_deg": { "mode": "sweet_spot", "target_min": -51.0, "target_max": -37.0, "tolerance_outer": 18.0, "weight": 0.10, "unit": "°", "label": "Schuh-Pitchwinkel" }, "alpha_n_deg": { "mode": "sweet_spot", "target_min": -22.5, "target_max": -10.0, "tolerance_outer": 11.0, "weight": 0.10, "unit": "°", "label": "Vertikaler Stoßwinkel" } },
+        "high": { "theta_pitch_deg": { "mode": "sweet_spot", "target_min": -38.0, "target_max": -24.0, "tolerance_outer": 18.0, "weight": 0.10, "unit": "°", "label": "Schuh-Pitchwinkel" }, "alpha_n_deg": { "mode": "sweet_spot", "target_min": -32.0, "target_max": -17.5, "tolerance_outer": 12.0, "weight": 0.10, "unit": "°", "label": "Vertikaler Stoßwinkel" } }
+      },
+      "cap_rules": [
+        { "feature": "E_tan",        "op": "gt", "threshold": 0.14, "max_score": 55.0, "reason": "Zu viel Effet/Brush – Ball rotiert statt zu flattern" },
+        { "feature": "theta_ft_deg", "op": "gt", "threshold": 44.0, "max_score": 65.0, "reason": "Durchschwung zu lang – kein trockener Knuckle-Stopp" }
       ]
     },
-    'Innenseite-Effet': {
-      label: 'Innenseite-Effet (Schlenzer)', blend_alpha: 0.0,
-      features: {
-        E_tan:        { mode: 'sweet_spot', target_min: 0.25, target_max: 0.45, tolerance_outer: 0.18, weight: 0.26, unit: '-',     label: 'Tangentiales Scherverhältnis (Effet-Zug)' },
-        psi_n_deg:    { mode: 'sweet_spot', target_min: 45.0, target_max: 82.0, tolerance_outer: 28.0, weight: 0.20, unit: '°',     label: 'Innenseiten-Treffwinkel' },
-        phi_roll_deg: { mode: 'sweet_spot', target_min: 18.0, target_max: 45.0, tolerance_outer: 22.0, weight: 0.16, unit: '°',     label: 'Schuh-Kippwinkel (Fußöffnung)' },
-        Q_omega:      { mode: 'sweet_spot', target_min: 0.74, target_max: 0.83, tolerance_outer: 0.14, weight: 0.14, unit: '-',     label: 'Drehraten-Erhaltung (Steifigkeit)' },
-        theta_ft_deg: { mode: 'sweet_spot', target_min: 40.0, target_max: 58.0, tolerance_outer: 24.0, weight: 0.12, unit: '°',     label: 'Durchschwungwinkel' },
-        v_ball_rel:   { mode: 'sweet_spot', target_min: 0.68, target_max: 0.88, tolerance_outer: 0.28, weight: 0.12, unit: 'x Max', label: 'Dosierte Schusshärte' }
+    "Innenseite-Effet": {
+      "label": "Innenseite-Effet (Schlenzer)",
+      "blend_alpha": 0.0,
+      "features": {
+        "E_tan":        { "mode": "sweet_spot", "target_min": 0.22,  "target_max": 0.42, "tolerance_outer": 0.18, "weight": 0.26, "unit": "-",     "label": "Effet-Scherverhältnis (Seitschnitt)" },
+        "psi_n_deg":    { "mode": "sweet_spot", "target_min": 48.0,  "target_max": 76.0, "tolerance_outer": 26.0, "weight": 0.20, "unit": "°",     "label": "Geöffneter Innenrist-Winkel" },
+        "phi_roll_deg": { "mode": "sweet_spot", "target_min": 21.0,  "target_max": 44.0, "tolerance_outer": 22.0, "weight": 0.16, "unit": "°",     "label": "Schuh-Außenkanten-Öffnung (Roll)" },
+        "Q_omega":      { "mode": "sweet_spot", "target_min": 0.74,  "target_max": 0.83, "tolerance_outer": 0.14, "weight": 0.14, "unit": "-",     "label": "Gelenkführung im Kontakt" },
+        "theta_ft_deg": { "mode": "sweet_spot", "target_min": 41.0,  "target_max": 62.0, "tolerance_outer": 24.0, "weight": 0.12, "unit": "°",     "label": "Geführter Schlenzer-Durchschwung" },
+        "v_ball_rel":   { "mode": "sweet_spot", "target_min": 0.53,  "target_max": 0.75, "tolerance_outer": 0.25, "weight": 0.12, "unit": "x Max", "label": "Kontrolliertes Schlenzer-Tempo" }
       },
-      cap_rules: [
-        { feature: 'psi_n_deg', op: 'lt', threshold: 22.0, max_score: 58.0, reason: 'Fuß nicht weit genug geöffnet (kein sauberer Innenseiten-Kontakt)' },
-        { feature: 'E_tan',     op: 'lt', threshold: 0.15, max_score: 60.0, reason: 'Zu wenig tangentialer Effet-Wischimpuls' }
+      "height_overrides": {
+        "low":  { "theta_pitch_deg": { "mode": "sweet_spot", "target_min": -39.0, "target_max": -25.0, "tolerance_outer": 18.0, "weight": 0.10, "unit": "°", "label": "Schuh-Pitchwinkel" }, "alpha_n_deg": { "mode": "sweet_spot", "target_min": -14.0, "target_max": -4.0,  "tolerance_outer": 10.0, "weight": 0.10, "unit": "°", "label": "Vertikaler Stoßwinkel" } },
+        "mid":  { "theta_pitch_deg": { "mode": "sweet_spot", "target_min": -27.0, "target_max": -12.0, "tolerance_outer": 18.0, "weight": 0.10, "unit": "°", "label": "Schuh-Pitchwinkel" }, "alpha_n_deg": { "mode": "sweet_spot", "target_min": -22.5, "target_max": -10.0, "tolerance_outer": 11.0, "weight": 0.10, "unit": "°", "label": "Vertikaler Stoßwinkel" } },
+        "high": { "theta_pitch_deg": { "mode": "sweet_spot", "target_min": -14.0, "target_max":  1.0,  "tolerance_outer": 18.0, "weight": 0.10, "unit": "°", "label": "Schuh-Pitchwinkel" }, "alpha_n_deg": { "mode": "sweet_spot", "target_min": -32.0, "target_max": -17.5, "tolerance_outer": 12.0, "weight": 0.10, "unit": "°", "label": "Vertikaler Stoßwinkel" } }
+      },
+      "cap_rules": [
+        { "feature": "psi_n_deg", "op": "lt", "threshold": 22.0, "max_score": 58.0, "reason": "Fuß kaum geöffnet – zu frontal für einen Innenrist-Schlenzer" },
+        { "feature": "E_tan",     "op": "lt", "threshold": 0.15, "max_score": 60.0, "reason": "Zu wenig Tangential-Effet am Ball erzeugt" }
       ]
     },
-    'Aussenrist': {
-      label: 'Aussenrist (Trivela)', blend_alpha: 0.0,
-      features: {
-        E_tan:        { mode: 'sweet_spot', target_min: 0.25,  target_max: 0.45,  tolerance_outer: 0.18, weight: 0.26, unit: '-',     label: 'Tangentiales Scherverhältnis (Trivela-Drall)' },
-        psi_n_deg:    { mode: 'sweet_spot', target_min: -72.0, target_max: -32.0, tolerance_outer: 26.0, weight: 0.20, unit: '°',     label: 'Aussenrist-Treffwinkel' },
-        phi_roll_deg: { mode: 'sweet_spot', target_min: -40.0, target_max: -14.0, tolerance_outer: 20.0, weight: 0.16, unit: '°',     label: 'Schuh-Kippwinkel (Innenkippung)' },
-        Q_omega:      { mode: 'sweet_spot', target_min: 0.68,  target_max: 0.78,  tolerance_outer: 0.15, weight: 0.14, unit: '-',     label: 'Drehraten-Erhaltung (Steifigkeit)' },
-        theta_ft_deg: { mode: 'sweet_spot', target_min: 38.0,  target_max: 56.0,  tolerance_outer: 24.0, weight: 0.12, unit: '°',     label: 'Durchschwungwinkel' },
-        v_ball_rel:   { mode: 'sweet_spot', target_min: 0.74,  target_max: 0.94,  tolerance_outer: 0.28, weight: 0.12, unit: 'x Max', label: 'Relative Schusshärte' }
+    "Aussenrist": {
+      "label": "Außenrist",
+      "blend_alpha": 0.0,
+      "features": {
+        "E_tan":        { "mode": "sweet_spot", "target_min": 0.25,  "target_max": 0.45,  "tolerance_outer": 0.18, "weight": 0.26, "unit": "-",     "label": "Effet-Scherverhältnis (Außenschnitt)" },
+        "psi_n_deg":    { "mode": "sweet_spot", "target_min": -68.0, "target_max": -38.0, "tolerance_outer": 26.0, "weight": 0.20, "unit": "°",     "label": "Eingedrehter Außenrist-Winkel" },
+        "phi_roll_deg": { "mode": "sweet_spot", "target_min": -41.0, "target_max": -17.0, "tolerance_outer": 20.0, "weight": 0.16, "unit": "°",     "label": "Schuh-Innenkanten-Neigung (Roll)" },
+        "Q_omega":      { "mode": "sweet_spot", "target_min": 0.68,  "target_max": 0.78,  "tolerance_outer": 0.15, "weight": 0.14, "unit": "-",     "label": "Sprunggelenk-Festigkeit" },
+        "theta_ft_deg": { "mode": "sweet_spot", "target_min": 40.0,  "target_max": 63.0,  "tolerance_outer": 24.0, "weight": 0.12, "unit": "°",     "label": "Durchschwungwinkel" },
+        "v_ball_rel":   { "mode": "sweet_spot", "target_min": 0.59,  "target_max": 0.85,  "tolerance_outer": 0.26, "weight": 0.12, "unit": "x Max", "label": "Relative Außenrist-Schusshärte" }
       },
-      cap_rules: [
-        { feature: 'psi_n_deg', op: 'gt', threshold: -15.0, max_score: 58.0, reason: 'Kein Aussenrist-Kontakt (Treffpunkt zu mittig oder auf der Innenseite)' },
-        { feature: 'E_tan',     op: 'lt', threshold: 0.15,  max_score: 62.0, reason: 'Zu wenig tangentialer Aussendrall-Impuls' }
+      "height_overrides": {
+        "low":  { "theta_pitch_deg": { "mode": "sweet_spot", "target_min": -56.0, "target_max": -41.0, "tolerance_outer": 18.0, "weight": 0.10, "unit": "°", "label": "Schuh-Pitchwinkel" }, "alpha_n_deg": { "mode": "sweet_spot", "target_min": -14.0, "target_max": -4.0,  "tolerance_outer": 10.0, "weight": 0.10, "unit": "°", "label": "Vertikaler Stoßwinkel" } },
+        "mid":  { "theta_pitch_deg": { "mode": "sweet_spot", "target_min": -43.0, "target_max": -29.0, "tolerance_outer": 18.0, "weight": 0.10, "unit": "°", "label": "Schuh-Pitchwinkel" }, "alpha_n_deg": { "mode": "sweet_spot", "target_min": -22.5, "target_max": -10.0, "tolerance_outer": 11.0, "weight": 0.10, "unit": "°", "label": "Vertikaler Stoßwinkel" } },
+        "high": { "theta_pitch_deg": { "mode": "sweet_spot", "target_min": -31.0, "target_max": -17.0, "tolerance_outer": 18.0, "weight": 0.10, "unit": "°", "label": "Schuh-Pitchwinkel" }, "alpha_n_deg": { "mode": "sweet_spot", "target_min": -32.0, "target_max": -17.5, "tolerance_outer": 12.0, "weight": 0.10, "unit": "°", "label": "Vertikaler Stoßwinkel" } }
+      },
+      "cap_rules": [
+        { "feature": "psi_n_deg", "op": "gt", "threshold": -15.0, "max_score": 58.0, "reason": "Kein Außenrist-Treffwinkel (Fuß nicht nach innen eingedreht)" },
+        { "feature": "E_tan",     "op": "lt", "threshold": 0.15,  "max_score": 62.0, "reason": "Zu wenig seitlicher Schnitt am Ball" }
       ]
     },
-    'Chip': {
-      label: 'Chip (Heber / Lupfer)', blend_alpha: 0.0,
-      features: {
-        Q_omega:         { mode: 'sweet_spot', target_min: 0.55,  target_max: 0.68,  tolerance_outer: 0.16, weight: 0.20, unit: '-',     label: 'Weiche Drehraten-Erhaltung' },
-        T_stoss_ms:      { mode: 'sweet_spot', target_min: 10.8,  target_max: 13.5,  tolerance_outer: 2.80, weight: 0.18, unit: 'ms',    label: 'Kontaktzeit (Unterlöffeln)' },
-        theta_ft_deg:    { mode: 'sweet_spot', target_min: 16.0,  target_max: 30.0,  tolerance_outer: 18.0, weight: 0.18, unit: '°',     label: 'Kurzer Chip-Durchschwung' },
-        alpha_n_deg:     { mode: 'sweet_spot', target_min: -34.0, target_max: -18.0, tolerance_outer: 14.0, weight: 0.18, unit: '°',     label: 'Vertikaler Stoßwinkel (Loft)' },
-        theta_pitch_deg: { mode: 'sweet_spot', target_min: -26.0, target_max: 5.0,   tolerance_outer: 22.0, weight: 0.14, unit: '°',     label: 'Schuh-Neigung (Flacher Keil)' },
-        v_ball_rel:      { mode: 'sweet_spot', target_min: 0.48,  target_max: 0.68,  tolerance_outer: 0.25, weight: 0.12, unit: 'x Max', label: 'Dosierte Chip-Härte' }
+    "Top-Spin": {
+      "label": "Top-Spin (Fallender Dip-Stoß)",
+      "blend_alpha": 0.0,
+      "features": {
+        "E_tan":        { "mode": "sweet_spot", "target_min": 0.17, "target_max": 0.34, "tolerance_outer": 0.15, "weight": 0.24, "unit": "-",     "label": "Aufwärts-Brush (Top-Spin-Übertragung)" },
+        "alpha_rel_s1": { "mode": "maximize",   "target_min": 1.80, "target_max": 4.20, "tolerance_outer": 1.50, "weight": 0.16, "unit": "1/s",   "label": "Aktiver Aufwärts-Peitschenzug" },
+        "psi_n_deg":    { "mode": "sweet_spot", "target_min": 6.0,  "target_max": 26.0, "tolerance_outer": 20.0, "weight": 0.16, "unit": "°",     "label": "Halbfrontaler Innenspann-Treffwinkel" },
+        "v_ball_rel":   { "mode": "sweet_spot", "target_min": 0.75, "target_max": 0.98, "tolerance_outer": 0.28, "weight": 0.14, "unit": "x Max", "label": "Hohe Freistoß-Schusshärte" },
+        "Q_omega":      { "mode": "sweet_spot", "target_min": 0.76, "target_max": 0.84, "tolerance_outer": 0.14, "weight": 0.12, "unit": "-",     "label": "Verriegeltes Sprunggelenk" },
+        "theta_ft_deg": { "mode": "sweet_spot", "target_min": 48.0, "target_max": 72.0, "tolerance_outer": 24.0, "weight": 0.10, "unit": "°",     "label": "Hoher Peitschen-Durchschwung" },
+        "phi_roll_deg": { "mode": "sweet_spot", "target_min": 1.0,  "target_max": 19.0, "tolerance_outer": 18.0, "weight": 0.08, "unit": "°",     "label": "Leichte Innenspann-Schuhneigung" }
       },
-      cap_rules: [
-        { feature: 'v_ball_rel',   op: 'gt', threshold: 0.82, max_score: 58.0, reason: 'Schuss zu hart für einen gefühlvollen Chip' },
-        { feature: 'theta_ft_deg', op: 'gt', threshold: 42.0, max_score: 64.0, reason: 'Durchschwung zu weit durchgezogen (kein kurzer Chip-Impuls)' }
-      ]
-    },
-    'Top-Spin': {
-      label: 'Top-Spin (Fallender Dip-Stoß)', blend_alpha: 0.0,
-      features: {
-        E_tan:           { mode: 'sweet_spot', target_min: 0.16,  target_max: 0.32,  tolerance_outer: 0.16, weight: 0.24, unit: '-',     label: 'Tangentiales Scherverhältnis (Top-Spin-Bürsten)' },
-        psi_n_deg:       { mode: 'sweet_spot', target_min: -16.0, target_max: 16.0,  tolerance_outer: 24.0, weight: 0.16, unit: '°',     label: 'Frontaler Treffwinkel' },
-        theta_pitch_deg: { mode: 'sweet_spot', target_min: -58.0, target_max: -36.0, tolerance_outer: 18.0, weight: 0.16, unit: '°',     label: 'Schuh-Neigung (Pitch)' },
-        theta_ft_deg:    { mode: 'sweet_spot', target_min: 46.0,  target_max: 68.0,  tolerance_outer: 24.0, weight: 0.16, unit: '°',     label: 'Hochgezogener Durchschwungwinkel' },
-        Q_omega:         { mode: 'sweet_spot', target_min: 0.74,  target_max: 0.84,  tolerance_outer: 0.14, weight: 0.14, unit: '-',     label: 'Drehraten-Erhaltung (Steifigkeit)' },
-        v_ball_rel:      { mode: 'maximize',   target_min: 0.82,  target_max: 1.05,  tolerance_outer: 0.30, weight: 0.14, unit: 'x Max', label: 'Relative Schusshärte' }
+      "height_overrides": {
+        "low":  { "theta_pitch_deg": { "mode": "sweet_spot", "target_min": -58.0, "target_max": -44.0, "tolerance_outer": 18.0, "weight": 0.10, "unit": "°", "label": "Schuh-Pitchwinkel" }, "alpha_n_deg": { "mode": "sweet_spot", "target_min": -14.0, "target_max": -4.0,  "tolerance_outer": 10.0, "weight": 0.10, "unit": "°", "label": "Vertikaler Stoßwinkel" } },
+        "mid":  { "theta_pitch_deg": { "mode": "sweet_spot", "target_min": -46.0, "target_max": -32.0, "tolerance_outer": 18.0, "weight": 0.10, "unit": "°", "label": "Schuh-Pitchwinkel" }, "alpha_n_deg": { "mode": "sweet_spot", "target_min": -22.5, "target_max": -10.0, "tolerance_outer": 11.0, "weight": 0.10, "unit": "°", "label": "Vertikaler Stoßwinkel" } },
+        "high": { "theta_pitch_deg": { "mode": "sweet_spot", "target_min": -34.0, "target_max": -20.0, "tolerance_outer": 18.0, "weight": 0.10, "unit": "°", "label": "Schuh-Pitchwinkel" }, "alpha_n_deg": { "mode": "sweet_spot", "target_min": -32.0, "target_max": -17.5, "tolerance_outer": 12.0, "weight": 0.10, "unit": "°", "label": "Vertikaler Stoßwinkel" } }
       },
-      cap_rules: [
-        { feature: 'E_tan', op: 'lt', threshold: 0.08, max_score: 62.0, reason: 'Zu wenig vertikaler Top-Spin-Zug am Ball' }
+      "cap_rules": [
+        { "feature": "E_tan",     "op": "lt", "threshold": 0.11,  "max_score": 60.0, "reason": "Zu wenig Aufwärts-Brush am Ball – kaum Top-Spin-Dip erzeugt" },
+        { "feature": "psi_n_deg", "op": "gt", "threshold": 40.0,  "max_score": 62.0, "reason": "Fuß zu weit geöffnet – eher weicher Innenrist-Schlenzer als Top-Spin" },
+        { "feature": "psi_n_deg", "op": "lt", "threshold": -12.0, "max_score": 60.0, "reason": "Außenrist-Treffpunkt statt halbfrontalem Innenspann-Top-Spin" }
       ]
     }
   }
@@ -1624,6 +1739,7 @@ const appState = {
   selectedMode: 'Basics',
   expandedTech: 'Vollspann',
   selectedTech: 'Vollspann',
+  targetHeight: 'any',
   displayMode: 'last',
   distanceM: 16.0,
   ignoreIncomingDistUntil: 0,
@@ -1642,6 +1758,7 @@ const appState = {
   timerHandle: null,
   sessionShots: [],
   sessionShotCounter: 0,
+  demoShotCounter: 0,
   currentPendingShot: null,
   currentValidationShot: null,
   calibration: { e_Ball: 0.55, mount_pitch_offset: 0.0, mount_yaw_offset: 0.0, gamma_scale: 1.0, count: 0, calib_count: 0 },
@@ -1700,6 +1817,11 @@ function fmt(value, digits = 1) {
   if (value === null || value === undefined || value === '') return '–';
   return Number.isFinite(Number(value)) ? Number(value).toFixed(digits).replace('.', ',') : '–';
 }
+function fmtSigned(value, digits = 1) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return '–';
+  return `${n > 0 ? '+' : ''}${n.toFixed(digits).replace('.', ',')}`;
+}
 function applyFootSign(value, foot = appState.activeFoot) {
   return finite(value) * ((foot === 'L' || foot === 'left') ? -1 : 1);
 }
@@ -1710,16 +1832,19 @@ function sanitizePlayerId(raw) {
   const cleaned = String(raw || '').trim().replace(/[^A-Za-z0-9_-]/g, '');
   return cleaned || 'P01';
 }
+function isDeprecatedTech(raw) {
+  return DEPRECATED_TECHNIQUES.has(String(raw || '').trim().toLowerCase());
+}
 function normalizeTechKey(raw) {
   const s = String(raw || '').trim();
   if (!s) return 'Vollspann';
   const low = s.toLowerCase();
-  if (low === 'außenrist' || low === 'aussenrist') return 'Aussenrist';
-  if (low === 'innenrist' || low === 'innenseite-effet') return 'Innenseite-Effet';
+  if (DEPRECATED_TECHNIQUES.has(low)) return 'Vollspann';
+  if (low === 'außenrist' || low === 'aussenrist' || low === 'trivela') return 'Aussenrist';
+  if (low === 'innenrist' || low === 'innenseite-effet' || low === 'innenseite_effet' || low === 'schlenzer') return 'Innenseite-Effet';
   if (low === 'vollspann') return 'Vollspann';
-  if (low === 'flatterball') return 'Flatterball';
-  if (low === 'chip') return 'Chip';
-  if (low === 'top-spin' || low === 'topspin') return 'Top-Spin';
+  if (low === 'flatterball' || low === 'knuckleball') return 'Flatterball';
+  if (low === 'top-spin' || low === 'topspin' || low === 'top_spin') return 'Top-Spin';
   return s;
 }
 function getTechDisplayName(techKey) {
@@ -1792,15 +1917,46 @@ function footKeyNorm(foot) {
 function baselineBucketKey(playerId = appState.playerId, foot = appState.activeFoot) {
   return `${sanitizePlayerId(playerId)}__${footKeyNorm(foot)}`;
 }
+function powerBaselineStorageKey(playerId = appState.playerId, foot = appState.activeFoot) {
+  return `kickcoach_power_baseline_${sanitizePlayerId(playerId)}_${footKeyNorm(foot)}`;
+}
+function readPowerBaselineSamples(playerId = appState.playerId, foot = appState.activeFoot) {
+  const bKey = baselineBucketKey(playerId, foot);
+  const lsKey = powerBaselineStorageKey(playerId, foot);
+  try {
+    const raw = localStorage.getItem(lsKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        appState.powerBaselines[bKey] = parsed;
+        return parsed;
+      }
+      if (parsed && Array.isArray(parsed.samples)) {
+        appState.powerBaselines[bKey] = parsed.samples;
+        return parsed.samples;
+      }
+    }
+  } catch (e) {}
+  return Array.isArray(appState.powerBaselines[bKey]) ? appState.powerBaselines[bKey] : [];
+}
+function persistPowerBaselineSamples(samples, playerId = appState.playerId, foot = appState.activeFoot) {
+  const bKey = baselineBucketKey(playerId, foot);
+  const lsKey = powerBaselineStorageKey(playerId, foot);
+  appState.powerBaselines[bKey] = samples;
+  try {
+    localStorage.setItem(lsKey, JSON.stringify(samples));
+    localStorage.setItem(STORAGE_KEYS.powerBaselines, JSON.stringify(appState.powerBaselines));
+  } catch (e) {}
+}
+// Persönliche 100-%-Kraft-Baseline OHNE Kalibrier-Sperre (aktiv ab n >= 3 validen Vollspann-Schüssen)
 function getPowerBaseline(playerId = appState.playerId, foot = appState.activeFoot) {
-  const defRef = appState.modelParams?.default_power_reference || { v_max_mps: 30.0, v_treff_max_mps: 23.0, a_peak_max_g: 86.0 };
-  const key = baselineBucketKey(playerId, foot);
-  const samples = Array.isArray(appState.powerBaselines[key]) ? appState.powerBaselines[key] : [];
+  const defRef = appState.modelParams?.default_power_reference || FALLBACK_MODEL_PARAMS.default_power_reference;
+  const samples = readPowerBaselineSamples(playerId, foot);
   if (samples.length < 3) {
     return {
-      v_max_mps: finite(defRef.v_max_mps, 30.0),
-      v_treff_max_mps: finite(defRef.v_treff_max_mps, 23.0),
-      a_peak_max_g: finite(defRef.a_peak_max_g, 86.0),
+      v_max_mps: finite(defRef.v_max_mps, 29.5),
+      v_treff_max_mps: finite(defRef.v_treff_max_mps, 22.0),
+      a_peak_max_g: finite(defRef.a_peak_max_g, 72.0),
       is_personal: false,
       sample_count: samples.length
     };
@@ -1823,29 +1979,33 @@ function getPowerBaseline(playerId = appState.playerId, foot = appState.activeFo
 }
 function recordPowerBaselineShot(rec, techKey, playerId = appState.playerId, foot = appState.activeFoot) {
   if (normalizeTechKey(techKey) !== 'Vollspann') return;
+  if (rec?.valid === false) return;
   const vBall = Number(rec?.v_ball_mps);
   const vTreff = Number(rec?.v_treff_mps);
   if (!Number.isFinite(vBall) || vBall < 8.0) return;
-  const key = baselineBucketKey(playerId, foot);
-  const list = Array.isArray(appState.powerBaselines[key]) ? appState.powerBaselines[key] : [];
+  const list = [...readPowerBaselineSamples(playerId, foot)];
   list.push({
     v_ball_mps: vBall,
-    v_treff_mps: Number.isFinite(vTreff) ? vTreff : vBall * 0.76,
-    a_peak_g: finite(rec?.a_peak_g, 80.0),
+    v_treff_mps: Number.isFinite(vTreff) ? vTreff : vBall * 0.75,
+    a_peak_g: finite(rec?.a_peak_g, 72.0),
     ts: Date.now()
   });
   while (list.length > 30) list.shift();
-  appState.powerBaselines[key] = list;
-  try { localStorage.setItem(STORAGE_KEYS.powerBaselines, JSON.stringify(appState.powerBaselines)); } catch (e) {}
+  persistPowerBaselineSamples(list, playerId, foot);
   syncPowerBaselineUI();
 }
 function resetCurrentPowerBaseline() {
-  const key = baselineBucketKey(appState.playerId, appState.activeFoot);
-  delete appState.powerBaselines[key];
-  try { localStorage.setItem(STORAGE_KEYS.powerBaselines, JSON.stringify(appState.powerBaselines)); } catch (e) {}
+  const bKey = baselineBucketKey(appState.playerId, appState.activeFoot);
+  const lsKey = powerBaselineStorageKey(appState.playerId, appState.activeFoot);
+  delete appState.powerBaselines[bKey];
+  try {
+    localStorage.removeItem(lsKey);
+    localStorage.setItem(STORAGE_KEYS.powerBaselines, JSON.stringify(appState.powerBaselines));
+  } catch (e) {}
   syncPowerBaselineUI();
   refreshTrainingDashboardUI();
-  showSensorToast('connected', 'Kraft-Baseline zurückgesetzt', `Für ${appState.playerId} (${appState.activeFoot === 'L' ? 'Links' : 'Rechts'}) gilt wieder die Standard-Referenz (30,0 m/s).`);
+  const defV = finite(appState.modelParams?.default_power_reference?.v_max_mps, 29.5);
+  showSensorToast('connected', 'Kraft-Baseline zurückgesetzt', `Für ${appState.playerId} (${appState.activeFoot === 'L' ? 'Links' : 'Rechts'}) gilt wieder die Standard-Referenz (${fmt(defV, 1)} m/s).`);
 }
 function syncPowerBaselineUI() {
   const bl = getPowerBaseline(appState.playerId, appState.activeFoot);
@@ -1877,6 +2037,18 @@ function mergeCustomTechniquesWithModelParams() {
   if (!appState.modelParams || !appState.modelParams.techniques) {
     appState.modelParams = structuredClone(FALLBACK_MODEL_PARAMS);
   }
+  // Defensiv entfallene Alt-Techniken (z. B. "Chip") bereinigen
+  appState.customTechniques = appState.customTechniques.filter(c => c && !isDeprecatedTech(c.id));
+  for (const techId of Object.keys(appState.modelParams.techniques)) {
+    if (isDeprecatedTech(techId)) {
+      delete appState.modelParams.techniques[techId];
+    }
+  }
+  if (appState.modelParams.sample_counts_per_technique) {
+    for (const k of Object.keys(appState.modelParams.sample_counts_per_technique)) {
+      if (isDeprecatedTech(k)) delete appState.modelParams.sample_counts_per_technique[k];
+    }
+  }
   for (const baseKey of BASE_TECHNIQUE_ORDER) {
     if (!appState.modelParams.techniques[baseKey] && FALLBACK_MODEL_PARAMS.techniques[baseKey]) {
       appState.modelParams.techniques[baseKey] = structuredClone(FALLBACK_MODEL_PARAMS.techniques[baseKey]);
@@ -1884,7 +2056,7 @@ function mergeCustomTechniquesWithModelParams() {
   }
   // Übernehme bereits von train.py gelernte Custom-Techniken aus model_params.json
   for (const [techId, prof] of Object.entries(appState.modelParams.techniques)) {
-    if (BASE_TECHNIQUE_ORDER.includes(techId)) continue;
+    if (BASE_TECHNIQUE_ORDER.includes(techId) || isDeprecatedTech(techId)) continue;
     if (prof && prof.features) {
       let existing = appState.customTechniques.find(c => c.id === techId);
       if (!existing) {
@@ -1927,7 +2099,9 @@ function persistCustomTechniques() {
 function getCustomTechValidShotCount(techId) {
   const key = normalizeTechKey(techId);
   const localValid = appState.validationRecords.filter(
-    r => normalizeTechKey(r.target_technique || r.technique) === key && Number(r.is_valid) === 1
+    r => !isDeprecatedTech(r.target_technique || r.technique) &&
+         normalizeTechKey(r.target_technique || r.technique) === key &&
+         Number(r.is_valid) === 1
   ).length;
   const remoteCount = Number(appState.modelParams?.sample_counts_per_technique?.[key] || 0);
   return Math.max(localValid, Number.isFinite(remoteCount) ? remoteCount : 0);
@@ -1945,7 +2119,9 @@ function isCustomTechUnlocked(techId) {
 function computeBrowserCustomTechniqueProfile(techId) {
   const key = normalizeTechKey(techId);
   const validRows = appState.validationRecords.filter(
-    r => normalizeTechKey(r.target_technique || r.technique) === key && Number(r.is_valid) === 1
+    r => !isDeprecatedTech(r.target_technique || r.technique) &&
+         normalizeTechKey(r.target_technique || r.technique) === key &&
+         Number(r.is_valid) === 1
   );
   if (validRows.length < MIN_CUSTOM_VALIDATION_SHOTS) return null;
 
@@ -2060,36 +2236,73 @@ function formatFeatureValue(val, unit) {
   return `${fmt(val, d)}${unit && unit !== '-' ? ' ' + unit : ''}`;
 }
 
-function scoreCoachingMetrics(rec, techKey, foot = appState.activeFoot, playerId = appState.playerId) {
+// Baut aktive Features inkl. height_overrides für {"low","mid","high"} und renormiert Gewichte exakt auf sum(w_i) === 1.00
+function getActiveTechniqueFeatures(techProfile, targetHeight = appState.targetHeight) {
+  const activeFeatures = structuredClone(
+    techProfile?.features || FALLBACK_MODEL_PARAMS.techniques.Vollspann.features
+  );
+  const hKey = String(targetHeight || 'any').trim().toLowerCase();
+  if ((hKey === 'low' || hKey === 'mid' || hKey === 'high') && techProfile?.height_overrides?.[hKey]) {
+    const defaultHeightLabels = {
+      theta_pitch_deg: 'Schuh-Pitchwinkel',
+      alpha_n_deg: 'Vertikaler Stoßwinkel'
+    };
+    for (const [fKey, fOverride] of Object.entries(techProfile.height_overrides[hKey])) {
+      activeFeatures[fKey] = {
+        unit: '°',
+        label: defaultHeightLabels[fKey] || fKey,
+        ...structuredClone(fOverride)
+      };
+    }
+  }
+  const entries = Object.entries(activeFeatures);
+  const rawWeightSum = entries.reduce((acc, [, f]) => acc + Math.max(0, finite(f.weight, 0.1)), 0) || 1.0;
+  let runningSum = 0.0;
+  entries.forEach(([, f], idx) => {
+    if (idx === entries.length - 1) {
+      f.weight = Math.max(0, Number((1.0 - runningSum).toFixed(8)));
+    } else {
+      const wNorm = Number((Math.max(0, finite(f.weight, 0.1)) / rawWeightSum).toFixed(8));
+      f.weight = wNorm;
+      runningSum += wNorm;
+    }
+  });
+  return activeFeatures;
+}
+
+function scoreCoachingMetrics(rec, techKey, foot = appState.activeFoot, playerId = appState.playerId, targetHeight = appState.targetHeight) {
   const key = normalizeTechKey(techKey);
   const techProfile = appState.modelParams?.techniques?.[key]
     || FALLBACK_MODEL_PARAMS.techniques[key]
     || FALLBACK_MODEL_PARAMS.techniques.Vollspann;
 
-  const sign = (foot === 'L' || foot === 'left') ? -1 : 1;
+  const isLeftFoot = (foot === 'L' || foot === 'left');
   const baseline = getPowerBaseline(playerId, foot);
 
-  // Arbeitskopie auf Referenzfuß 'right' gespiegelt & kraftnormiert (Abschnitt 3.4 & 4.1)
+  // Einmalige Linksfuß-Spiegelung zu Beginn (psi_n_deg *= -1, phi_roll_deg *= -1), BEVOR Korridore & cap_rules greifen
   const normMetrics = { ...rec };
-  normMetrics.psi_n_deg = finite(rec?.psi_n_deg) * sign;
-  normMetrics.phi_roll_deg = finite(rec?.phi_roll_deg) * sign;
-  normMetrics.y_goal_m = finite(rec?.y_goal_m) * sign;
-  if (Array.isArray(rec?.n_vec) && rec.n_vec.length === 3) {
-    normMetrics.n_vec = [finite(rec.n_vec[0]), finite(rec.n_vec[1]) * sign, finite(rec.n_vec[2])];
+  normMetrics.psi_n_deg = finite(rec?.psi_n_deg);
+  normMetrics.phi_roll_deg = finite(rec?.phi_roll_deg);
+  normMetrics.y_goal_m = finite(rec?.y_goal_m);
+  if (isLeftFoot) {
+    normMetrics.psi_n_deg *= -1;
+    normMetrics.phi_roll_deg *= -1;
+    normMetrics.y_goal_m *= -1;
+    if (Array.isArray(rec?.n_vec) && rec.n_vec.length === 3) {
+      normMetrics.n_vec = [finite(rec.n_vec[0]), finite(rec.n_vec[1]) * -1, finite(rec.n_vec[2])];
+    }
   }
   normMetrics.v_ball_rel = finite(rec?.v_ball_mps) / Math.max(baseline.v_max_mps, 1e-6);
   normMetrics.v_treff_rel = finite(rec?.v_treff_mps) / Math.max(baseline.v_treff_max_mps, 1e-6);
 
-  // Direkt Basis-Features der gewählten Technik nutzen (ohne height_overrides)
-  const activeFeatures = structuredClone(techProfile.features || FALLBACK_MODEL_PARAMS.techniques.Vollspann.features);
+  const activeFeatures = getActiveTechniqueFeatures(techProfile, targetHeight);
   const featureEntries = Object.entries(activeFeatures);
-  const weightSum = featureEntries.reduce((acc, [, f]) => acc + Math.max(0, finite(f.weight, 0.1)), 0) || 1.0;
 
   const breakdown = [];
   let rawScore = 0;
 
   for (const [featName, f] of featureEntries) {
-    const w = Math.max(0, finite(f.weight, 0.1)) / weightSum;
+    const w = f.weight;
     const x = finite(normMetrics[featName], 0);
     const tMin = finite(f.target_min, 0);
     const tMax = finite(f.target_max, 0);
@@ -2130,7 +2343,7 @@ function scoreCoachingMetrics(rec, techKey, foot = appState.activeFoot, playerId
     });
   }
 
-  // Cap-Regeln mit allen 6 Operatoren (lt, lte, gt, gte, abs_gt, abs_lt)
+  // Cap-Regeln mit allen 6 Operatoren (lt, lte, gt, gte, abs_gt, abs_lt) auf bereits gespiegelten normMetrics
   const capRules = Array.isArray(techProfile.cap_rules) ? techProfile.cap_rules : [];
   const triggeredCaps = [];
   for (const rule of capRules) {
@@ -2293,6 +2506,10 @@ function updateLiveStatusUI() {
   setText('liveAxisAz', `az ${fmt(live.az_g, 2)}g`);
   setText('liveAxisPitch', `Neigung ${fmt(live.theta_pitch_deg, 1)}°`);
   setText('liveAxisRoll', `Kippung ${fmt(live.phi_roll_deg, 1)}°`);
+  setText(
+    'diagFrozenCalibText',
+    `e_Ball ${fmt(appState.calibration.e_Ball ?? 0.55, 3)} · gamma_scale ${fmt(appState.calibration.gamma_scale ?? 1.0, 3)}`
+  );
 }
 
 async function acquireScreenWakeLock() {
@@ -2644,7 +2861,8 @@ function processShotPayload(payload) {
       shot.reconstructed,
       existingShot.raw.technique,
       existingShot.raw.foot,
-      appState.playerId
+      appState.playerId,
+      existingShot.raw.target_height ?? appState.targetHeight
     );
     // Aktualisiere Sensor-Felder eines bestehenden Validierungs-Eintrags, OHNE Nutzer-Labels zu überschreiben!
     const existingValRec = appState.validationRecords.find(r => r._uid === uid);
@@ -2664,34 +2882,44 @@ function handleNewMeasuredShot(shotPayload, uid) {
     appState.currentPendingShot.goalSkipped = true;
     appState.currentPendingShot = null;
   }
+  const isDemo = Boolean(shotPayload?.isDemo);
   const raw = {
     ...shotPayload,
     foot: appState.activeFoot,
     mode: appState.selectedMode,
     technique: appState.selectedTech,
+    target_height: appState.targetHeight || 'any',
     distance_m: shotPayload.goal_dist_m ?? appState.distanceM,
     goal_width_m: appState.goalWidthM,
     goal_height_m: appState.goalHeightM,
     pitch_position: appState.pitchPosition
   };
 
-  recordPowerBaselineShot(raw.reconstructed, appState.selectedTech, appState.playerId, appState.activeFoot);
-  const evalResult = scoreCoachingMetrics(raw.reconstructed, appState.selectedTech, appState.activeFoot, appState.playerId);
+  if (!isDemo) {
+    recordPowerBaselineShot(raw.reconstructed, appState.selectedTech, appState.playerId, appState.activeFoot);
+  }
+  const evalResult = scoreCoachingMetrics(
+    raw.reconstructed,
+    appState.selectedTech,
+    appState.activeFoot,
+    appState.playerId,
+    raw.target_height
+  );
 
   const shot = {
     uid,
+    isDemo,
     raw,
     eval: evalResult,
     goalOutcome: null,
     clickedGoal: null,
-    goalSkipped: false,
+    goalSkipped: isDemo,
     coachAnalyzed: false,
     sessionShotNumber: ++appState.sessionShotCounter,
     timestampIso: new Date().toISOString()
   };
 
   appState.sessionShots.push(shot);
-  appState.currentPendingShot = shot;
 
   if (appState.selectedMode === 'Time Attack' && appState.taPhase === 'active') {
     registerTimeAttackShot();
@@ -2699,7 +2927,51 @@ function handleNewMeasuredShot(shotPayload, uid) {
   if (appState.displayMode !== 'last') appState.displayMode = 'last';
   switchMetricDisplayMode('last', false);
   refreshTrainingDashboardUI();
+
+  if (isDemo) {
+    byId('modalShotGoal')?.classList.add('hidden');
+    triggerAutomaticCoachForShot(shot);
+    return;
+  }
+
+  appState.currentPendingShot = shot;
   openShotGoalModalForShot(shot);
+}
+
+function triggerDemoShot() {
+  if (appState.screen !== 'screen-training') {
+    navigateTo('screen-training');
+    byId('modalShotGoal')?.classList.add('hidden');
+  }
+  const techKey = normalizeTechKey(appState.selectedTech);
+  const preset = DEMO_SHOT_PRESETS[techKey] || DEMO_SHOT_PRESETS.Vollspann;
+  const isLeft = appState.activeFoot === 'L';
+  const rec = structuredClone(preset.reconstructed);
+  let espType = preset.shot_type;
+
+  // Spiegele Rechtsfuß-Referenzwerte konsistent auf Roh-Sensorwerte eines Linksfuß-Schusses
+  if (isLeft) {
+    rec.psi_n_deg = Number((-rec.psi_n_deg).toFixed(2));
+    rec.phi_roll_deg = Number((-rec.phi_roll_deg).toFixed(2));
+    rec.y_goal_m = Number((-rec.y_goal_m).toFixed(2));
+    if (espType === 'innenrist') espType = 'aussenrist';
+    else if (espType === 'aussenrist') espType = 'innenrist';
+  }
+
+  const demoId = ++appState.demoShotCounter;
+  const demoPayload = {
+    isDemo: true,
+    shot_id: demoId,
+    has_shot: true,
+    timestamp_ms: Date.now(),
+    goal_dist_m: appState.distanceM,
+    shot_type: espType,
+    height_level: preset.height_level || 'mid',
+    calibration: structuredClone(appState.calibration),
+    reconstructed: rec
+  };
+  handleNewMeasuredShot(demoPayload, `demo#${Date.now()}_${demoId}`);
+  showSensorToast('connected', `Demo-Schuss (${getTechDisplayName(techKey)})`, 'Lokaler Referenzschuss ausgewertet (fließt nicht in CSV-Upload oder Kraft-Baseline ein).');
 }
 
 // =====================================================================
@@ -2806,9 +3078,41 @@ function persistGoalConfig() {
     localStorage.setItem(STORAGE_KEYS.goalConfig, JSON.stringify({
       preset: appState.goalPreset,
       width: appState.goalWidthM,
-      height: appState.goalHeightM
+      height: appState.goalHeightM,
+      targetHeight: appState.targetHeight
     }));
   } catch (e) {}
+}
+
+function setTargetHeight(heightKey) {
+  const norm = String(heightKey || 'any').toLowerCase();
+  appState.targetHeight = ['any', 'low', 'mid', 'high'].includes(norm) ? norm : 'any';
+  persistGoalConfig();
+  syncTargetHeightUI();
+  syncGoalGraphicsAndContext();
+  appState.sessionShots.forEach(s => {
+    s.raw.target_height = appState.targetHeight;
+    s.eval = scoreCoachingMetrics(
+      s.raw.reconstructed,
+      s.raw.technique,
+      s.raw.foot,
+      appState.playerId,
+      appState.targetHeight
+    );
+  });
+  refreshTrainingDashboardUI();
+}
+
+function syncTargetHeightUI() {
+  const cur = appState.targetHeight || 'any';
+  ['any', 'low', 'mid', 'high'].forEach(k => {
+    const btn = byId(`btnTargetHeight-${k}`);
+    if (!btn) return;
+    btn.className = cur === k
+      ? 'py-1.5 px-2 rounded-xl bg-charcoal text-sand shadow-sm transition'
+      : 'py-1.5 px-2 rounded-xl bg-neutral-200/80 text-charcoal/80 hover:bg-neutral-200 transition';
+  });
+  setText('techTargetHeightBadge', TARGET_HEIGHT_LABELS[cur] || 'Frei');
 }
 
 function syncGoalPresetUI() {
@@ -2840,8 +3144,11 @@ function syncGoalGraphicsAndContext() {
   const w = appState.goalWidthM;
   const h = appState.goalHeightM;
   const halfW = w / 2.0;
+  const hLabel = appState.targetHeight && appState.targetHeight !== 'any'
+    ? ` · Zielhöhe: ${TARGET_HEIGHT_LABELS[appState.targetHeight] || appState.targetHeight}`
+    : '';
 
-  setText('activeGoalContextText', `Distanz ${fmt(appState.distanceM, 2)} m · Tor ${fmt(w, 2)} × ${fmt(h, 2)} m`);
+  setText('activeGoalContextText', `Distanz ${fmt(appState.distanceM, 2)} m · Tor ${fmt(w, 2)} × ${fmt(h, 2)} m${hLabel}`);
   setText('modalGoalWidthCaption', `Torbreite ±${fmt(halfW, 2)} m (${fmt(h, 2)} m hoch)`);
 
   // 1. Maßstabsgetreues Tor in #goalPreviewSvg (400x185; x: 200 ± y*30 [±6m = 20..380], z: 160 - z*30 [0..5m = 160..10])
@@ -2951,6 +3258,7 @@ function navigateTo(screenId) {
     syncCustomTechCreateVisibility();
     syncDistanceUI(true);
     syncGoalPresetUI();
+    syncTargetHeightUI();
     renderTechniqueCards();
   } else if (screenId === 'screen-training') {
     showHeaderElement('headerCenterTimer', 'flex');
@@ -3316,13 +3624,17 @@ function closeLexiconModal() { byId('modalLexicon')?.classList.add('hidden'); }
 function openDrillInfoModal() {
   const m = MODES_META[appState.selectedMode] || MODES_META.Basics;
   const t = getTechMetaOrCustom(appState.selectedTech);
-  setText('drillModalHeadline', `${m.title} • ${t.title}`);
+  const hSuffix = appState.targetHeight && appState.targetHeight !== 'any'
+    ? ` (${TARGET_HEIGHT_LABELS[appState.targetHeight] || appState.targetHeight})`
+    : '';
+  setText('drillModalHeadline', `${m.title} • ${t.title}${hSuffix}`);
   setText('drillModalDesc', t.description);
   if (byId('drillModalTargetsList')) {
     const prof = appState.modelParams?.techniques?.[normalizeTechKey(appState.selectedTech)];
     if (prof?.features) {
-      byId('drillModalTargetsList').innerHTML = Object.values(prof.features)
-        .map(f => `<div class="flex items-center justify-between gap-2"><strong>${escapeHtml(f.label)}:</strong> <span class="font-mono text-terracotta">${escapeHtml(formatTargetCorridor(f))}</span></div>`)
+      const activeFeats = getActiveTechniqueFeatures(prof, appState.targetHeight);
+      byId('drillModalTargetsList').innerHTML = Object.values(activeFeats)
+        .map(f => `<div class="flex items-center justify-between gap-2"><strong>${escapeHtml(f.label)} (${Math.round(f.weight * 100)}%):</strong> <span class="font-mono text-terracotta">${escapeHtml(formatTargetCorridor(f))}</span></div>`)
         .join('');
     } else {
       byId('drillModalTargetsList').innerHTML = Object.entries(t.cleanTargets || {})
@@ -3379,14 +3691,15 @@ function saveSettingsModal() {
 }
 
 async function confirmResetCalibration() {
-  if (!window.confirm('Sensor-Kalibrierung im ESP32-NVS wirklich auf Werkswerte zurücksetzen?')) return;
+  if (!window.confirm('2D-Einbauwinkel-Kalibrierung im ESP32-NVS wirklich auf 0,0° zurücksetzen?')) return;
   appState.calibration = { e_Ball: 0.55, mount_pitch_offset: 0.0, mount_yaw_offset: 0.0, gamma_scale: 1.0, count: 0, calib_count: 0 };
   appState.calibrationDone = false;
   syncGoalCalibrationHeader();
+  updateLiveStatusUI();
   if (appState.sensorConnected) {
     await sendBleCommand({ cmd: 'reset_cal' });
   }
-  showSensorToast('connected', 'Kalibrierung zurückgesetzt', 'Einbauwinkel und Ball-Restitution stehen wieder auf Werkswerten.');
+  showSensorToast('connected', 'Kalibrierung zurückgesetzt', '2D-Einbauwinkel (Pitch- & Yaw-Offset) stehen wieder auf 0,0° (Ungeschärft).');
 }
 
 function openShotGoalModalForCalibration() {
@@ -3394,12 +3707,12 @@ function openShotGoalModalForCalibration() {
   const m = byId('modalShotGoal');
   if (!m) return;
   syncGoalGraphicsAndContext();
-  setText('shotGoalEyebrow', 'Kalibrierungsschüsse');
-  setText('shotGoalTitle', 'Kalibrierung starten');
-  setText('shotGoalHelp', 'Absolviere fünf echte Schüsse. Tippe nach jedem Schuss den tatsächlichen Einschlagpunkt an – die Fläche reicht bis ±6,0 m und 5,0 m Höhe.');
+  setText('shotGoalEyebrow', '2D-Einbauwinkel-Kalibrierung');
+  setText('shotGoalTitle', 'Einbauwinkel kalibrieren');
+  setText('shotGoalHelp', 'Empfehlung: 4–6 gerade Vollspann-Schüsse anklicken (0–2 = Ungeschärft, 3–5 = Gut, ≥ 6 = Konvergiert). Die gelernten Einbauwinkel gelten danach automatisch für alle 5 Schusstechniken.');
   setText('shotGoalFeedback', appState.sensorConnected
-    ? 'Warte auf Kalibrierungsschuss 1 von 5.'
-    : 'Verbinde den Sensor und führe dann den ersten Kalibrierungsschuss aus.');
+    ? 'Warte auf den nächsten echten Sensorschuss.'
+    : 'Verbinde den Sensor (oder wähle "Ohne Sensor ansehen" für die Vorschau).');
   if (byId('chkClickCalibratesSensor')) byId('chkClickCalibratesSensor').checked = true;
   byId('btnSkipShotGoal')?.classList.add('hidden');
   byId('btnCloseCalibration')?.classList.add('hidden');
@@ -3413,12 +3726,12 @@ function openShotGoalModalForShot(shot) {
   const m = byId('modalShotGoal');
   if (!m) return;
   syncGoalGraphicsAndContext();
-  const n = appState.calibration.calib_count || 0;
+  const n = Math.max(0, Math.round(finite(appState.calibration.count ?? appState.calibration.calib_count, 0)));
   const calibrating = n < 5;
-  setText('shotGoalEyebrow', calibrating ? 'Kalibrierungsschuss' : 'Schusseinschlag');
-  setText('shotGoalTitle', calibrating ? `Kalibrierungsschuss ${n + 1} von 5` : `Wo ist Schuss #${shot.sessionShotNumber} eingeschlagen?`);
+  setText('shotGoalEyebrow', calibrating ? '2D-Einbauwinkel-Kalibrierung' : 'Schusseinschlag');
+  setText('shotGoalTitle', calibrating ? `Kalibrierungsschuss ${n + 1} (Konvergenz ab 3–6 Klicks)` : `Wo ist Schuss #${shot.sessionShotNumber} eingeschlagen?`);
   setText('shotGoalHelp', calibrating
-    ? 'Tippe den echten Einschlagpunkt an. Die ungespiegelten Meter-Koordinaten kalibrieren den Sensor.'
+    ? 'Tippe den echten Einschlagpunkt an – kalibriert Pitch-Offset & Yaw-Offset am Schuh für alle 5 Techniken.'
     : 'Tippe den tatsächlichen Einschlagpunkt an (optional im Validierungsmodus ohne NVS-Verstellung).');
   setText('shotGoalFeedback', `Sensorschuss #${shot.raw.shot_id ?? shot.sessionShotNumber} empfangen · bitte Einschlag markieren.`);
   if (byId('chkClickCalibratesSensor')) {
@@ -3452,7 +3765,7 @@ function handleShotGoalClick(event) {
   const px = clamp(((event.clientX - rect.left) / rect.width) * 600, 0, 600);
   const py = clamp(((event.clientY - rect.top) / rect.height) * 300, 0, 300);
 
-  // Exakt ungespiegelte Welt-Meter y in [-6.0, +6.0], z in [0.0, 5.0] (Abschnitt 2.4.2 & 3.3)
+  // Exakt ungespiegelte Welt-Meter y in [-6.0, +6.0], z in [0.0, 5.0]
   const y = Number((((px - 300) / 300) * 6.0).toFixed(2));
   const z = Number(clamp((275 - py) / 50.0, 0.0, 5.0).toFixed(2));
 
@@ -3461,13 +3774,13 @@ function handleShotGoalClick(event) {
   shot.goalOutcome = classifyGoal(y, z);
   appState.lastClickedGoal = shot.clickedGoal;
 
-  const shouldCalibrate = byId('chkClickCalibratesSensor') ? byId('chkClickCalibratesSensor').checked : true;
+  const shouldCalibrate = !shot.isDemo && (byId('chkClickCalibratesSensor') ? byId('chkClickCalibratesSensor').checked : true);
   if (shouldCalibrate && appState.sensorConnected) {
     enqueueBleCommand({ cmd: 'calibrate', y_goal: y, z_goal: z });
   }
-  if (shouldCalibrate && appState.calibration.calib_count < 5) {
-    appState.calibration.calib_count++;
-    appState.calibration.count = Math.max(appState.calibration.count || 0, appState.calibration.calib_count);
+  if (shouldCalibrate) {
+    appState.calibration.count = Math.max(0, Math.round(finite(appState.calibration.count, 0))) + 1;
+    appState.calibration.calib_count = clamp(appState.calibration.count, 0, 5);
   }
 
   setText('goalClickedCoordsText', `${fmt(y, 2)} m / ${fmt(z, 2)} m`);
@@ -3477,8 +3790,8 @@ function handleShotGoalClick(event) {
 
   appState.currentPendingShot = null;
   byId('modalShotGoal')?.classList.add('hidden');
-  afterShotGoalCompleted(shot, !appState.validationSession);
-  if (appState.validationSession) showValidationModal(shot);
+  afterShotGoalCompleted(shot, !(appState.validationSession && !shot.isDemo));
+  if (appState.validationSession && !shot.isDemo) showValidationModal(shot);
 }
 
 function classifyGoal(y, z) {
@@ -3493,8 +3806,8 @@ function skipShotGoal() {
   appState.currentPendingShot = null;
   byId('modalShotGoal')?.classList.add('hidden');
   if (shot) {
-    afterShotGoalCompleted(shot, !appState.validationSession);
-    if (appState.validationSession) showValidationModal(shot);
+    afterShotGoalCompleted(shot, !(appState.validationSession && !shot.isDemo));
+    if (appState.validationSession && !shot.isDemo) showValidationModal(shot);
   }
 }
 
@@ -3575,7 +3888,7 @@ function getActiveDashboardData() {
   });
   rec.v_ball_kmh = Number.isFinite(rec.v_ball_kmh) ? rec.v_ball_kmh : finite(rec.v_ball_mps) * 3.6;
   rec.on_target = shots.filter(s => isLocalOnTarget(s.raw.reconstructed.y_goal_m, s.raw.reconstructed.z_goal_m)).length > n / 2;
-  const avgEval = scoreCoachingMetrics(rec, appState.selectedTech, appState.activeFoot, appState.playerId);
+  const avgEval = scoreCoachingMetrics(rec, appState.selectedTech, appState.activeFoot, appState.playerId, appState.targetHeight);
   return { isAverage: true, shotCount: n, rec, eval: avgEval, foot: appState.activeFoot, shot: shots[n - 1] };
 }
 
@@ -3816,11 +4129,12 @@ function renderFootHeatmap(id, mode, foot) {
 // =====================================================================
 
 function adjustEspShotTypeForFoot(espShotType, foot) {
-  const raw = String(espShotType || '').toLowerCase();
+  const raw = String(espShotType || '').trim().toLowerCase();
   if (foot === 'L' || foot === 'left') {
     if (raw === 'innenrist') return 'aussenrist';
     if (raw === 'aussenrist') return 'innenrist';
   }
+  // "vollspann", "flatterball" und "topspin" gelten fußsymmetrisch direkt für beide Füße
   return raw || 'unbekannt';
 }
 
@@ -3848,7 +4162,8 @@ function buildGeminiCoachPayload(shot, userQuestion = null) {
     is_custom_technique: Boolean(techMeta.isCustom),
     technique_description: techMeta.description,
     esp_shot_type_foot_adjusted: adjustEspShotTypeForFoot(shot.raw.shot_type, foot),
-    foot: foot === 'L' ? 'left' : 'right',
+    foot: (foot === 'L' || foot === 'left') ? 'left' : 'right',
+    target_height: shot.raw.target_height || appState.targetHeight || 'any',
     goal_dist_m: shot.raw.goal_dist_m ?? appState.distanceM,
     goal_width_m: appState.goalWidthM,
     goal_height_m: appState.goalHeightM,
@@ -3869,6 +4184,18 @@ function buildGeminiCoachPayload(shot, userQuestion = null) {
       v_ball_kmh: Number((finite(rec.v_ball_mps) * 3.6).toFixed(1)),
       v_ball_rel: Number(ev.vBallRel.toFixed(2)),
       is_personal: Boolean(ev.baseline?.is_personal)
+    },
+    telemetry_anchors: {
+      Q_omega: Number(finite(rec.Q_omega).toFixed(3)),
+      T_stoss_ms: Number(finite(rec.T_stoss_ms).toFixed(2)),
+      E_tan: Number(finite(rec.E_tan).toFixed(3)),
+      psi_n_deg_ref: Number(finite(ev.normPsi).toFixed(1)),
+      theta_pitch_deg: Number(finite(rec.theta_pitch_deg).toFixed(1)),
+      phi_roll_deg_ref: Number(finite(ev.normRoll).toFixed(1)),
+      theta_ft_deg: Number(finite(rec.theta_ft_deg).toFixed(1)),
+      tau_half_ms: Number(finite(rec.tau_half_ms).toFixed(1)),
+      alpha_rel_s1: Number(finite(rec.alpha_rel_s1).toFixed(2)),
+      a_peak_g: Number(finite(rec.a_peak_g).toFixed(1))
     },
     top_strengths: (ev.topStrengths || []).slice(0, 2).map(s => ({
       label: s.label,
@@ -4241,7 +4568,13 @@ function confirmValidationShot() {
         persistCustomTechniques();
         // Aktuelle Session-Schüsse direkt gegen das neu gelernte Profil neu bewerten!
         appState.sessionShots.forEach(s => {
-          s.eval = scoreCoachingMetrics(s.raw.reconstructed, s.raw.technique, s.raw.foot, appState.playerId);
+          s.eval = scoreCoachingMetrics(
+            s.raw.reconstructed,
+            s.raw.technique,
+            s.raw.foot,
+            appState.playerId,
+            s.raw.target_height ?? appState.targetHeight
+          );
         });
         refreshTrainingDashboardUI();
         if (!wasUnlocked) {
@@ -4279,12 +4612,48 @@ function discardValidationShot() {
   resumeCalibrationFlow();
 }
 
+function getCalibrationConvergenceInfo(rawCount) {
+  const n = Math.max(0, Math.round(finite(rawCount, 0)));
+  if (n <= 2) {
+    return {
+      count: n,
+      state: 'Ungeschärft',
+      badgeClass: 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold',
+      dotClass: 'w-2 h-2 rounded-full bg-rose-500',
+      textClass: 'font-extrabold text-rose-700'
+    };
+  }
+  if (n <= 5) {
+    return {
+      count: n,
+      state: 'Gut',
+      badgeClass: 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-extrabold',
+      dotClass: 'w-2 h-2 rounded-full bg-amber-500',
+      textClass: 'font-extrabold text-amber-700'
+    };
+  }
+  return {
+    count: n,
+    state: 'Konvergiert',
+    badgeClass: 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold',
+    dotClass: 'w-2 h-2 rounded-full bg-emerald-500',
+    textClass: 'font-extrabold text-emerald-700'
+  };
+}
+
+function formatSignedAngleDeg(val) {
+  const v = finite(val, 0);
+  if (Math.abs(v) < 0.05) return '0,0°';
+  return `${v > 0 ? '+' : ''}${fmt(v, 1)}°`;
+}
+
 function resumeCalibrationFlow() {
-  const cnt = appState.calibration.calib_count || 0;
+  const cnt = Math.max(0, Math.round(finite(appState.calibration.count ?? appState.calibration.calib_count, 0)));
   if (cnt < 5) {
     openShotGoalModalForCalibration();
-    setText('shotGoalTitle', `Kalibrierung ${cnt}/5`);
-    setText('shotGoalFeedback', `${cnt}/5 Kalibrierungsschüsse erfasst. Warte auf den nächsten echten Schuss.`);
+    const conv = getCalibrationConvergenceInfo(cnt);
+    setText('shotGoalTitle', `2D-Kalibrierung (${cnt} Klicks · ${conv.state})`);
+    setText('shotGoalFeedback', `${cnt} Kalibrier-Klicks erfasst (${conv.state}). Empfehlung: 4–6 gerade Vollspann-Schüsse.`);
   } else if (!appState.calibrationDone) {
     showCalibrationComplete();
   }
@@ -4293,19 +4662,22 @@ function resumeCalibrationFlow() {
 function showCalibrationComplete() {
   appState.calibrationDone = true;
   appState.goalPopupComplete = true;
+  const cnt = Math.max(5, Math.round(finite(appState.calibration.count ?? appState.calibration.calib_count, 5)));
+  const conv = getCalibrationConvergenceInfo(cnt);
   byId('modalShotGoal')?.classList.remove('hidden');
-  setText('shotGoalEyebrow', 'Abgeschlossen');
-  setText('shotGoalTitle', 'Kalibrierung abgeschlossen');
-  setText('shotGoalHelp', 'Alle fünf Kalibrierungsschüsse wurden erfasst. Du kannst das Fenster schließen und normal weitertrainieren.');
-  setText('shotGoalFeedback', 'Sensor-Kalibrierung 5/5.');
+  setText('shotGoalEyebrow', '2D-Einbauwinkel aktiv');
+  setText('shotGoalTitle', 'Kalibrierung einsatzbereit');
+  setText('shotGoalHelp', 'Die 2D-Einbauwinkel (Pitch- & Yaw-Offset) sind gespeichert und übertragen sich automatisch auf alle 5 Schusstechniken.');
+  setText('shotGoalFeedback', `Status: ${conv.state} (${cnt} Klicks). Ab ≥ 6 Klicks vollständig konvergiert.`);
   byId('btnCloseCalibration')?.classList.remove('hidden');
   byId('btnSkipShotGoal')?.classList.add('hidden');
   byId('btnShotGoalConnect')?.classList.add('hidden');
 }
 
 function closeShotGoalModal() {
-  if ((appState.calibration.calib_count || 0) < 5) {
-    showSensorToast('disconnected', 'Kalibrierung noch offen', 'Nutze "Ohne Sensor ansehen" oder schließe die 5 Kalibrierungsschüsse ab.');
+  const cnt = Math.max(0, Math.round(finite(appState.calibration.count ?? appState.calibration.calib_count, 0)));
+  if (cnt < 5) {
+    showSensorToast('disconnected', 'Kalibrierung noch offen', 'Nutze "Ohne Sensor ansehen" oder schließe mindestens 5 Kalibrierungsschüsse ab.');
     return;
   }
   byId('modalShotGoal')?.classList.add('hidden');
@@ -4313,11 +4685,33 @@ function closeShotGoalModal() {
 }
 
 function syncGoalCalibrationHeader() {
-  const count = clamp(finite(appState.calibration.calib_count ?? appState.calibration.count, 0), 0, 5);
-  setText('calibCountBadge', count >= 5 ? 'Kalibrierung 5/5 ✓' : `Kalibrierung ${count}/5`);
-  setText('goalCardMainTitle', count >= 5 ? 'Trefferbild' : 'Kalibrierung & Trefferbild');
-  setText('goalCardSubtitle', count >= 5 ? 'Präzision / Tor-Übersicht' : 'Fünf Kalibrierungsschüsse');
-  setText('modalCalibrationProgress', `${count}/5`);
+  const rawCount = Math.max(0, Math.round(finite(appState.calibration.count ?? appState.calibration.calib_count, 0)));
+  const conv = getCalibrationConvergenceInfo(rawCount);
+  const pitchOffset = finite(appState.calibration.mount_pitch_offset ?? appState.calibration.pitch_offset_deg, 0);
+  const yawOffset = finite(appState.calibration.mount_yaw_offset ?? appState.calibration.yaw_offset_deg, 0);
+  const clickWord = rawCount === 1 ? 'Klick' : 'Klicks';
+
+  const badgeEl = byId('calibCountBadge');
+  if (badgeEl) badgeEl.className = conv.badgeClass;
+  const dotEl = byId('calibAmpelDot');
+  if (dotEl) dotEl.className = conv.dotClass;
+  setText('calibCountBadgeText', `${conv.state} (${rawCount} ${clickWord})`);
+
+  setText('calPitchOffsetText', formatSignedAngleDeg(pitchOffset));
+  setText('calYawOffsetText', formatSignedAngleDeg(yawOffset));
+  const convEl = byId('calConvergenceText');
+  if (convEl) {
+    convEl.className = conv.textClass;
+    convEl.textContent = `${conv.state} (${rawCount})`;
+  }
+
+  setText('goalCardMainTitle', rawCount >= 6 ? 'Trefferbild' : '2D-Kalibrierung & Trefferbild');
+  setText('goalCardSubtitle', rawCount >= 6 ? 'Präzision / Tor-Übersicht' : '2D-Einbauwinkel & Tor-Übersicht');
+  setText('modalCalibrationProgress', `${conv.state} · ${rawCount} ${clickWord}`);
+  setText(
+    'diagFrozenCalibText',
+    `e_Ball ${fmt(appState.calibration.e_Ball ?? 0.55, 3)} · gamma_scale ${fmt(appState.calibration.gamma_scale ?? 1.0, 3)}`
+  );
 }
 
 function syncValidationSeriesUI() {
@@ -4606,7 +5000,7 @@ function populateReportScreen() {
   }
   const shots = appState.sessionShots;
   const avg = averageShots(shots);
-  const ev = scoreCoachingMetrics(avg, appState.selectedTech, appState.activeFoot, appState.playerId);
+  const ev = scoreCoachingMetrics(avg, appState.selectedTech, appState.activeFoot, appState.playerId, appState.targetHeight);
   const tier = getScoreTier(ev.overallScore);
 
   setText('repModeTechHeading', `${appState.selectedMode} • ${techDisplay}`);
@@ -4666,26 +5060,32 @@ function confirmDiscardAndExit() {
 }
 
 async function commitSaveSession() {
-  if (!appState.sessionShots.length) {
-    showSensorToast('disconnected', 'Keine Schüsse vorhanden', 'Eine Session ohne echte Sensormessung wird nicht als Training gespeichert.');
+  const realShots = appState.sessionShots.filter(s => !s.isDemo);
+  if (!realShots.length) {
+    showSensorToast('disconnected', 'Keine echten Sensorschüsse', 'Eine Session ohne echte Sensormessung (bzw. nur Demo-Schüsse) wird nicht als Training gespeichert.');
+    appState.sessionActive = false;
+    appState.forcedCustomValidation = false;
+    appState.sessionShots = [];
+    appState.currentPendingShot = null;
     navigateTo('screen-home');
     return;
   }
-  const avg = averageShots(appState.sessionShots);
-  const ev = scoreCoachingMetrics(avg, appState.selectedTech, appState.activeFoot, appState.playerId);
+  const avg = averageShots(realShots);
+  const ev = scoreCoachingMetrics(avg, appState.selectedTech, appState.activeFoot, appState.playerId, appState.targetHeight);
   const now = new Date();
   const entry = {
     id: `hist-${Date.now()}`,
     mode: appState.selectedMode,
     technique: normalizeTechKey(appState.selectedTech),
     foot: appState.activeFoot,
+    targetHeight: appState.targetHeight || 'any',
     distanceM: appState.distanceM,
     goalWidthM: appState.goalWidthM,
     goalHeightM: appState.goalHeightM,
     dateStr: now.toLocaleDateString('de-DE'),
     dateIso: now.toISOString(),
     duration: formatDuration(appState.timerSec),
-    shotCount: appState.sessionShots.length,
+    shotCount: realShots.length,
     overallScore: ev.overallScore,
     radarScores: ev.radarScores,
     metrics: avg
@@ -4711,7 +5111,9 @@ function syncHistoryTechFilterOptions() {
   if (!sel) return;
   const current = sel.value || 'all';
   const baseOpts = BASE_TECHNIQUE_ORDER.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(getTechDisplayName(k))}</option>`);
-  const customOpts = appState.customTechniques.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)} (Eigen)</option>`);
+  const customOpts = appState.customTechniques
+    .filter(c => c && !isDeprecatedTech(c.id))
+    .map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)} (Eigen)</option>`);
   sel.innerHTML = `<option value="all">Alle Techniken</option>${baseOpts.join('')}${customOpts.join('')}`;
   if ([...sel.options].some(o => o.value === current)) sel.value = current;
 }
@@ -4758,6 +5160,7 @@ function applyHistoryFilters() {
     byId('filterActiveCountBadge').classList.toggle('hidden', count === 0);
   }
   const filtered = appState.history.filter(item => {
+    if (isDeprecatedTech(item.technique)) return false;
     if (mode !== 'all' && item.mode !== mode) return false;
     if (tech !== 'all' && normalizeTechKey(item.technique) !== normalizeTechKey(tech)) return false;
     if (period !== 'all') {
@@ -4805,15 +5208,32 @@ function restorePersistedAppState() {
       appState.goalPreset = gc.preset || 'fifa';
       appState.goalWidthM = clamp(finite(gc.width, 7.32), 1.0, 10.0);
       appState.goalHeightM = clamp(finite(gc.height, 2.44), 0.8, 4.0);
+      const th = String(gc.targetHeight || 'any').toLowerCase();
+      appState.targetHeight = ['any', 'low', 'mid', 'high'].includes(th) ? th : 'any';
     }
   } catch (e) {}
   try {
     const ct = JSON.parse(localStorage.getItem(STORAGE_KEYS.customTechniques) || '[]');
-    if (Array.isArray(ct)) appState.customTechniques = ct;
+    if (Array.isArray(ct)) {
+      appState.customTechniques = ct.filter(c => c && !isDeprecatedTech(c.id));
+    }
   } catch (e) { appState.customTechniques = []; }
   try {
     const pb = JSON.parse(localStorage.getItem(STORAGE_KEYS.powerBaselines) || '{}');
-    if (pb && typeof pb === 'object') appState.powerBaselines = pb;
+    if (pb && typeof pb === 'object') {
+      appState.powerBaselines = pb;
+      // Migriere bestehende Sammel-Einträge nahtlos nach kickcoach_power_baseline_<player_id>_<foot>
+      for (const [bKey, arr] of Object.entries(pb)) {
+        if (!Array.isArray(arr) || !arr.length) continue;
+        const parts = String(bKey).split('__');
+        if (parts.length === 2) {
+          const lsKey = powerBaselineStorageKey(parts[0], parts[1]);
+          if (!localStorage.getItem(lsKey)) {
+            localStorage.setItem(lsKey, JSON.stringify(arr));
+          }
+        }
+      }
+    }
   } catch (e) { appState.powerBaselines = {}; }
   try {
     const h = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]');
@@ -4846,7 +5266,9 @@ window.addEventListener('DOMContentLoaded', async () => {
   syncPowerBaselineUI();
   syncDistanceUI(true);
   syncGoalPresetUI();
+  syncTargetHeightUI();
   syncGoalGraphicsAndContext();
+  syncGoalCalibrationHeader();
   updateWallSummaryText();
   updateCoachModeBadge();
   syncValidationSeriesUI();

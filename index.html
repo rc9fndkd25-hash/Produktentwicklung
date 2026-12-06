@@ -436,7 +436,7 @@
 <span class="w-2 h-2 rounded-full shrink-0 bg-rose-500" id="bleStatusDot"></span>
 <span class="text-rose-700 font-extrabold truncate" id="bleStatusText">Sensor getrennt</span>
 <span class="text-neutral-300 shrink-0">•</span>
-<span class="text-neutral-600 font-semibold truncate" id="imuStatusText">IMU –</span>
+<span class="text-neutral-600 font-semibold truncate" id="imuStatusText">Sensor: –</span>
 <span class="text-neutral-300 shrink-0">•</span>
 <span class="font-mono font-bold text-neutral-600 shrink-0" id="batteryStatusText">Akku –</span>
 </div>
@@ -516,7 +516,7 @@
 </div>
 </div>
 <div class="apple-card p-3 mb-4 flex items-center justify-between gap-3">
-<div><strong class="block text-xs font-extrabold text-charcoal">Validierungsmodus</strong><span class="block text-[10px] text-neutral-500 mt-0.5">Zusätzliche Labels erfassen und CSV-Datensatz speichern</span></div>
+<div><strong class="block text-xs font-extrabold text-charcoal">Validierungsmodus</strong><span class="block text-[10px] text-neutral-500 mt-0.5">Schüsse für das KI-Training markieren &amp; als Trainingsdaten speichern</span></div>
 <button aria-pressed="false" class="px-3 py-2 rounded-xl bg-neutral-200 text-neutral-600 text-[11px] font-extrabold" id="validationModeToggle" onclick="toggleValidationMode()">Aus</button>
 </div>
 
@@ -536,7 +536,7 @@
 <div class="accordion-body open" id="modeBody-Basics">
 <div class="pt-2.5 border-t border-white/25">
 <p class="text-sm font-medium text-white/95 mb-3">
-                  Freies Schießen ohne Zeitdruck – Fokus auf saubere Stoßmechanik &amp; Konstanz.
+                  Freies Schießen ohne Zeitdruck
                 </p>
 <!-- Vector Illustration recreating 01_basic.png -->
 <div class="w-full h-36 rounded-xl overflow-hidden bg-[#E5C278] border border-white/30 shadow-inner mb-3.5">
@@ -752,18 +752,6 @@
 </label>
 </div>
 </div>
-<div class="pt-2.5 border-t border-neutral-200/80">
-<div class="flex items-center justify-between mb-1.5">
-<span class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-500">Zielhöhe (`target_height`)</span>
-<span class="text-[10px] font-mono font-extrabold text-charcoal" id="techTargetHeightBadge">Frei</span>
-</div>
-<div class="grid grid-cols-4 gap-1.5 text-[10px] font-extrabold">
-<button class="py-1.5 px-2 rounded-xl bg-charcoal text-sand shadow-sm transition" id="btnTargetHeight-any" onclick="setTargetHeight('any')" type="button">Frei</button>
-<button class="py-1.5 px-2 rounded-xl bg-neutral-200/80 text-charcoal/80 hover:bg-neutral-200 transition" id="btnTargetHeight-low" onclick="setTargetHeight('low')" type="button">Flach</button>
-<button class="py-1.5 px-2 rounded-xl bg-neutral-200/80 text-charcoal/80 hover:bg-neutral-200 transition" id="btnTargetHeight-mid" onclick="setTargetHeight('mid')" type="button">Halbhoch</button>
-<button class="py-1.5 px-2 rounded-xl bg-neutral-200/80 text-charcoal/80 hover:bg-neutral-200 transition" id="btnTargetHeight-high" onclick="setTargetHeight('high')" type="button">Hoch</button>
-</div>
-</div>
 </div>
 <div class="flex justify-center mb-2.5">
 <div class="glass-pill px-6 py-2.5 rounded-2xl text-center shadow-sm">
@@ -817,12 +805,12 @@
 <div class="apple-card p-4 border-2 border-terracotta/30">
 <div class="flex items-center justify-between mb-2 gap-2">
 <div>
-<span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta block" id="goalCardSubtitle">2D-Einbauwinkel &amp; Tor-Übersicht</span>
-<h3 class="text-sm font-extrabold text-charcoal" id="goalCardMainTitle">Trefferbild</h3>
+<span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta block" id="goalCardSubtitle">SENSOR-AUSRICHTUNG &amp; TORBILD</span>
+<h3 class="text-sm font-extrabold text-charcoal" id="goalCardMainTitle">2D-Kalibrierung &amp; Trefferbild</h3>
 </div>
 <div class="flex items-center gap-1.5">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold" id="calibCountBadge"><span class="w-2 h-2 rounded-full bg-rose-500" id="calibAmpelDot"></span><span id="calibCountBadgeText">Ungeschärft (0 Klicks)</span></span>
-<button class="px-2 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-600 text-[10px] font-bold transition" onclick="confirmResetCalibration()" title="2D-Einbauwinkel-Kalibrierung zurücksetzen" type="button">Reset</button>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold" id="calibCountBadge"><span class="w-2 h-2 rounded-full bg-rose-500" id="calibAmpelDot"></span><span id="calibCountBadgeText">Basiswert (0/6 Klicks)</span></span>
+<button class="px-2 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-600 text-[10px] font-bold transition" onclick="confirmResetCalibration()" title="Sensor-Ausrichtung zurücksetzen" type="button">Reset</button>
 </div>
 </div>
 <div class="relative w-full bg-[#E6ECE4] rounded-2xl p-2 border border-neutral-300 shadow-inner">
@@ -841,34 +829,34 @@
 <span id="activeGoalContextText">Distanz 16,00 m · Tor 7,32 × 2,44 m</span>
 <span class="font-bold text-charcoal" id="goalHitRateText">Treffer: –</span>
 </div>
-<!-- 2D-Einbauwinkel-Kalibrierung (nur Pitch-Offset & Yaw-Offset + Konvergenz-Ampel; gamma_scale & e_Ball ausgeblendet) -->
+<!-- Sensor-Ausrichtung (Höhen-Korrektur & Seiten-Korrektur + Kalibrier-Status) -->
 <div class="mt-2.5 pt-2.5 border-t border-neutral-200/80 space-y-1.5">
 <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
 <div class="rounded-xl bg-cream/90 border border-neutral-200/80 px-2 py-1.5">
-<span class="block text-[9px] font-bold uppercase text-neutral-400">Pitch-Offset</span>
+<span class="block text-[9px] font-bold uppercase text-neutral-400">HÖHEN-KORREKTUR</span>
 <strong class="font-mono font-extrabold text-charcoal" id="calPitchOffsetText">0,0°</strong>
 </div>
 <div class="rounded-xl bg-cream/90 border border-neutral-200/80 px-2 py-1.5">
-<span class="block text-[9px] font-bold uppercase text-neutral-400">Yaw-Offset</span>
+<span class="block text-[9px] font-bold uppercase text-neutral-400">SEITEN-KORREKTUR</span>
 <strong class="font-mono font-extrabold text-charcoal" id="calYawOffsetText">0,0°</strong>
 </div>
 <div class="rounded-xl bg-cream/90 border border-neutral-200/80 px-2 py-1.5">
-<span class="block text-[9px] font-bold uppercase text-neutral-400">Konvergenz</span>
-<strong class="font-extrabold text-rose-700" id="calConvergenceText">Ungeschärft (0)</strong>
+<span class="block text-[9px] font-bold uppercase text-neutral-400">KALIBRIER-STATUS</span>
+<strong class="font-extrabold text-rose-700" id="calConvergenceText">Basiswert (0/6)</strong>
 </div>
 </div>
 <p class="text-[10px] leading-snug text-neutral-600 bg-neutral-100/85 rounded-xl px-2.5 py-2 border border-neutral-200/70">
-Tor-Klicks kalibrieren die <strong>2D-Einbauwinkel</strong> des Sensors am Schuh (<span class="font-mono">Pitch-Offset</span> &amp; <span class="font-mono">Yaw-Offset</span>; <span class="font-semibold">0–2 = Ungeschärft, 3–5 = Gut, ≥ 6 = Konvergiert</span>). Empfehlung: <strong>4–6 gerade Vollspann-Schüsse</strong> anklicken – die gelernten Einbauwinkel übertragen sich automatisch auf alle 5 Schusstechniken.
+Tippe nach einem Schuss auf den echten Treffpunkt im Tor, um den Sitz des Sensors am Schuh auszugleichen (0–2 = Basiswert, 3–5 = Gut, ab 6 = Optimal). Empfehlung: 4–6 gerade Vollspann-Schüsse anklicken – die Korrektur gilt danach automatisch für alle 5 Schusstechniken.
 </p>
 </div>
 </div>
 <div class="apple-card p-3.5 flex flex-col gap-2.5">
 <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2"><span class="text-[11px] font-extrabold uppercase tracking-wider text-terracotta" id="dashboardFootIndicator">Rechter Fuß</span><span class="px-2 py-0.5 rounded-full bg-neutral-200/90 text-[10px] font-extrabold text-charcoal" id="sessionShotsCountBadge">0 Schüsse</span></div><div class="inline-flex w-full max-w-[230px] rounded-xl bg-neutral-200/80 p-0.5 text-[10px] font-bold"><button class="flex-1 px-2 py-1.5 rounded-lg bg-white text-charcoal shadow-sm" id="btnToggleViewLast" onclick="switchMetricDisplayMode('last')">Aktueller Schuss</button><button class="flex-1 px-2 py-1.5 rounded-lg text-neutral-600" id="btnToggleViewAvg" onclick="switchMetricDisplayMode('avg')">Durchschnitt</button></div></div>
-<div class="rounded-xl bg-neutral-100 px-3 py-2 text-[11px] text-neutral-600 flex items-center justify-between"><span>Kraft-Referenz (<span id="powerBaselinePlayerLabel">P01</span>)</span><strong class="text-charcoal font-mono text-[10px]" id="powerBaselineStatusText">Standard 29,5 m/s</strong></div>
+<div class="rounded-xl bg-neutral-100 px-3 py-2 text-[11px] text-neutral-600 flex flex-wrap items-center justify-between gap-1"><span>Kraft-Referenz (<span id="powerBaselinePlayerLabel">Spieler 1 · Rechter Fuß</span>)</span><strong class="text-charcoal font-mono text-[10px]" id="powerBaselineStatusText">Standard 106,2 km/h (0/3 Vollspann)</strong></div>
 <div class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-2" id="validationSessionTools">
 <div class="flex items-center justify-between">
 <div>
-<strong class="text-xs text-charcoal block">Validierungsmodus (<span id="valPanelPlayerId">P01</span>)</strong>
+<strong class="text-xs text-charcoal block">Validierungsmodus (<span id="valPanelPlayerId">Spieler 1</span>)</strong>
 <span class="text-[10px] text-neutral-500" id="validationUploadStatusText">45-Spalten-Schema bereit</span>
 </div>
 <span class="text-[10px] font-bold text-terracotta" id="validationSeriesCounter">Serie 1 · 0/15</span>
@@ -892,14 +880,14 @@ Tor-Klicks kalibrieren die <strong>2D-Einbauwinkel</strong> des Sensors am Schuh
 </div>
 <div class="apple-card p-4"><div class="flex items-center justify-between mb-2.5"><div><span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta block" id="shoeFootLabel">Schuh-Draufsicht</span><h3 class="text-sm font-extrabold text-charcoal">Dynamische Fuß-Heatmap</h3></div><span class="px-2.5 py-1 rounded-xl text-xs font-extrabold text-white bg-neutral-400" id="shoeMatchBadge">–</span></div><div class="grid grid-cols-12 gap-3 items-center"><div class="col-span-5 flex flex-col items-center justify-center bg-neutral-900 rounded-2xl p-2 border border-neutral-800 shadow-inner"><svg class="w-24 h-40 overflow-visible" id="trainingShoeSvg" viewbox="0 0 150 250"></svg></div><div class="col-span-7 flex flex-col gap-2 text-xs"><div class="p-2.5 rounded-xl bg-neutral-100/90 border border-neutral-200/70"><span class="text-[10px] font-bold uppercase text-neutral-400 block">Treffpunkt horizontal</span><div class="flex items-baseline justify-between mt-0.5"><strong class="text-sm font-extrabold text-charcoal" id="valPsiN">–</strong><span class="text-[11px] font-bold text-neutral-500" id="labelPsiZone">Noch offen</span></div></div><div class="p-2.5 rounded-xl bg-neutral-100/90 border border-neutral-200/70"><span class="text-[10px] font-bold uppercase text-neutral-400 block">Fußneigung</span><strong class="text-sm font-extrabold text-charcoal block mt-0.5" id="valThetaPitch">–</strong><span class="text-[10px] font-semibold text-neutral-500" id="targetThetaPitch">Noch offen</span></div><div class="p-2.5 rounded-xl bg-neutral-100/90 border border-neutral-200/70"><span class="text-[10px] font-bold uppercase text-neutral-400 block">Fußkippung</span><strong class="text-sm font-extrabold text-charcoal block mt-0.5" id="valPhiRoll">–</strong><span class="text-[10px] font-semibold text-neutral-500" id="targetPhiRoll">Noch offen</span></div></div></div><div class="flex flex-wrap gap-2 mt-3 text-[9px] text-neutral-600"><span>🟩 selten</span><span>🟢 häufiger</span><span>🟡 gebündelt</span><span>🟠 oft</span><span>🔴 Hotspot</span><span class="ml-auto">Zehen ↑</span></div></div>
 <div class="apple-card p-4"><div class="mb-3"><span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta block">Biomechanik-Auswertung</span><h3 class="text-sm font-extrabold text-charcoal">Deine Kern-Werte</h3></div><div class="grid grid-cols-2 gap-2.5">
-<div class="p-3 rounded-2xl bg-neutral-100/90 border border-neutral-200/70"><span class="text-[10px] font-extrabold uppercase text-neutral-500">Kraftübertragung</span><strong class="text-lg font-extrabold text-charcoal block mt-1" id="valQOmega">–</strong><p class="text-[10px] text-neutral-500 mt-0.5" id="subQOmega">–</p></div>
-<div class="p-3 rounded-2xl bg-neutral-100/90 border border-neutral-200/70"><span class="text-[10px] font-extrabold uppercase text-neutral-500">Knöchel-Stabilität</span><strong class="text-lg font-extrabold text-charcoal block mt-1" id="valDTheta">–</strong><span class="text-[11px] font-extrabold text-neutral-500" id="unitDTheta">–</span><p class="text-[10px] text-neutral-500 mt-0.5" id="subDTheta">–</p></div>
-<div class="p-3 rounded-2xl bg-neutral-100/90 border border-neutral-200/70"><span class="text-[10px] font-extrabold uppercase text-neutral-500">Schwung-Dynamik</span><strong class="text-base font-extrabold text-charcoal block mt-1" id="valAlphaRel">–</strong><p class="text-[10px] text-neutral-500 mt-0.5" id="subAlphaRel">–</p></div>
-<div class="p-3 rounded-2xl bg-neutral-100/90 border border-neutral-200/70"><span class="text-[10px] font-extrabold uppercase text-neutral-500">Durchschwung</span><strong class="text-base font-extrabold text-charcoal block mt-1" id="valThetaFT">–</strong><p class="text-[10px] text-neutral-500 mt-0.5" id="subTauHalf">–</p></div>
-<div class="p-3 rounded-2xl bg-neutral-100/90 border border-neutral-200/70"><span class="text-[10px] font-extrabold uppercase text-neutral-500">Treffpunkt vertikal</span><strong class="text-base font-extrabold text-charcoal block mt-1" id="valCoreTreffer">–</strong><p class="text-[10px] text-neutral-500 mt-0.5" id="subCoreTreffer">–</p></div>
-<div class="p-3 rounded-2xl bg-neutral-100/90 border border-neutral-200/70"><span class="text-[10px] font-extrabold uppercase text-neutral-500">Kontaktzeit / Ball-Kompression</span><strong class="text-base font-extrabold text-charcoal block mt-1" id="valTauHalf">–</strong><p class="text-[10px] text-neutral-500 mt-0.5" id="subCoreHaltung">–</p></div>
-</div><div class="grid grid-cols-3 gap-2 mt-2.5"><div class="p-2.5 rounded-xl bg-neutral-100"><span class="text-[9px] text-neutral-500 block">Aufprall-Wucht</span><strong class="text-sm font-extrabold text-charcoal" id="metricImpactForce">–</strong></div><div class="p-2.5 rounded-xl bg-neutral-100"><span class="text-[9px] text-neutral-500 block">Effektive Masse</span><strong class="text-sm font-extrabold text-charcoal" id="metricEffectiveMass">–</strong></div><div class="p-2.5 rounded-xl bg-neutral-100"><span class="text-[9px] text-neutral-500 block">Kontaktsteifigkeit</span><strong class="text-sm font-extrabold text-charcoal" id="metricKInd">–</strong></div></div></div>
-<div class="apple-card p-4 bg-gradient-to-br from-charcoal to-[#383735] text-white"><div class="flex items-center justify-between mb-3"><div><span class="text-[10px] font-extrabold uppercase tracking-wider text-sand block">Ballflug-Kennwerte</span><h3 class="text-sm font-extrabold text-white">Schusshärte und Effet / Spin-Anteil</h3></div><span class="hidden px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 text-[10px] font-extrabold" id="knuckleEffectBadge">Flatter-Effekt</span></div><div class="grid grid-cols-2 gap-3"><div class="p-3.5 rounded-2xl bg-white/10 border border-white/15"><span class="text-[10px] font-bold uppercase text-sand/90 block">Ballgeschwindigkeit</span><div class="flex items-baseline gap-1.5 mt-1"><span class="text-2xl font-extrabold font-mono text-white" id="valVBallKmh">–</span><span class="text-xs font-bold text-sand">km/h</span></div><span class="text-[11px] text-neutral-300 font-mono block mt-0.5" id="valVBallMps">–</span></div><div class="p-3.5 rounded-2xl bg-white/10 border border-white/15"><span class="text-[10px] font-bold uppercase text-sand/90 block">Spin-Anteil</span><div class="flex items-baseline gap-1.5 mt-1"><span class="text-2xl font-extrabold font-mono text-white" id="valETanPct">–</span><span class="text-xs font-bold text-sand">Intensität</span></div><span class="text-[11px] text-neutral-300 block mt-0.5" id="subETanDesc">–</span></div></div><div class="grid grid-cols-2 gap-2 mt-2"><div class="rounded-xl bg-white/10 p-2"><span class="text-[9px] text-sand">Rotations-Erhalt</span><strong class="block text-sm" id="metricQOmegaSecondary">–</strong></div><div class="rounded-xl bg-white/10 p-2"><span class="text-[9px] text-sand">Ball-Kompression</span><strong class="block text-sm" id="metricCompression">–</strong></div></div></div>
+<div class="p-3 rounded-2xl bg-neutral-100/90 border border-neutral-200/70"><span class="text-[10px] font-extrabold uppercase text-neutral-500">IMPULS-EFFIZIENZ</span><strong class="text-lg font-extrabold text-charcoal block mt-1" id="valQOmega">–</strong><p class="text-[10px] text-neutral-500 mt-0.5" id="subQOmega">–</p></div>
+<div class="p-3 rounded-2xl bg-neutral-100/90 border border-neutral-200/70"><span class="text-[10px] font-extrabold uppercase text-neutral-500">SPRUNGGELENK-STABILITÄT</span><strong class="text-lg font-extrabold text-charcoal block mt-1" id="valDTheta">–</strong><span class="text-[11px] font-extrabold text-neutral-500" id="unitDTheta">–</span><p class="text-[10px] text-neutral-500 mt-0.5" id="subDTheta">–</p></div>
+<div class="p-3 rounded-2xl bg-neutral-100/90 border border-neutral-200/70"><span class="text-[10px] font-extrabold uppercase text-neutral-500">SCHWUNG-BESCHLEUNIGUNG</span><strong class="text-base font-extrabold text-charcoal block mt-1" id="valAlphaRel">–</strong><p class="text-[10px] text-neutral-500 mt-0.5" id="subAlphaRel">–</p></div>
+<div class="p-3 rounded-2xl bg-neutral-100/90 border border-neutral-200/70"><span class="text-[10px] font-extrabold uppercase text-neutral-500">DURCHSCHWUNG-WINKEL</span><strong class="text-base font-extrabold text-charcoal block mt-1" id="valThetaFT">–</strong><p class="text-[10px] text-neutral-500 mt-0.5" id="subTauHalf">–</p></div>
+<div class="p-3 rounded-2xl bg-neutral-100/90 border border-neutral-200/70"><span class="text-[10px] font-extrabold uppercase text-neutral-500">SCHUHNEIGUNG (VERTIKAL)</span><strong class="text-base font-extrabold text-charcoal block mt-1" id="valCoreTreffer">–</strong><p class="text-[10px] text-neutral-500 mt-0.5" id="subCoreTreffer">–</p></div>
+<div class="p-3 rounded-2xl bg-neutral-100/90 border border-neutral-200/70"><span class="text-[10px] font-extrabold uppercase text-neutral-500">BALLKONTAKT-DAUER</span><strong class="text-base font-extrabold text-charcoal block mt-1" id="valTauHalf">–</strong><p class="text-[10px] text-neutral-500 mt-0.5" id="subCoreHaltung">–</p></div>
+</div><div class="grid grid-cols-3 gap-2 mt-2.5"><div class="p-2.5 rounded-xl bg-neutral-100"><span class="text-[9px] text-neutral-500 block">Aufprall-Wucht</span><strong class="text-sm font-extrabold text-charcoal" id="metricImpactForce">–</strong></div><div class="p-2.5 rounded-xl bg-neutral-100"><span class="text-[9px] text-neutral-500 block">Schlagmasse</span><strong class="text-sm font-extrabold text-charcoal" id="metricEffectiveMass">–</strong></div><div class="p-2.5 rounded-xl bg-neutral-100"><span class="text-[9px] text-neutral-500 block">Kontaktsteifigkeit</span><strong class="text-sm font-extrabold text-charcoal" id="metricKInd">–</strong></div></div></div>
+<div class="apple-card p-4 bg-gradient-to-br from-charcoal to-[#383735] text-white"><div class="flex items-center justify-between mb-3"><div><span class="text-[10px] font-extrabold uppercase tracking-wider text-sand block">Ballflug-Kennwerte</span><h3 class="text-sm font-extrabold text-white">Schusshärte und Effet / Spin-Anteil</h3></div><span class="hidden px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 text-[10px] font-extrabold" id="knuckleEffectBadge">Flatter-Effekt</span></div><div class="grid grid-cols-2 gap-3"><div class="p-3.5 rounded-2xl bg-white/10 border border-white/15"><span class="text-[10px] font-bold uppercase text-sand/90 block">BALLGESCHWINDIGKEIT</span><div class="flex items-baseline gap-1.5 mt-1"><span class="text-2xl font-extrabold font-mono text-white" id="valVBallKmh">–</span><span class="text-xs font-bold text-sand">km/h</span></div><span class="text-[11px] text-neutral-300 font-mono block mt-0.5" id="valVBallMps">–</span></div><div class="p-3.5 rounded-2xl bg-white/10 border border-white/15"><span class="text-[10px] font-bold uppercase text-sand/90 block">SPIN-ANTEIL</span><div class="flex flex-wrap items-baseline gap-1 mt-1"><span class="text-2xl font-extrabold font-mono text-white" id="valETanPct">–</span><span class="text-[11px] font-bold text-sand">% Effet / Drall</span></div><span class="text-[11px] text-neutral-300 block mt-0.5" id="subETanDesc">–</span></div></div><div class="grid grid-cols-2 gap-2 mt-2"><div class="rounded-xl bg-white/10 p-2"><span class="text-[9px] text-sand">Rotations-Erhalt</span><strong class="block text-sm" id="metricQOmegaSecondary">– %</strong></div><div class="rounded-xl bg-white/10 p-2"><span class="text-[9px] text-sand">Ball-Verformung</span><strong class="block text-sm" id="metricCompression">– cm</strong></div></div></div>
 <div class="apple-card p-3 flex items-center justify-between text-[11px]"><span class="font-bold text-neutral-600">Trainingsdauer</span><strong class="font-mono text-charcoal" id="trainingElapsedInline">00:00</strong></div>
 </section>
 <!-- ================================================================= -->
@@ -1079,38 +1067,38 @@ Tor-Klicks kalibrieren die <strong>2D-Einbauwinkel</strong> des Sensors am Schuh
 <p class="text-xs text-neutral-500 mb-3">
           Im gesamten App-Alltag nutzt KickCoach verständliche Coaching-Begriffe. Hier siehst du die zugrundeliegenden physikalischen Größen:
         </p>
-<div class="overflow-y-auto no-scrollbar space-y-2 text-xs pr-1">
+<div class="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-2 text-xs pr-1" style="padding-bottom: 5.5rem;">
 <div class="p-2.5 rounded-xl bg-cream border border-neutral-200">
-<strong class="text-charcoal block">1. Trefferfläche (Horizontalwinkel ψ_n)</strong>
-<span class="text-neutral-600">Gibt an, wo der Ball den Fuß in der Sohlenebene trifft (Innenrist, Vollspann/Mittig oder Außenrist). Bei linkem Fuß wird das Vorzeichen automatisch mit -1 gespiegelt.</span>
+<strong class="text-charcoal block">1. Trefferfläche (Horizontalwinkel ψₙ)</strong>
+<span class="text-neutral-600">Gibt an, wo der Ball den Fuß in der Sohlenebene trifft (Innenrist, Vollspann/Mittig oder Außenrist). Bei linkem Fuß wird das Vorzeichen automatisch mit −1 gespiegelt.</span>
 </div>
 <div class="p-2.5 rounded-xl bg-cream border border-neutral-200">
-<strong class="text-charcoal block">2. Gelenkstabilität (Normierter Wegknickwinkel Δθ_normiert)</strong>
+<strong class="text-charcoal block">2. Sprunggelenk-Stabilität (Normiertes Nachgeben Δθ)</strong>
 <span class="text-neutral-600">Misst in Grad pro (m/s), wie stark das Sprunggelenk beim Ballkontakt nachgibt. Je kleiner der Wert, desto stabiler und verriegelter war dein Fußgelenk.</span>
 </div>
 <div class="p-2.5 rounded-xl bg-cream border border-neutral-200">
-<strong class="text-charcoal block">3. Kraftübertragung (Drehratenerhaltungsquote Q_ω &amp; Schlagmasse M_eff)</strong>
-<span class="text-neutral-600">Verhältnis der Bein-Drehrate nach und vor dem Stoß. Ein hoher Wert (&gt; 80%) zeigt eine hocheffiziente Impulsübertragung auf den Ball.</span>
+<strong class="text-charcoal block">3. Impuls-Effizienz (Drehraten-Erhalt Qω &amp; Schlagmasse)</strong>
+<span class="text-neutral-600">Verhältnis der Bein-Drehrate nach und vor dem Ballkontakt. Ein hoher Wert (&gt; 80 %) zeigt eine hocheffiziente Impulsübertragung auf den Ball.</span>
 </div>
 <div class="p-2.5 rounded-xl bg-cream border border-neutral-200">
-<strong class="text-charcoal block">4. Fußhaltung (Anstellwinkel θ_Pitch &amp; Kippwinkel φ_Roll)</strong>
-<span class="text-neutral-600">Neigung des Schuhs nach oben/unten (Pitch) sowie seitliche Drehung (Roll, bei linkem Fuß mit -1 gespiegelt).</span>
+<strong class="text-charcoal block">4. Schuhhaltung (Neigung θ &amp; Seitenwinkel φ)</strong>
+<span class="text-neutral-600">Neigung des Schuhs nach oben/unten sowie seitliche Drehung (bei linkem Fuß automatisch gespiegelt).</span>
 </div>
 <div class="p-2.5 rounded-xl bg-cream border border-neutral-200">
-<strong class="text-charcoal block">5. Schwung-Dynamik (Schwungkontinuität α_rel)</strong>
+<strong class="text-charcoal block">5. Schwung-Beschleunigung (Beschleunigungszug im Kontakt)</strong>
 <span class="text-neutral-600">Prüft, ob das Bein bis zum Treffmoment weiter beschleunigt wurde (&gt; 0 s⁻¹) oder schon vor dem Ball abgebremst hat.</span>
 </div>
 <div class="p-2.5 rounded-xl bg-cream border border-neutral-200">
-<strong class="text-charcoal block">6. Abbremsen (Bremshalbwertszeit τ_1/2 &amp; Durchschwungwinkel Θ_FT)</strong>
-<span class="text-neutral-600">Zeitspanne nach dem Stoß bis zur halben Winkelgeschwindigkeit. Beim Flatterball ist ein kurzes, abruptes Abstoppen (Punch, 19–34 ms) optimal, beim Top-Spin ein hoher Peitschen-Durchschwung (48–72°).</span>
+<strong class="text-charcoal block">6. Abbremsen &amp; Durchschwung (Bremszeit τ½ &amp; Ausschwingwinkel)</strong>
+<span class="text-neutral-600">Zeitspanne nach dem Ballkontakt, bis die Bein-Drehgeschwindigkeit auf die Hälfte abgebremst ist. Beim Flatterball ist ein kurzes, abruptes Abstoppen (19–34 ms) optimal, beim Top-Spin ein hoher Durchschwung (48–72°).</span>
 </div>
 <div class="p-2.5 rounded-xl bg-cream border border-neutral-200">
-<strong class="text-charcoal block">7. Schusshärte (Ballabfluggeschwindigkeit v_Ball &amp; Kontaktzeit T_Stoß)</strong>
-<span class="text-neutral-600">Resultierende Abfluggeschwindigkeit in km/h sowie die Stoßdauer in Millisekunden (8–12 ms).</span>
+<strong class="text-charcoal block">7. Schusshärte (Ballgeschwindigkeit &amp; Kontaktzeit)</strong>
+<span class="text-neutral-600">Resultierende Ballgeschwindigkeit in km/h sowie die Ballkontakt-Dauer in Millisekunden (8–12 ms).</span>
 </div>
 <div class="p-2.5 rounded-xl bg-cream border border-neutral-200">
-<strong class="text-charcoal block">8. Effet (Scherverhältnis E_tan = v_tan / |v_treff|)</strong>
-<span class="text-neutral-600">Prozentualer Anteil der Fußgeschwindigkeit, der tangential in die Ballrotation fließt.</span>
+<strong class="text-charcoal block">8. Effet / Spin-Anteil (Tangentialer Scheranteil)</strong>
+<span class="text-neutral-600">Prozentualer Anteil der Fußgeschwindigkeit, der seitlich oder nach oben als Drall auf den Ball übertragen wird.</span>
 </div>
 </div>
 <button class="w-full mt-4 py-2.5 rounded-xl bg-terracotta text-white font-bold text-xs shrink-0" onclick="closeLexiconModal()">
@@ -1249,8 +1237,8 @@ Tor-Klicks kalibrieren die <strong>2D-Einbauwinkel</strong> des Sensors am Schuh
 
 <div class="hidden absolute inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3" id="modalShotGoal">
 <div class="w-full max-w-[405px] max-h-[94%] overflow-y-auto no-scrollbar bg-white rounded-3xl p-4 shadow-2xl border border-neutral-200">
-<div class="flex items-center justify-between gap-2 mb-2"><div><span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta" id="shotGoalEyebrow">Kalibrierungsschuss</span><h3 class="text-lg font-extrabold text-charcoal" id="shotGoalTitle">Wo ist der Ball eingeschlagen?</h3></div><span class="px-2.5 py-1 rounded-full bg-terracotta/15 text-terracotta text-[11px] font-extrabold" id="modalCalibrationProgress">0 Klicks</span></div>
-<p class="text-xs leading-relaxed text-neutral-600 mb-3" id="shotGoalHelp">Schieße einen Ball. Tippe danach den tatsächlichen Einschlagpunkt an – auch weit neben dem Tor oder oberhalb der Latte.</p>
+<div class="flex items-center justify-between gap-2 mb-2"><div><span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta" id="shotGoalEyebrow">Sensor-Ausrichtung</span><h3 class="text-lg font-extrabold text-charcoal" id="shotGoalTitle">Einbauwinkel kalibrieren</h3></div><span class="px-2.5 py-1 rounded-full bg-terracotta/15 text-terracotta text-[11px] font-extrabold" id="modalCalibrationProgress">Noch unkalibriert (0/6 Klicks)</span></div>
+<p class="text-xs leading-relaxed text-neutral-600 mb-3" id="shotGoalHelp">Tippe nach 4–6 geraden Vollspann-Schüssen jeweils auf den echten Treffpunkt im Tor (0–2 = Basiswert, 3–5 = Gut, ab 6 = Optimal). Die Sensor-Ausrichtung gilt danach automatisch für alle 5 Schusstechniken.</p>
 <div class="rounded-2xl bg-[#E6ECE4] p-2 border border-neutral-300 shadow-inner"><svg aria-label="Tippbare Torfläche von minus sechs bis plus sechs Metern und null bis fünf Metern Höhe" class="w-full h-auto touch-manipulation cursor-crosshair" id="shotGoalPickSvg" onclick="handleShotGoalClick(event)" viewbox="0 0 600 300">
 <rect fill="#EDF2EB" height="300" rx="10" width="600" x="0" y="0"></rect><rect fill="#B5C7B0" height="25" width="600" x="0" y="275"></rect>
 <g id="shotGoalDynamicFrame"></g>
@@ -1259,7 +1247,7 @@ Tor-Klicks kalibrieren die <strong>2D-Einbauwinkel</strong> des Sensors am Schuh
 </svg></div>
 <div class="flex justify-between mt-2 text-[10px] text-neutral-500"><span>Links −6,0 m</span><span id="modalGoalWidthCaption">Torbreite ±3,66 m (2,44 m hoch)</span><span>Rechts +6,0 m</span></div>
 <label class="mt-2 flex items-center justify-between rounded-xl bg-cream px-2.5 py-1.5 text-[10px] font-bold text-charcoal border border-neutral-200/80 cursor-pointer">
-<span>Klick kalibriert 2D-Einbauwinkel (`calibrate` senden)</span>
+<span>Tippen im Tor kalibriert den Sensor</span>
 <input checked="" class="accent-[#C27655] w-3.5 h-3.5" id="chkClickCalibratesSensor" type="checkbox"/>
 </label>
 <div class="flex items-center justify-between gap-2 mt-3"><button class="hidden flex-1 py-2.5 rounded-xl bg-neutral-100 text-charcoal font-bold text-xs" id="btnSkipShotGoal" onclick="skipShotGoal()">Überspringen</button><button class="py-2.5 px-3 rounded-xl bg-charcoal text-sand font-bold text-xs" id="btnShotGoalConnect" onclick="toggleSensorConnection()">Mit Sensor verbinden</button><button class="py-2.5 px-3 rounded-xl bg-neutral-100 text-neutral-600 font-bold text-xs" id="btnSkipCalibrationPreview" onclick="byId('modalShotGoal').classList.add('hidden')">Ohne Sensor ansehen</button><button class="hidden flex-1 py-2.5 rounded-xl bg-sageDark text-white font-extrabold text-xs" id="btnCloseCalibration" onclick="closeShotGoalModal()">Kalibrierung abschließen</button></div>
@@ -1322,7 +1310,7 @@ Tor-Klicks kalibrieren die <strong>2D-Einbauwinkel</strong> des Sensors am Schuh
 <div class="p-3 rounded-2xl bg-neutral-100 border border-neutral-200 flex items-center justify-between gap-2">
 <div>
 <strong class="block text-[11px] text-charcoal">Persönliche 100-%-Kraft-Baseline</strong>
-<span class="text-[10px] text-neutral-600 font-mono" id="settingsBaselineSummary">Standard 29,5 m/s</span>
+<span class="text-[10px] text-neutral-600 font-mono" id="settingsBaselineSummary">Spieler 1 (Rechter Fuß): Standard 106,2 km/h (0/3 Vollspann)</span>
 </div>
 <button class="px-2.5 py-1.5 rounded-xl bg-white border border-rose-300 text-rose-700 text-[10px] font-extrabold shrink-0" onclick="resetCurrentPowerBaseline()" type="button">Zurücksetzen</button>
 </div>
@@ -1453,9 +1441,9 @@ const DEPRECATED_TECHNIQUES = new Set(['chip', 'heber', 'lupfer']);
 const TECHNIQUES_META = {
   'Vollspann': {
     id: 'Vollspann', espType: 'vollspann', title: 'Vollspann',
-    subtitle: 'Vollspann (Kraftstoß)',
-    description: 'Triff den Ball zentral mit dem Spann, halte das Sprunggelenk verriegelt und schwinge das Bein kraftvoll durch.',
-    zoneLabel: 'Zentraler Spann', qOmegaHint: '75–83%',
+    subtitle: 'Maximale Schusskraft & gerader Durchschwung',
+    description: 'Laufe schräg an, setze dein Standbein fest neben den Ball und strecke deinen Schussfuß komplett durch. Triff den Ball mit den Schnürsenkeln genau in der Mitte und lehne den Oberkörper leicht über ihn, damit er nicht zu hoch steigt. Schwinge dein Bein kraftvoll und gerade in Richtung Ziel durch. So überträgst du maximale Wucht für einen geraden, harten Schuss.',
+    zoneLabel: 'Zentraler Spann',
     cleanTargets: {
       trefferflaeche: 'Frontaler Spann (-10° bis +10°)',
       gelenkstabilitaet: 'Sprunggelenk stabil verriegeln (≤ 0,23)',
@@ -1469,9 +1457,9 @@ const TECHNIQUES_META = {
   },
   'Flatterball': {
     id: 'Flatterball', espType: 'flatterball', title: 'Flatterball',
-    subtitle: 'Flatterball (Knuckleball)',
-    description: 'Triff den Ball exakt im Zentrum mit maximal verriegeltem Knöchel und stoppe den Durchschwung unmittelbar nach dem Kontakt trocken ab.',
-    zoneLabel: 'Zentraler Spann (Spin-frei)', qOmegaHint: '81–92%',
+    subtitle: 'Unberechenbarer Knuckleball ohne Drall',
+    description: 'Laufe mit kurzen Schritten an und halte deinen Fuß beim Schuss komplett steif. Triff den Ball mit dem harten Spann genau in der Mitte, ganz ohne ihn anzuschneiden. Stoppe die Bewegung deines Schussbeins direkt nach dem Kontakt abrupt ab. So fliegt der Ball ohne Eigendrehung und bricht in der Luft unberechenbar aus.',
+    zoneLabel: 'Zentraler Spann (nicht Innenseite)',
     cleanTargets: {
       trefferflaeche: 'Exakt mittig ohne Seitwischen',
       gelenkstabilitaet: 'Maximale Verriegelung (≤ 0,095)',
@@ -1485,9 +1473,9 @@ const TECHNIQUES_META = {
   },
   'Innenseite-Effet': {
     id: 'Innenseite-Effet', espType: 'innenrist', title: 'Innenseite-Effet',
-    subtitle: 'Innenseite-Effet (Schlenzer)',
-    description: 'Öffne den Fuß klar nach außen, wische mit der breiten Innenseite tangential am Ball vorbei und führe den Schwung kontrolliert herum.',
-    zoneLabel: 'Breite Innenseite', qOmegaHint: '74–83%',
+    subtitle: 'Gefühlvoller Schlenzer mit Seitenkurve',
+    description: 'Laufe schräg an und setze dein Standbein eine Fußbreite neben den Ball. Triff den Ball mit der Fußinnenseite weit unten und außen, statt in der Mitte. Ziehe dein Schussbein beim Durchschwingen diagonal nach oben vor deinen Körper und lehne dich leicht zur Seite. So gibst du dem Ball den nötigen Drall für eine perfekte Kurve.',
+    zoneLabel: 'Breite Innenseite',
     cleanTargets: {
       trefferflaeche: 'Geöffneter Innenrist (+48° bis +76°)',
       gelenkstabilitaet: 'Geöffnet stabil führen',
@@ -1501,9 +1489,9 @@ const TECHNIQUES_META = {
   },
   'Aussenrist': {
     id: 'Aussenrist', espType: 'aussenrist', title: 'Außenrist',
-    subtitle: 'Außenrist',
-    description: 'Drehe den Fuß kontrolliert nach innen ein, triff den Ball mit dem Außenrist und erzeuge einen druckvollen Außenschnitt.',
-    zoneLabel: 'Vorderer Außenrist', qOmegaHint: '68–78%',
+    subtitle: 'Druckvoller Außenschnitt mit scharfer Kurve',
+    description: 'Laufe fast gerade auf den Ball zu und setze dein Standbein mit etwas Abstand neben ihn. Triff den Ball mit dem äußeren Spann im unteren, inneren Bereich. Ziehe dein Schussbein nach dem Treffer leicht nach außen weg. Dadurch dreht sich der Ball in einer Kurve von deinem Schussbein weg.',
+    zoneLabel: 'Vorderer Außenrist',
     cleanTargets: {
       trefferflaeche: 'Eingedrehter Außenrist (-68° bis -38°)',
       gelenkstabilitaet: 'Innenkanten-Neigung stabil halten',
@@ -1517,9 +1505,9 @@ const TECHNIQUES_META = {
   },
   'Top-Spin': {
     id: 'Top-Spin', espType: 'topspin', title: 'Top-Spin',
-    subtitle: 'Top-Spin (Fallender Dip-Stoß)',
-    description: 'Kraftvoller, halbfrontaler Innenspann-Stoß mit aktivem Aufwärts-Peitschenzug und kontrolliertem Aufwärts-Brush für starken Magnus-Abtrieb.',
-    zoneLabel: 'Halbfrontaler Innenspann', qOmegaHint: '76–84%',
+    subtitle: 'Fallender Freistoß mit Vorwärts-Drall',
+    description: 'Setze dein Standbein direkt neben den Ball und beuge deinen Oberkörper leicht nach vorne. Triff den Ball mit dem Spann im unteren Bereich und ziehe deinen Fuß in einer schnellen Aufwärtsbewegung über ihn hinweg. Schwinge das Bein steil nach oben durch. Dadurch dreht sich der Ball schnell vorwärts und fällt kurz vor dem Tor steil ab.',
+    zoneLabel: 'Halbfrontaler Innenspann',
     cleanTargets: {
       trefferflaeche: 'Halbfrontaler Innenspann (+6° bis +26°)',
       gelenkstabilitaet: 'Verriegeltes Sprunggelenk (76–84%)',
@@ -1994,6 +1982,14 @@ function recordPowerBaselineShot(rec, techKey, playerId = appState.playerId, foo
   persistPowerBaselineSamples(list, playerId, foot);
   syncPowerBaselineUI();
 }
+function formatPlayerDisplayName(playerId = appState.playerId) {
+  const cleaned = sanitizePlayerId(playerId);
+  if (cleaned === 'P01' || cleaned.toLowerCase() === 'spieler_1') return 'Spieler 1';
+  return cleaned;
+}
+function formatFootDisplayName(foot = appState.activeFoot) {
+  return (foot === 'L' || foot === 'left') ? 'Linker Fuß' : 'Rechter Fuß';
+}
 function resetCurrentPowerBaseline() {
   const bKey = baselineBucketKey(appState.playerId, appState.activeFoot);
   const lsKey = powerBaselineStorageKey(appState.playerId, appState.activeFoot);
@@ -2005,17 +2001,20 @@ function resetCurrentPowerBaseline() {
   syncPowerBaselineUI();
   refreshTrainingDashboardUI();
   const defV = finite(appState.modelParams?.default_power_reference?.v_max_mps, 29.5);
-  showSensorToast('connected', 'Kraft-Baseline zurückgesetzt', `Für ${appState.playerId} (${appState.activeFoot === 'L' ? 'Links' : 'Rechts'}) gilt wieder die Standard-Referenz (${fmt(defV, 1)} m/s).`);
+  showSensorToast('connected', 'Kraft-Baseline zurückgesetzt', `Für ${formatPlayerDisplayName(appState.playerId)} (${formatFootDisplayName(appState.activeFoot)}) gilt wieder die Standard-Referenz (${fmt(defV * 3.6, 1)} km/h).`);
 }
 function syncPowerBaselineUI() {
   const bl = getPowerBaseline(appState.playerId, appState.activeFoot);
+  const vMaxKmh = bl.v_max_mps * 3.6;
   const label = bl.is_personal
-    ? `Persönlich ${fmt(bl.v_max_mps, 1)} m/s (${bl.sample_count} Schüsse)`
-    : `Standard ${fmt(bl.v_max_mps, 1)} m/s (${bl.sample_count}/3 Vollspann)`;
-  setText('powerBaselinePlayerLabel', `${appState.playerId} · ${appState.activeFoot}`);
+    ? `Persönlich ${fmt(vMaxKmh, 1)} km/h (${bl.sample_count} Schüsse)`
+    : `Standard ${fmt(vMaxKmh, 1)} km/h (${bl.sample_count}/3 Vollspann)`;
+  const playerDisp = formatPlayerDisplayName(appState.playerId);
+  const footDisp = formatFootDisplayName(appState.activeFoot);
+  setText('powerBaselinePlayerLabel', `${playerDisp} · ${footDisp}`);
   setText('powerBaselineStatusText', label);
-  setText('valPanelPlayerId', appState.playerId);
-  setText('settingsBaselineSummary', `${appState.playerId} (${appState.activeFoot}): ${label}`);
+  setText('valPanelPlayerId', playerDisp);
+  setText('settingsBaselineSummary', `${playerDisp} (${footDisp}): ${label}`);
 }
 
 async function loadModelParamsFromRepo() {
@@ -2472,14 +2471,39 @@ function syncSensorHeaderUI() {
   updateLiveStatusUI();
 }
 
+function formatPlainSensorState(live, connected) {
+  if (!connected) return 'Sensor: –';
+  if (live.imu_ok === false || live.sys_state === 'HARDWARE_ERROR') return 'Sensor: Fehler';
+  const st = String(live.sys_state || '').trim().toUpperCase();
+  const stateMap = {
+    '': 'Bereit',
+    '–': 'Bereit',
+    '-': 'Bereit',
+    'OK': 'Bereit',
+    'IDLE': 'Bereit',
+    'READY': 'Bereit',
+    'ARMED': 'Messbereit',
+    'WAITING': 'Messbereit',
+    'CAPTURING': 'Messung läuft',
+    'RECORDING': 'Messung läuft',
+    'TRIGGERED': 'Schuss erkannt',
+    'PROCESSING': 'Wertet aus',
+    'ANALYZING': 'Wertet aus',
+    'CALIBRATING': 'Kalibriert',
+    'SLEEP': 'Ruhemodus',
+    'STANDBY': 'Ruhemodus'
+  };
+  if (live.imu_ok === null && (!st || st === '–')) return 'Sensor: Verbunden';
+  return `Sensor: ${stateMap[st] || live.sys_state}`;
+}
+
 function updateLiveStatusUI() {
   const live = appState.live;
-  const hwError = live.imu_ok === false || live.sys_state === 'HARDWARE_ERROR';
+  const hwError = appState.sensorConnected && (live.imu_ok === false || live.sys_state === 'HARDWARE_ERROR');
   byId('imuHardwareErrorBanner')?.classList.toggle('hidden', !hwError);
 
-  const imu = live.imu_ok === null ? 'IMU –' : (live.imu_ok ? 'IMU OK' : 'IMU Fehler');
   if (byId('imuStatusText')) {
-    byId('imuStatusText').textContent = live.sys_state && live.sys_state !== '–' ? `${imu} · ${live.sys_state}` : imu;
+    byId('imuStatusText').textContent = formatPlainSensorState(live, appState.sensorConnected);
     byId('imuStatusText').className = hwError ? 'text-rose-600 font-extrabold truncate' : 'text-neutral-600 font-semibold truncate';
   }
 
@@ -3084,35 +3108,25 @@ function persistGoalConfig() {
   } catch (e) {}
 }
 
-function setTargetHeight(heightKey) {
-  const norm = String(heightKey || 'any').toLowerCase();
-  appState.targetHeight = ['any', 'low', 'mid', 'high'].includes(norm) ? norm : 'any';
+function setTargetHeight() {
+  appState.targetHeight = 'any';
   persistGoalConfig();
-  syncTargetHeightUI();
   syncGoalGraphicsAndContext();
   appState.sessionShots.forEach(s => {
-    s.raw.target_height = appState.targetHeight;
+    s.raw.target_height = 'any';
     s.eval = scoreCoachingMetrics(
       s.raw.reconstructed,
       s.raw.technique,
       s.raw.foot,
       appState.playerId,
-      appState.targetHeight
+      'any'
     );
   });
   refreshTrainingDashboardUI();
 }
 
 function syncTargetHeightUI() {
-  const cur = appState.targetHeight || 'any';
-  ['any', 'low', 'mid', 'high'].forEach(k => {
-    const btn = byId(`btnTargetHeight-${k}`);
-    if (!btn) return;
-    btn.className = cur === k
-      ? 'py-1.5 px-2 rounded-xl bg-charcoal text-sand shadow-sm transition'
-      : 'py-1.5 px-2 rounded-xl bg-neutral-200/80 text-charcoal/80 hover:bg-neutral-200 transition';
-  });
-  setText('techTargetHeightBadge', TARGET_HEIGHT_LABELS[cur] || 'Frei');
+  appState.targetHeight = 'any';
 }
 
 function syncGoalPresetUI() {
@@ -3144,11 +3158,8 @@ function syncGoalGraphicsAndContext() {
   const w = appState.goalWidthM;
   const h = appState.goalHeightM;
   const halfW = w / 2.0;
-  const hLabel = appState.targetHeight && appState.targetHeight !== 'any'
-    ? ` · Zielhöhe: ${TARGET_HEIGHT_LABELS[appState.targetHeight] || appState.targetHeight}`
-    : '';
 
-  setText('activeGoalContextText', `Distanz ${fmt(appState.distanceM, 2)} m · Tor ${fmt(w, 2)} × ${fmt(h, 2)} m${hLabel}`);
+  setText('activeGoalContextText', `Distanz ${fmt(appState.distanceM, 2)} m · Tor ${fmt(w, 2)} × ${fmt(h, 2)} m`);
   setText('modalGoalWidthCaption', `Torbreite ±${fmt(halfW, 2)} m (${fmt(h, 2)} m hoch)`);
 
   // 1. Maßstabsgetreues Tor in #goalPreviewSvg (400x185; x: 200 ± y*30 [±6m = 20..380], z: 160 - z*30 [0..5m = 160..10])
@@ -3197,7 +3208,7 @@ function syncGoalGraphicsAndContext() {
       <rect x="${mxLeft}" y="${myTop}" width="${mxRight - mxLeft}" height="${myGround - myTop}" fill="rgba(255,255,255,0.55)"/>
       <g stroke="#8E968D" stroke-opacity="0.5" stroke-width="0.9">${netLines}</g>
       <path d="M${mxLeft} ${myGround} V${myTop} H${mxRight} V${myGround}" fill="none" stroke="#2B2A29" stroke-linejoin="round" stroke-width="5.5"/>
-      <text x="300" y="16" fill="#69736A" font-size="11" text-anchor="middle">5,0 m Fangraum-Obergrenze</text>
+      <text x="300" y="16" fill="#69736A" font-size="11" text-anchor="middle">5,0 m Messbereich-Obergrenze</text>
       <text x="14" y="291" fill="#596357" font-size="11">−6,0 m</text>
       <text x="300" y="291" fill="#596357" font-size="11" text-anchor="middle">0,0 m Boden</text>
       <text x="586" y="291" fill="#596357" font-size="11" text-anchor="end">+6,0 m</text>
@@ -3397,7 +3408,7 @@ function renderTechniqueCards() {
       <div class="terracotta-card p-3.5 text-white">
         <button type="button" onclick='toggleTechCard(${jsSafeId})' class="w-full flex items-center justify-between text-left">
           <div>
-            <div class="athletic-title text-xl font-bold">${escapeHtml(t.title)}</div>
+            <div class="athletic-title text-xl font-bold" style="text-transform: none;">${escapeHtml(t.title)}</div>
             <div class="text-[11px] text-sandLight">${escapeHtml(t.subtitle)}</div>
           </div>
           <span class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center font-bold">${isOpen ? '−' : '+'}</span>
@@ -3405,9 +3416,8 @@ function renderTechniqueCards() {
         <div class="accordion-body ${isOpen ? 'open' : ''}">
           <div class="pt-2.5 border-t border-white/25">
             <p class="text-xs text-white/95 leading-relaxed mb-2.5">${escapeHtml(t.description)}</p>
-            <div class="grid grid-cols-2 gap-1.5 bg-black/20 rounded-xl p-2.5 mb-3 text-[11px]">
-              <div><span class="text-white/70">Treffpunkt:</span> <strong class="text-sand">${escapeHtml(t.zoneLabel)}</strong></div>
-              <div><span class="text-white/70">Kraftübertragung:</span> <strong class="text-sand">${escapeHtml(t.qOmegaHint)}</strong></div>
+            <div class="bg-black/20 rounded-xl px-3 py-2 mb-3 text-[11px] truncate">
+              <span class="text-white/75">Treffpunkt:</span> <strong class="text-sand">${escapeHtml(t.zoneLabel)}</strong>
             </div>
             <button type="button" onclick='launchTrainingWithTech(${jsSafeId})' class="w-full py-2.5 rounded-xl bg-sageDark hover:bg-[#71856F] text-white font-bold text-sm shadow-md border border-white/40 transition">
               Training beginnen
@@ -3439,7 +3449,7 @@ function renderTechniqueCards() {
         <button type="button" onclick='toggleTechCard(${jsSafeId})' class="w-full flex items-center justify-between text-left gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="athletic-title text-xl font-bold truncate">${escapeHtml(ct.title)}</span>
+              <span class="athletic-title text-xl font-bold truncate" style="text-transform: none;">${escapeHtml(ct.title)}</span>
               ${statusBadge}
             </div>
             <div class="text-[11px] text-sandLight mt-0.5">${unlocked ? 'Eigenes Zielkorridor-Profil aktiv' : 'Gesperrt für Normaltraining bis 20 gültige Schüsse'}</div>
@@ -3691,7 +3701,7 @@ function saveSettingsModal() {
 }
 
 async function confirmResetCalibration() {
-  if (!window.confirm('2D-Einbauwinkel-Kalibrierung im ESP32-NVS wirklich auf 0,0° zurücksetzen?')) return;
+  if (!window.confirm('Sensor-Ausrichtung (Höhen- & Seiten-Korrektur) wirklich auf 0,0° zurücksetzen?')) return;
   appState.calibration = { e_Ball: 0.55, mount_pitch_offset: 0.0, mount_yaw_offset: 0.0, gamma_scale: 1.0, count: 0, calib_count: 0 };
   appState.calibrationDone = false;
   syncGoalCalibrationHeader();
@@ -3699,7 +3709,7 @@ async function confirmResetCalibration() {
   if (appState.sensorConnected) {
     await sendBleCommand({ cmd: 'reset_cal' });
   }
-  showSensorToast('connected', 'Kalibrierung zurückgesetzt', '2D-Einbauwinkel (Pitch- & Yaw-Offset) stehen wieder auf 0,0° (Ungeschärft).');
+  showSensorToast('connected', 'Kalibrierung zurückgesetzt', 'Höhen- & Seiten-Korrektur stehen wieder auf 0,0° (Basiswert 0/6).');
 }
 
 function openShotGoalModalForCalibration() {
@@ -3707,9 +3717,9 @@ function openShotGoalModalForCalibration() {
   const m = byId('modalShotGoal');
   if (!m) return;
   syncGoalGraphicsAndContext();
-  setText('shotGoalEyebrow', '2D-Einbauwinkel-Kalibrierung');
+  setText('shotGoalEyebrow', 'Sensor-Ausrichtung');
   setText('shotGoalTitle', 'Einbauwinkel kalibrieren');
-  setText('shotGoalHelp', 'Empfehlung: 4–6 gerade Vollspann-Schüsse anklicken (0–2 = Ungeschärft, 3–5 = Gut, ≥ 6 = Konvergiert). Die gelernten Einbauwinkel gelten danach automatisch für alle 5 Schusstechniken.');
+  setText('shotGoalHelp', 'Tippe nach 4–6 geraden Vollspann-Schüssen jeweils auf den echten Treffpunkt im Tor (0–2 = Basiswert, 3–5 = Gut, ab 6 = Optimal). Die Sensor-Ausrichtung gilt danach automatisch für alle 5 Schusstechniken.');
   setText('shotGoalFeedback', appState.sensorConnected
     ? 'Warte auf den nächsten echten Sensorschuss.'
     : 'Verbinde den Sensor (oder wähle "Ohne Sensor ansehen" für die Vorschau).');
@@ -3728,12 +3738,12 @@ function openShotGoalModalForShot(shot) {
   syncGoalGraphicsAndContext();
   const n = Math.max(0, Math.round(finite(appState.calibration.count ?? appState.calibration.calib_count, 0)));
   const calibrating = n < 5;
-  setText('shotGoalEyebrow', calibrating ? '2D-Einbauwinkel-Kalibrierung' : 'Schusseinschlag');
-  setText('shotGoalTitle', calibrating ? `Kalibrierungsschuss ${n + 1} (Konvergenz ab 3–6 Klicks)` : `Wo ist Schuss #${shot.sessionShotNumber} eingeschlagen?`);
+  setText('shotGoalEyebrow', calibrating ? 'Sensor-Ausrichtung' : 'Schusseinschlag');
+  setText('shotGoalTitle', calibrating ? 'Einbauwinkel kalibrieren' : `Wo ist Schuss #${shot.sessionShotNumber} eingeschlagen?`);
   setText('shotGoalHelp', calibrating
-    ? 'Tippe den echten Einschlagpunkt an – kalibriert Pitch-Offset & Yaw-Offset am Schuh für alle 5 Techniken.'
-    : 'Tippe den tatsächlichen Einschlagpunkt an (optional im Validierungsmodus ohne NVS-Verstellung).');
-  setText('shotGoalFeedback', `Sensorschuss #${shot.raw.shot_id ?? shot.sessionShotNumber} empfangen · bitte Einschlag markieren.`);
+    ? 'Tippe nach 4–6 geraden Vollspann-Schüssen jeweils auf den echten Treffpunkt im Tor (0–2 = Basiswert, 3–5 = Gut, ab 6 = Optimal). Die Sensor-Ausrichtung gilt danach automatisch für alle 5 Schusstechniken.'
+    : 'Tippe nach dem Schuss auf den echten Treffpunkt im Tor.');
+  setText('shotGoalFeedback', `Sensorschuss #${shot.raw.shot_id ?? shot.sessionShotNumber} empfangen · bitte Treffpunkt im Tor antippen.`);
   if (byId('chkClickCalibratesSensor')) {
     // Im Validierungsmodus nach abgeschlossener Kalibrierung standardmäßig NVS schonen, sonst kalibrieren
     byId('chkClickCalibratesSensor').checked = calibrating ? true : !appState.validationSession;
@@ -3908,11 +3918,13 @@ function renderEmptyDashboard() {
   const ids = [
     'valPsiN', 'valThetaPitch', 'valPhiRoll', 'valQOmega', 'valDTheta', 'valAlphaRel',
     'valThetaFT', 'valCoreTreffer', 'valTauHalf', 'metricImpactForce', 'metricEffectiveMass',
-    'metricKInd', 'valVBallKmh', 'valVBallMps', 'valETanPct', 'metricQOmegaSecondary',
-    'metricCompression', 'subQOmega', 'unitDTheta', 'subDTheta', 'subAlphaRel', 'subTauHalf',
+    'metricKInd', 'valVBallKmh', 'valVBallMps', 'valETanPct', 'subETanDesc',
+    'subQOmega', 'unitDTheta', 'subDTheta', 'subAlphaRel', 'subTauHalf',
     'subCoreTreffer', 'subCoreHaltung', 'targetThetaPitch', 'targetPhiRoll', 'labelPsiZone'
   ];
   ids.forEach(id => setText(id, '–'));
+  setText('metricQOmegaSecondary', '– %');
+  setText('metricCompression', '– cm');
   setText('sessionShotsCountBadge', '0 Schüsse');
   setText('radarModeSublabel', 'Noch keine Messung');
   setText('goalEstCoordsText', 'Noch kein Messwert');
@@ -4003,7 +4015,6 @@ function refreshTrainingDashboardUI() {
   const roll = ev.normRoll;
   const psiLabel = psi > 22 ? 'Innenrist' : (psi < -22 ? 'Außenrist' : 'Frontal');
   const alpha = finite(rec.alpha_n_deg);
-  const alphaLabel = alpha < -8 ? 'Unter dem Ball' : (alpha > 8 ? 'Über dem Ball' : 'Mittig');
   const pitch = finite(rec.theta_pitch_deg);
   const pitchLabel = pitch < -12 ? 'Spitze tief' : (pitch > 10 ? 'Spitze hoch' : 'Neutral');
   const rollLabel = Math.abs(roll) < 12 ? 'Flach' : (Math.abs(roll) < 35 ? 'Leicht eingedreht' : 'Stark eingedreht');
@@ -4019,26 +4030,26 @@ function refreshTrainingDashboardUI() {
   setText('valPhiRoll', `${rollLabel} (${fmt(roll, 1)}°)`);
   setText('targetPhiRoll', 'Seitliche Schuhstellung');
   setText('valQOmega', `${Math.round(finite(rec.Q_omega) * 100)}%`);
-  setText('subQOmega', `Effiziente Übertragung · ${fmt(rec.M_eff_kg, 2)} kg effektive Masse`);
+  setText('subQOmega', `Impuls-Übertragung · ${fmt(rec.M_eff_kg, 2)} kg Schlagmasse`);
   setText('valDTheta', stabilityLabel);
   setText('unitDTheta', '');
-  setText('subDTheta', `Knöchel-Stabilität · ${fmt(rec.dtheta_norm, 3)}`);
+  setText('subDTheta', `Sprunggelenk-Stabilität · ${fmt(rec.dtheta_norm, 3)}`);
   setText('valAlphaRel', finite(rec.alpha_rel_s1) >= 1.5 ? 'Explosiv' : (finite(rec.alpha_rel_s1) >= 0.6 ? 'Konstant' : 'Abgebremst'));
-  setText('subAlphaRel', 'Beinbeschleunigung bis zum Treffmoment');
-  setText('valThetaFT', ftLabel);
-  setText('subTauHalf', `Durchschwung · ${fmt(rec.theta_ft_deg, 0)}° · Abbremsen ${fmt(rec.tau_half_ms, 0)} ms`);
-  setText('valCoreTreffer', alphaLabel);
-  setText('subCoreTreffer', `Vertikaler Stoßwinkel · ${fmt(alpha, 1)}°`);
+  setText('subAlphaRel', 'Beinbeschleunigung bis zum Ballkontakt');
+  setText('valThetaFT', `${fmt(rec.theta_ft_deg, 0)}°`);
+  setText('subTauHalf', `${ftLabel} · Bremszeit ${fmt(rec.tau_half_ms, 0)} ms`);
+  setText('valCoreTreffer', `${fmt(pitch, 1)}°`);
+  setText('subCoreTreffer', `${pitchLabel} · Stoßwinkel ${fmt(alpha, 1)}°`);
   setText('valTauHalf', `${fmt(rec.T_stoss_ms, 2)} ms`);
-  setText('subCoreHaltung', `Ball-Kompression: ${fmt(rec.delta_max_cm, 2)} cm`);
+  setText('subCoreHaltung', 'Kontaktzeit am Ball');
   setText('metricImpactForce', `${fmt(rec.a_peak_g, 1)} g`);
   setText('metricEffectiveMass', `${fmt(rec.M_eff_kg, 2)} kg`);
   setText('metricKInd', fmt(rec.k_ind, 3));
-  setText('metricQOmegaSecondary', `${Math.round(finite(rec.Q_omega) * 100)}%`);
+  setText('metricQOmegaSecondary', `${Math.round(finite(rec.Q_omega) * 100)} %`);
   setText('metricCompression', `${fmt(rec.delta_max_cm, 2)} cm`);
   setText('valVBallKmh', fmt(rec.v_ball_kmh ?? finite(rec.v_ball_mps) * 3.6, 1));
   setText('valVBallMps', `${fmt(rec.v_ball_mps, 1)} m/s (${Math.round(ev.vBallRel * 100)}% Ref.)`);
-  setText('valETanPct', `${fmt(finite(rec.E_tan) * 100, 1)}%`);
+  setText('valETanPct', fmt(finite(rec.E_tan) * 100, 1));
   setText('subETanDesc', spinDescription(rec.E_tan, appState.selectedTech));
   byId('knuckleEffectBadge')?.classList.toggle('hidden', finite(rec.E_tan) >= 0.05);
 
@@ -4617,7 +4628,10 @@ function getCalibrationConvergenceInfo(rawCount) {
   if (n <= 2) {
     return {
       count: n,
-      state: 'Ungeschärft',
+      state: 'Basiswert',
+      cardBadgeLabel: `Basiswert (${n}/6 Klicks)`,
+      modalBadgeLabel: n === 0 ? 'Noch unkalibriert (0/6 Klicks)' : `Basiswert (${n}/6 Klicks)`,
+      tileLabel: `Basiswert (${n}/6)`,
       badgeClass: 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold',
       dotClass: 'w-2 h-2 rounded-full bg-rose-500',
       textClass: 'font-extrabold text-rose-700'
@@ -4626,7 +4640,10 @@ function getCalibrationConvergenceInfo(rawCount) {
   if (n <= 5) {
     return {
       count: n,
-      state: 'Gut',
+      state: 'Gut ausgerichtet',
+      cardBadgeLabel: `Gut ausgerichtet (${n}/6 Klicks)`,
+      modalBadgeLabel: `Gut ausgerichtet (${n}/6 Klicks)`,
+      tileLabel: `Gut (${n}/6)`,
       badgeClass: 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-extrabold',
       dotClass: 'w-2 h-2 rounded-full bg-amber-500',
       textClass: 'font-extrabold text-amber-700'
@@ -4634,7 +4651,10 @@ function getCalibrationConvergenceInfo(rawCount) {
   }
   return {
     count: n,
-    state: 'Konvergiert',
+    state: 'Optimal kalibriert',
+    cardBadgeLabel: `Optimal kalibriert (${n}/6 Klicks)`,
+    modalBadgeLabel: `Optimal kalibriert (${n}/6 Klicks)`,
+    tileLabel: `Optimal (${n}/6)`,
     badgeClass: 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold',
     dotClass: 'w-2 h-2 rounded-full bg-emerald-500',
     textClass: 'font-extrabold text-emerald-700'
@@ -4652,8 +4672,8 @@ function resumeCalibrationFlow() {
   if (cnt < 5) {
     openShotGoalModalForCalibration();
     const conv = getCalibrationConvergenceInfo(cnt);
-    setText('shotGoalTitle', `2D-Kalibrierung (${cnt} Klicks · ${conv.state})`);
-    setText('shotGoalFeedback', `${cnt} Kalibrier-Klicks erfasst (${conv.state}). Empfehlung: 4–6 gerade Vollspann-Schüsse.`);
+    setText('shotGoalTitle', 'Einbauwinkel kalibrieren');
+    setText('shotGoalFeedback', `${cnt}/6 Klicks erfasst (${conv.state}). Empfehlung: 4–6 gerade Vollspann-Schüsse.`);
   } else if (!appState.calibrationDone) {
     showCalibrationComplete();
   }
@@ -4665,10 +4685,10 @@ function showCalibrationComplete() {
   const cnt = Math.max(5, Math.round(finite(appState.calibration.count ?? appState.calibration.calib_count, 5)));
   const conv = getCalibrationConvergenceInfo(cnt);
   byId('modalShotGoal')?.classList.remove('hidden');
-  setText('shotGoalEyebrow', '2D-Einbauwinkel aktiv');
+  setText('shotGoalEyebrow', 'Sensor-Ausrichtung aktiv');
   setText('shotGoalTitle', 'Kalibrierung einsatzbereit');
-  setText('shotGoalHelp', 'Die 2D-Einbauwinkel (Pitch- & Yaw-Offset) sind gespeichert und übertragen sich automatisch auf alle 5 Schusstechniken.');
-  setText('shotGoalFeedback', `Status: ${conv.state} (${cnt} Klicks). Ab ≥ 6 Klicks vollständig konvergiert.`);
+  setText('shotGoalHelp', 'Die Sensor-Ausrichtung (Höhen- & Seiten-Korrektur) ist gespeichert und gilt automatisch für alle 5 Schusstechniken.');
+  setText('shotGoalFeedback', `Status: ${conv.state} (${cnt}/6 Klicks). Ab 6 Klicks optimal kalibriert.`);
   byId('btnCloseCalibration')?.classList.remove('hidden');
   byId('btnSkipShotGoal')?.classList.add('hidden');
   byId('btnShotGoalConnect')?.classList.add('hidden');
@@ -4689,25 +4709,24 @@ function syncGoalCalibrationHeader() {
   const conv = getCalibrationConvergenceInfo(rawCount);
   const pitchOffset = finite(appState.calibration.mount_pitch_offset ?? appState.calibration.pitch_offset_deg, 0);
   const yawOffset = finite(appState.calibration.mount_yaw_offset ?? appState.calibration.yaw_offset_deg, 0);
-  const clickWord = rawCount === 1 ? 'Klick' : 'Klicks';
 
   const badgeEl = byId('calibCountBadge');
   if (badgeEl) badgeEl.className = conv.badgeClass;
   const dotEl = byId('calibAmpelDot');
   if (dotEl) dotEl.className = conv.dotClass;
-  setText('calibCountBadgeText', `${conv.state} (${rawCount} ${clickWord})`);
+  setText('calibCountBadgeText', conv.cardBadgeLabel);
 
   setText('calPitchOffsetText', formatSignedAngleDeg(pitchOffset));
   setText('calYawOffsetText', formatSignedAngleDeg(yawOffset));
   const convEl = byId('calConvergenceText');
   if (convEl) {
     convEl.className = conv.textClass;
-    convEl.textContent = `${conv.state} (${rawCount})`;
+    convEl.textContent = conv.tileLabel;
   }
 
-  setText('goalCardMainTitle', rawCount >= 6 ? 'Trefferbild' : '2D-Kalibrierung & Trefferbild');
-  setText('goalCardSubtitle', rawCount >= 6 ? 'Präzision / Tor-Übersicht' : '2D-Einbauwinkel & Tor-Übersicht');
-  setText('modalCalibrationProgress', `${conv.state} · ${rawCount} ${clickWord}`);
+  setText('goalCardMainTitle', '2D-Kalibrierung & Trefferbild');
+  setText('goalCardSubtitle', 'SENSOR-AUSRICHTUNG & TORBILD');
+  setText('modalCalibrationProgress', conv.modalBadgeLabel);
   setText(
     'diagFrozenCalibText',
     `e_Ball ${fmt(appState.calibration.e_Ball ?? 0.55, 3)} · gamma_scale ${fmt(appState.calibration.gamma_scale ?? 1.0, 3)}`
@@ -5208,8 +5227,7 @@ function restorePersistedAppState() {
       appState.goalPreset = gc.preset || 'fifa';
       appState.goalWidthM = clamp(finite(gc.width, 7.32), 1.0, 10.0);
       appState.goalHeightM = clamp(finite(gc.height, 2.44), 0.8, 4.0);
-      const th = String(gc.targetHeight || 'any').toLowerCase();
-      appState.targetHeight = ['any', 'low', 'mid', 'high'].includes(th) ? th : 'any';
+      appState.targetHeight = 'any';
     }
   } catch (e) {}
   try {

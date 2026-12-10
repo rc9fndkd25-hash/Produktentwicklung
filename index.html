@@ -219,7 +219,8 @@
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-0 sm:p-4 bg-neutral-900">
 <!-- Desktop / Developer Control Bar (Outside Phone Frame on larger screens) -->
-<div class="w-full max-w-[435px] mb-2 hidden sm:flex items-center justify-between px-3.5 py-2 rounded-2xl bg-neutral-800/95 border border-neutral-700 text-xs text-neutral-300 shadow-lg">
+<div class="w-full max-w-[435px] mb-2 hidden sm:flex flex-col gap-1.5 px-3.5 py-2 rounded-2xl bg-neutral-800/95 border border-neutral-700 text-xs text-neutral-300 shadow-lg">
+<div class="flex items-center justify-between">
 <div class="flex items-center gap-2">
 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
 <span class="font-bold text-white">KickCoach v4.1</span>
@@ -238,6 +239,10 @@
 <button class="px-2.5 py-1 rounded-lg bg-neutral-700 hover:bg-neutral-600 text-white font-semibold transition" onclick="openConnectionModal()">
         Verbindung
       </button>
+</div>
+</div>
+<div class="flex items-center justify-end border-t border-neutral-700/80 pt-1.5">
+<button class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-[11px] font-semibold transition active:scale-95" onclick="triggerDemoRejectedShot()" title="Verworfenen Schussversuch lokal simulieren" type="button">Verworfenen Schuss simulieren</button>
 </div>
 </div>
 <!-- ===================================================================== -->
@@ -432,13 +437,15 @@
 <!-- =================================================================== -->
 <div class="relative z-20 shrink-0 bg-white/78 backdrop-blur-md border-b border-white/80 px-3.5 py-1.5 text-[10px] shadow-sm" id="sensorStatusStrip">
 <div class="flex items-center justify-between gap-1.5">
-<div class="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
+<div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0 flex-1">
 <span class="w-2 h-2 rounded-full shrink-0 bg-rose-500" id="bleStatusDot"></span>
 <span class="text-rose-700 font-extrabold truncate" id="bleStatusText">Sensor getrennt</span>
 <span class="text-neutral-300 shrink-0">•</span>
 <span class="text-neutral-600 font-semibold truncate" id="imuStatusText">Sensor: –</span>
 <span class="text-neutral-300 shrink-0">•</span>
 <span class="font-mono font-bold text-neutral-600 shrink-0" id="batteryStatusText">Akku –</span>
+<span class="text-neutral-300 shrink-0">•</span>
+<button class="text-neutral-500 font-semibold shrink-0 transition" id="rejectCountStatusBtn" onclick="replayLastRejectedShot()" title="Letztes Verwurfs-Banner erneut anzeigen" type="button">Verworfen: 0</button>
 </div>
 <div class="flex items-center gap-1 shrink-0">
 <button class="px-2 py-1 rounded-lg bg-cream hover:bg-sandLight border border-neutral-200/90 text-[10px] font-extrabold text-charcoal flex items-center gap-1 transition active:scale-95" id="btnToggleLiveAxes" onclick="toggleLiveAxesDrawer()" title="Live-Achsen &amp; Einbau-Check ein-/ausklappen" type="button">
@@ -470,12 +477,39 @@
 <span>ESP32-Konstanten (fest):</span>
 <span id="diagFrozenCalibText">e_Ball 0,550 · gamma_scale 1,000</span>
 </div>
+<div class="flex items-center justify-between gap-2 text-[9px] text-neutral-500 font-mono bg-cream/70 rounded-lg px-2 py-1 border border-neutral-200/60">
+<span>Verwurfs-Diagnose:</span>
+<span class="truncate text-charcoal font-semibold" id="diagLastRejectText">Keine Verwürfe</span>
+</div>
 <div class="flex items-center justify-between gap-1.5 text-[9px] text-neutral-500">
 <span class="truncate">Einbau-Check: Flacher Stand az ≈ +1,0g · Ferse heben → Neigung negativ</span>
 <div class="flex items-center gap-1 shrink-0">
 <button class="px-2 py-0.5 rounded-md bg-sageDark text-white font-bold hover:opacity-90 transition" onclick="triggerDemoShot()" title="Realistischen Demo-Schuss simulieren" type="button">Demo</button>
 <button class="px-2 py-0.5 rounded-md bg-charcoal text-sand font-bold hover:opacity-90 transition" onclick="manualSyncBle()" type="button">Sync</button>
 </div>
+</div>
+<div class="flex items-center justify-end gap-1.5">
+<button class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 border border-amber-400/80 text-amber-950 text-[9px] font-extrabold transition active:scale-95" onclick="triggerDemoRejectedShot()" title="Verworfenen Schussversuch lokal simulieren" type="button">Verworfenen Schuss simulieren</button>
+</div>
+</div>
+</div>
+<!-- =================================================================== -->
+<!-- OUTDOOR-DIAGNOSE-BANNER FÜR VERWORFENE SCHUSSVERSUCHE (AMBER/ORANGE)-->
+<!-- =================================================================== -->
+<div class="relative z-[75] shrink-0" id="rejectedShotBannerAnchor">
+<div aria-live="polite" class="hidden pointer-events-none absolute top-2 inset-x-3 flex flex-col items-center transition-all duration-200 opacity-0 -translate-y-2" id="rejectedShotBanner" role="status">
+<div class="pointer-events-auto w-full max-w-[405px] rounded-2xl p-3.5 shadow-2xl border-2 border-amber-500 bg-amber-50/95 backdrop-blur-md text-left" id="rejectedShotCard">
+<div class="flex items-start justify-between gap-2.5">
+<div class="flex items-start gap-2.5 min-w-0 flex-1">
+<div aria-hidden="true" class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 font-extrabold text-sm shadow-sm">!</div>
+<div class="min-w-0 flex-1">
+<h4 class="text-[13px] sm:text-sm font-extrabold text-charcoal leading-snug" id="rejectedBannerTitle">Schuss verworfen: –</h4>
+<p class="text-xs font-medium text-amber-950/90 mt-0.5 leading-relaxed" id="rejectedBannerHint"></p>
+</div>
+</div>
+<button aria-label="Verwurfs-Hinweis schließen" class="w-7 h-7 rounded-xl bg-amber-200/75 hover:bg-amber-300/85 text-amber-950 font-extrabold text-base leading-none flex items-center justify-center shrink-0 transition active:scale-95" onclick="hideRejectedShotBanner()" type="button">×</button>
+</div>
+<div class="mt-2.5 rounded-xl bg-white/95 border border-amber-300 px-2.5 py-1.5 text-[11px] font-semibold text-charcoal leading-snug" id="rejectedBannerMetrics"></div>
 </div>
 </div>
 </div>
@@ -1575,6 +1609,157 @@ const DEMO_SHOT_PRESETS = {
   }
 };
 
+// Einheitliche Klartext-Übersetzungen für die BLE-Verwurfsdiagnose (event: "shot_rejected")
+const REJECT_METRIC_LABELS = {
+  omega_dps: 'Schwung',
+  az_pre_g: 'Zentripetalkraft',
+  T_stoss_ms: 'Ballkontakt-Dauer',
+  theta_ft_deg: 'Durchschwung-Winkel',
+  Q_omega: 'Impuls-Effizienz',
+  n_horiz: 'Horizontalanteil',
+  a_imp_g: 'Stoßimpuls',
+  edge_samples: 'Flanken-Messpunkte',
+  edge_slope_gps: 'Flankensteilheit'
+};
+
+const REJECT_FALLBACK_TEXTS = {
+  IMPACT_TOO_WEAK: {
+    reason: 'Ballkontakt zu schwach',
+    hint: 'Ball nach dem Schwung nur minimal gestreift – kein ausreichender Stoßimpuls.'
+  },
+  SWING_TOO_SLOW: {
+    reason: 'Schwung zu langsam',
+    hint: 'Eher lockerer Pass oder Ballannahme statt eines explosiven Schusses.'
+  },
+  PULSE_INVALID: {
+    reason: 'Unsauberes Stoßprofil',
+    hint: 'Doppelkontakt, Streifstoß oder reine Schuhvibration ohne klare Ballkontakt-Flanke.'
+  },
+  VERTICAL_IMPACT: {
+    reason: 'Vertikaler Sohlenkontakt',
+    hint: 'Kraft wirkte überwiegend vertikal in die Sohle – Stampfer statt horizontalem Schuss.'
+  },
+  CONTACT_TOO_SHORT: {
+    reason: 'Kontakt zu kurz und starr',
+    hint: 'Sehr kurzer, harter Schlag (z. B. Stollen, Stein oder Pfosten) statt elastischem Ballkontakt.'
+  },
+  CONTACT_TOO_LONG: {
+    reason: 'Ball zu lange geführt',
+    hint: 'Ball wurde zu lange geschoben oder geführt statt explosiv geschossen.'
+  },
+  GROUND_OR_BLOCKED: {
+    reason: 'Bodenkontakt oder Fuß geblockt',
+    hint: 'Fuß wurde beim Treffer abrupt gestoppt – Rasenkontakt, Pressschlag oder kein freier Durchschwung.'
+  },
+  NO_BALL_TRANSFER: {
+    reason: 'Luftloch oder Ball kaum gestreift',
+    hint: 'Fuß schwang fast ungebremst durch – keine nennenswerte Impulsübertragung auf den Ball.'
+  }
+};
+
+const DEMO_REJECTED_SHOT_PRESETS = [
+  {
+    reject_stage: 3,
+    reject_code: 'GROUND_OR_BLOCKED',
+    reject_reason: 'Bodenkontakt oder Fuß geblockt',
+    reject_hint: 'Fuß wurde beim Treffer abrupt gestoppt – Rasenkontakt, Pressschlag oder kein freier Durchschwung.',
+    diagnostics: {
+      a_imp_g: 28.4,
+      omega_dps: 942.5,
+      az_pre_g: 15.60,
+      T_stoss_ms: 14.80,
+      Q_omega: 0.245,
+      theta_ft_deg: 4.8,
+      n_horiz: 0.882,
+      metric_name: 'theta_ft_deg',
+      unit: 'deg',
+      measured: 4.80,
+      threshold: 11.00,
+      threshold_op: '>='
+    }
+  },
+  {
+    reject_stage: 1,
+    reject_code: 'SWING_TOO_SLOW',
+    reject_reason: 'Schwung zu langsam',
+    reject_hint: 'Beinschwung zu langsam – eher lockerer Pass oder Ballannahme statt Schuss.',
+    diagnostics: {
+      a_imp_g: 16.4,
+      omega_dps: 312.0,
+      az_pre_g: 3.10,
+      T_stoss_ms: 11.20,
+      Q_omega: 0.74,
+      theta_ft_deg: 24.5,
+      n_horiz: 0.84,
+      metric_name: 'omega_dps',
+      unit: 'deg/s',
+      measured: 312.0,
+      threshold: 420.00,
+      threshold_op: '>'
+    }
+  },
+  {
+    reject_stage: 3,
+    reject_code: 'NO_BALL_TRANSFER',
+    reject_reason: 'Luftloch oder Ball kaum gestreift',
+    reject_hint: 'Fuß schwang fast ungebremst durch – zu wenig Energie auf den Ball übertragen.',
+    diagnostics: {
+      a_imp_g: 13.8,
+      omega_dps: 885.0,
+      az_pre_g: 14.20,
+      T_stoss_ms: 6.90,
+      Q_omega: 0.96,
+      theta_ft_deg: 64.2,
+      n_horiz: 0.79,
+      metric_name: 'Q_omega',
+      unit: '-',
+      measured: 0.96,
+      threshold: 0.92,
+      threshold_op: '<='
+    }
+  },
+  {
+    reject_stage: 2,
+    reject_code: 'CONTACT_TOO_LONG',
+    reject_reason: 'Ball zu lange geschoben',
+    reject_hint: 'Kontakt am Ball dauerte zu lange – Ball wurde geführt statt explosiv geschossen.',
+    diagnostics: {
+      a_imp_g: 19.6,
+      omega_dps: 640.0,
+      az_pre_g: 9.80,
+      T_stoss_ms: 21.40,
+      Q_omega: 0.68,
+      theta_ft_deg: 38.0,
+      n_horiz: 0.81,
+      metric_name: 'T_stoss_ms',
+      unit: 'ms',
+      measured: 21.40,
+      threshold: 17.50,
+      threshold_op: '<='
+    }
+  },
+  {
+    reject_stage: 2,
+    reject_code: 'VERTICAL_IMPACT',
+    reject_reason: 'Kraft wirkte vertikal in die Sohle',
+    reject_hint: 'Überwiegend vertikaler Auftritt (Stampfer) statt horizontalem Schusskontakt.',
+    diagnostics: {
+      a_imp_g: 24.6,
+      omega_dps: 540.0,
+      az_pre_g: 7.40,
+      T_stoss_ms: 9.80,
+      Q_omega: 0.58,
+      theta_ft_deg: 16.5,
+      n_horiz: 0.44,
+      metric_name: 'n_horiz',
+      unit: '-',
+      measured: 0.44,
+      threshold: 0.60,
+      threshold_op: '>='
+    }
+  }
+];
+
 const CUSTOM_FEATURE_SPEC = {
   E_tan:           { unit: '-',       label: 'Tangentiales Scherverhältnis (Spin / Effet)', defaultTol: 0.16, minSpan: 0.04, digits: 3 },
   psi_n_deg:       { unit: '°',       label: 'Horizontaler Treffwinkel',                    defaultTol: 25.0, minSpan: 6.0,  digits: 2 },
@@ -1747,6 +1932,10 @@ const appState = {
   sessionShots: [],
   sessionShotCounter: 0,
   demoShotCounter: 0,
+  demoRejectCounter: 0,
+  demoRejectPresetIdx: 0,
+  lastRejectedPacket: null,
+  seenRejectIds: new Set(),
   currentPendingShot: null,
   currentValidationShot: null,
   calibration: { e_Ball: 0.55, mount_pitch_offset: 0.0, mount_yaw_offset: 0.0, gamma_scale: 1.0, count: 0, calib_count: 0 },
@@ -1762,7 +1951,8 @@ const appState = {
   liveAxesOpen: false,
   live: {
     imu_ok: null, sys_state: '–', goal_dist_m: 16.0, battery_v: null, battery_pct: null,
-    latest_shot_id: null, pending_shots: 0, ax_g: null, ay_g: null, az_g: null,
+    latest_shot_id: null, pending_shots: 0, reject_count: 0, last_reject_code: 'NONE',
+    ax_g: null, ay_g: null, az_g: null,
     gx_dps: null, gy_dps: null, gz_dps: null, u: null, theta_pitch_deg: null, phi_roll_deg: null
   },
   taWindowSec: 4,
@@ -1796,6 +1986,8 @@ const BLE = {
 };
 
 let toastTimer = null;
+let rejectedBannerTimer = null;
+let rejectedBannerHideTimer = null;
 
 function byId(id) { return document.getElementById(id); }
 function finite(value, fallback = 0) { const n = Number(value); return Number.isFinite(n) ? n : fallback; }
@@ -2534,6 +2726,32 @@ function updateLiveStatusUI() {
     'diagFrozenCalibText',
     `e_Ball ${fmt(appState.calibration.e_Ball ?? 0.55, 3)} · gamma_scale ${fmt(appState.calibration.gamma_scale ?? 1.0, 3)}`
   );
+
+  const rejectCountVal = live.reject_count ?? 0;
+  const rejectBtn = byId('rejectCountStatusBtn');
+  if (rejectBtn) {
+    rejectBtn.textContent = `Verworfen: ${rejectCountVal}`;
+    const hasReplay = Boolean(appState.lastRejectedPacket);
+    if (hasReplay) {
+      rejectBtn.className = 'text-amber-800 hover:text-amber-950 bg-amber-500/15 hover:bg-amber-500/25 px-1.5 py-0.5 rounded-md border border-amber-400/50 font-bold shrink-0 cursor-pointer transition active:scale-95';
+    } else if (Number(rejectCountVal) > 0) {
+      rejectBtn.className = 'text-amber-700 font-bold shrink-0 transition';
+    } else {
+      rejectBtn.className = 'text-neutral-500 font-semibold shrink-0 transition';
+    }
+  }
+
+  const lastPkt = appState.lastRejectedPacket;
+  const rawCode = (lastPkt?.reject_code || (live.last_reject_code && live.last_reject_code !== 'NONE' ? live.last_reject_code : '')) || '';
+  const pendingCnt = Number(live.pending_shots) || 0;
+  const pendingSuffix = pendingCnt > 0 ? ` · Puffer: ${pendingCnt}` : '';
+  if (rawCode) {
+    const stageStr = Number.isFinite(Number(lastPkt?.reject_stage)) ? `Stufe ${Number(lastPkt.reject_stage)} · ` : '';
+    const idStr = Number.isFinite(Number(lastPkt?.reject_id)) ? ` (#${Number(lastPkt.reject_id)})` : '';
+    setText('diagLastRejectText', `${stageStr}${rawCode}${idStr}${pendingSuffix}`);
+  } else {
+    setText('diagLastRejectText', `Keine Verwürfe${pendingSuffix}`);
+  }
 }
 
 async function acquireScreenWakeLock() {
@@ -2616,6 +2834,8 @@ async function connectSensorFromUserGesture() {
     await BLE.liveCharacteristic.startNotifications();
     await BLE.shotCharacteristic.startNotifications();
 
+    appState.live.reject_count = 0;
+    appState.live.last_reject_code = 'NONE';
     appState.sensorConnected = true;
     syncSensorHeaderUI();
     await acquireScreenWakeLock();
@@ -2759,9 +2979,16 @@ function ingestBleData(kind, dataView) {
 
 function processBleJsonLine(kind, line) {
   try {
-    const payload = JSON.parse(line);
-    if (kind === 'shot') processShotPayload(payload);
-    else processLivePayload(payload);
+    const pkt = JSON.parse(line);
+    if (kind === 'shot') {
+      if (pkt && pkt.event === 'shot_rejected') {
+        handleRejectedShot(pkt);
+        return;
+      }
+      processShotPayload(pkt);
+    } else {
+      processLivePayload(pkt);
+    }
   } catch (error) {
     console.warn(`Verwerfe unvollständige ${kind}-JSON-Zeile:`, line);
   }
@@ -2769,9 +2996,12 @@ function processBleJsonLine(kind, line) {
 
 function processLivePayload(payload) {
   if (payload?.data && typeof payload.data === 'object') payload = payload.data;
+  if (Number(payload?.reject_count) === 0 && (Number(appState.live.reject_count) || 0) > 0) {
+    appState.seenRejectIds.clear();
+  }
   const fields = [
     'imu_ok', 'sys_state', 'goal_dist_m', 'battery_v', 'battery_pct', 'latest_shot_id',
-    'pending_shots', 'ax_g', 'ay_g', 'az_g', 'gx_dps', 'gy_dps', 'gz_dps', 'u',
+    'pending_shots', 'reject_count', 'last_reject_code', 'ax_g', 'ay_g', 'az_g', 'gx_dps', 'gy_dps', 'gz_dps', 'u',
     'theta_pitch_deg', 'phi_roll_deg'
   ];
   for (const key of fields) {
@@ -2842,6 +3072,14 @@ function processShotPayload(payload) {
     payload.shots.forEach(processShotPayload);
     return;
   }
+  const rawPkt = payload?.data && typeof payload.data === 'object' ? payload.data : payload;
+  if (rawPkt && rawPkt.event === 'shot_rejected') {
+    handleRejectedShot(rawPkt);
+    return;
+  }
+  if (rawPkt?.has_shot === true && rawPkt?.reconstructed?.valid === true) {
+    hideRejectedShotBanner(true);
+  }
   const shot = normalizeShotPayload(payload);
 
   // Initial-Packet-Guard (Abschnitt 2.5.3)
@@ -2855,6 +3093,9 @@ function processShotPayload(payload) {
   ) {
     return;
   }
+
+  // Sofort-Clear eines evtl. noch sichtbaren Verwurfs-Banners bei gültigem Schuss
+  hideRejectedShotBanner(true);
 
   if (shot.calibration && typeof shot.calibration === 'object') {
     processLivePayload({ calibration: shot.calibration });
@@ -2902,6 +3143,7 @@ function processShotPayload(payload) {
 }
 
 function handleNewMeasuredShot(shotPayload, uid) {
+  hideRejectedShotBanner(true);
   if (appState.currentPendingShot) {
     appState.currentPendingShot.goalSkipped = true;
     appState.currentPendingShot = null;
@@ -2996,6 +3238,216 @@ function triggerDemoShot() {
   };
   handleNewMeasuredShot(demoPayload, `demo#${Date.now()}_${demoId}`);
   showSensorToast('connected', `Demo-Schuss (${getTechDisplayName(techKey)})`, 'Lokaler Referenzschuss ausgewertet (fließt nicht in CSV-Upload oder Kraft-Baseline ein).');
+}
+
+// =====================================================================
+// LIVE-DIAGNOSE VERWORFENER SCHUSSVERSUCHE (event: "shot_rejected")
+// =====================================================================
+
+function translateRejectUnit(rawUnit, metricName = '') {
+  const u = String(rawUnit ?? '').trim();
+  if (u === 'deg') return '°';
+  if (u === 'deg/s' || u === 'dps') return '°/s';
+  if (u === '-' || u === 'none' || u === 'ratio' || u === 'samples') return '';
+  if (u) return u;
+  if (metricName === 'theta_ft_deg') return '°';
+  if (metricName === 'omega_dps') return '°/s';
+  if (metricName === 'T_stoss_ms') return 'ms';
+  if (metricName === 'a_imp_g' || metricName === 'az_pre_g') return 'g';
+  if (metricName === 'edge_slope_gps') return 'g/s';
+  return '';
+}
+
+function translateRejectThresholdOp(op) {
+  const s = String(op ?? '').trim();
+  if (s === '>=') return '≥';
+  if (s === '<=') return '≤';
+  if (s === '>' || s === '<' || s === '≥' || s === '≤') return s;
+  return s || '≥';
+}
+
+function formatRejectSingleValue(value, unit, metricName = '') {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return '–';
+  let digits = 1;
+  if (metricName === 'edge_samples' || unit === '°/s' || unit === 'g/s') {
+    digits = 0;
+  } else if (metricName === 'Q_omega' || metricName === 'n_horiz' || (!unit && Math.abs(num) < 2)) {
+    digits = 2;
+  } else if (metricName === 'az_pre_g' && Math.abs(num) < 10) {
+    digits = 2;
+  }
+  const numStr = fmt(num, digits);
+  if (!unit) return numStr;
+  if (unit === '°') return `${numStr}°`;
+  return `${numStr} ${unit}`;
+}
+
+function formatRejectDiagnosticsLine(diag) {
+  if (!diag || typeof diag !== 'object') return '';
+  const parts = [];
+  const mName = String(diag.metric_name || '').trim();
+  const mLabel = REJECT_METRIC_LABELS[mName] || (mName ? 'Messwert' : '');
+  const unit = translateRejectUnit(diag.unit, mName);
+
+  if (mLabel && Number.isFinite(Number(diag.measured))) {
+    const measStr = formatRejectSingleValue(diag.measured, unit, mName);
+    if (Number.isFinite(Number(diag.threshold))) {
+      const opStr = translateRejectThresholdOp(diag.threshold_op);
+      const thrStr = formatRejectSingleValue(diag.threshold, unit, mName);
+      parts.push(`${mLabel}: ${measStr} (benötigt ${opStr} ${thrStr})`);
+    } else {
+      parts.push(`${mLabel}: ${measStr}`);
+    }
+  }
+
+  if (mName !== 'a_imp_g' && Number.isFinite(Number(diag.a_imp_g))) {
+    parts.push(`Stoßimpuls: ${fmt(diag.a_imp_g, 1)} g`);
+  }
+  if (mName !== 'T_stoss_ms' && Number.isFinite(Number(diag.T_stoss_ms)) && Number(diag.T_stoss_ms) > 0) {
+    parts.push(`Ballkontakt-Dauer: ${fmt(diag.T_stoss_ms, 1)} ms`);
+  } else if ((mName === 'T_stoss_ms' || mName === 'a_imp_g') && Number.isFinite(Number(diag.omega_dps)) && Number(diag.omega_dps) > 0) {
+    parts.push(`Schwung: ${fmt(diag.omega_dps, 0)} °/s`);
+  }
+
+  return parts.join(' · ');
+}
+
+function showRejectedShotBanner(pkt) {
+  const banner = byId('rejectedShotBanner');
+  const card = byId('rejectedShotCard');
+  if (!banner) return;
+
+  if (rejectedBannerTimer) {
+    clearTimeout(rejectedBannerTimer);
+    rejectedBannerTimer = null;
+  }
+  if (rejectedBannerHideTimer) {
+    clearTimeout(rejectedBannerHideTimer);
+    rejectedBannerHideTimer = null;
+  }
+
+  const fallback = REJECT_FALLBACK_TEXTS[String(pkt?.reject_code || '').trim()] || null;
+  const reasonText = (pkt?.reject_reason && String(pkt.reject_reason).trim()) || fallback?.reason || 'Kein gültiger Schusskontakt';
+  const hintText = (pkt?.reject_hint && String(pkt.reject_hint).trim()) || fallback?.hint || 'Der Kontakt erfüllte nicht die Kriterien eines Schusses.';
+  const metricsText = formatRejectDiagnosticsLine(pkt?.diagnostics);
+
+  setText('rejectedBannerTitle', `Schuss verworfen: ${reasonText}`);
+  setText('rejectedBannerHint', hintText);
+
+  const metricsEl = byId('rejectedBannerMetrics');
+  if (metricsEl) {
+    metricsEl.textContent = metricsText;
+    metricsEl.classList.toggle('hidden', !metricsText);
+  }
+
+  if (card) {
+    card.classList.remove('pointer-events-none');
+    card.classList.add('pointer-events-auto');
+  }
+  banner.classList.remove('hidden');
+  // Reflow erzwingen, damit die Einblend-Animation sauber läuft
+  void banner.offsetWidth;
+  banner.classList.remove('opacity-0', '-translate-y-2');
+  banner.classList.add('opacity-100', 'translate-y-0');
+
+  rejectedBannerTimer = setTimeout(() => {
+    hideRejectedShotBanner(false);
+  }, 7000);
+}
+
+function hideRejectedShotBanner(immediate = false) {
+  if (rejectedBannerTimer) {
+    clearTimeout(rejectedBannerTimer);
+    rejectedBannerTimer = null;
+  }
+  if (rejectedBannerHideTimer) {
+    clearTimeout(rejectedBannerHideTimer);
+    rejectedBannerHideTimer = null;
+  }
+  const banner = byId('rejectedShotBanner');
+  const card = byId('rejectedShotCard');
+  if (!banner) return;
+
+  if (card) {
+    card.classList.remove('pointer-events-auto');
+    card.classList.add('pointer-events-none');
+  }
+
+  if (immediate) {
+    banner.classList.remove('opacity-100', 'translate-y-0');
+    banner.classList.add('hidden', 'opacity-0', '-translate-y-2');
+    return;
+  }
+
+  banner.classList.remove('opacity-100', 'translate-y-0');
+  banner.classList.add('opacity-0', '-translate-y-2');
+  rejectedBannerHideTimer = setTimeout(() => {
+    banner.classList.add('hidden');
+    rejectedBannerHideTimer = null;
+  }, 220);
+}
+
+function handleRejectedShot(pkt, options = {}) {
+  if (!pkt || typeof pkt !== 'object') return;
+  const isReplay = Boolean(options.replay);
+  const isSimulated = Boolean(pkt.isSimulated);
+  const rejectIdNum = Number(pkt.reject_id);
+
+  // Defensive Deduplizierung über reject_id pro esp_boot_session_id
+  // (verändert NIEMALS bootState, last_synced_shot_id, Historie, Statistik, CSV oder Baseline!)
+  if (!isReplay && Number.isFinite(rejectIdNum) && rejectIdNum > 0) {
+    const bootSessionScope = isSimulated
+      ? 'demo_sim'
+      : (pkt.esp_boot_session_id || appState.bootState.current_boot_session_id || 'boot_pending');
+    const dedupKey = `${bootSessionScope}#${rejectIdNum}`;
+    if (appState.seenRejectIds.has(dedupKey)) {
+      return;
+    }
+    appState.seenRejectIds.add(dedupKey);
+  }
+
+  appState.lastRejectedPacket = structuredClone(pkt);
+
+  if (!isReplay) {
+    if (isSimulated) {
+      if (!appState.sensorConnected) {
+        appState.live.reject_count = (Number(appState.live.reject_count) || 0) + 1;
+        if (pkt.reject_code) appState.live.last_reject_code = String(pkt.reject_code);
+      }
+    } else {
+      if (Number.isFinite(rejectIdNum) && rejectIdNum > (Number(appState.live.reject_count) || 0)) {
+        appState.live.reject_count = rejectIdNum;
+      }
+      if (pkt.reject_code) {
+        appState.live.last_reject_code = String(pkt.reject_code);
+      }
+    }
+    updateLiveStatusUI();
+  }
+
+  showRejectedShotBanner(pkt);
+}
+
+function replayLastRejectedShot() {
+  if (!appState.lastRejectedPacket) return;
+  handleRejectedShot(appState.lastRejectedPacket, { replay: true });
+}
+
+function triggerDemoRejectedShot() {
+  const preset = DEMO_REJECTED_SHOT_PRESETS[appState.demoRejectPresetIdx % DEMO_REJECTED_SHOT_PRESETS.length];
+  appState.demoRejectPresetIdx = (appState.demoRejectPresetIdx + 1) % DEMO_REJECTED_SHOT_PRESETS.length;
+  const simRejectId = ++appState.demoRejectCounter;
+  const mockPacket = {
+    event: 'shot_rejected',
+    has_shot: false,
+    shot_id: 0,
+    reject_id: simRejectId,
+    timestamp_ms: Math.round(performance.now()),
+    isSimulated: true,
+    ...structuredClone(preset)
+  };
+  processShotPayload(mockPacket);
 }
 
 // =====================================================================

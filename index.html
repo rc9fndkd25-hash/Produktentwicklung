@@ -847,13 +847,13 @@
 <button class="px-2 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-600 text-[10px] font-bold transition" onclick="confirmResetCalibration()" title="Sensor-Ausrichtung zurücksetzen" type="button">Reset</button>
 </div>
 </div>
-<div class="relative w-full bg-[#E6ECE4] rounded-2xl px-0.5 py-1 border border-neutral-300 shadow-inner overflow-hidden">
-<svg aria-label="Maßstabsgetreue 2D-Torübersicht (-6 bis +6 m, 0 bis 5 m)" class="w-full h-auto max-h-[240px] block touch-manipulation cursor-crosshair" id="goalPreviewSvg" onclick="handleLiveGoalClick(event)" viewbox="0 0 576 376">
-<rect fill="#E3EAE1" height="332" width="576" x="0" y="0"></rect>
-<rect fill="#B5C7B0" height="44" width="576" x="0" y="332"></rect>
+<div class="relative w-full bg-[#E6ECE4] rounded-2xl p-0 border border-neutral-300 shadow-inner overflow-hidden">
+<svg aria-label="Maßstabsgetreue 2D-Torübersicht mit Fokus auf das gewählte Tor" class="w-full h-auto max-h-[240px] block touch-manipulation cursor-crosshair" id="goalPreviewSvg" onclick="handleLiveGoalClick(event)" viewbox="0 0 576 342">
+<rect fill="#E3EAE1" height="316" width="576" x="0" y="0"></rect>
+<rect fill="#B5C7B0" height="26" width="576" x="0" y="316"></rect>
 <g id="goalPreviewDynamicFrame"></g>
 <g id="goalMarkersLayer"></g>
-<rect fill="transparent" height="376" pointer-events="all" width="576" x="0" y="0"></rect>
+<rect fill="transparent" height="342" pointer-events="all" width="576" x="0" y="0"></rect>
 </svg>
 </div>
 <div class="mt-2 px-3 flex items-center justify-between text-[10px] text-neutral-600">
@@ -1274,13 +1274,13 @@ Tippe nach einem Schuss auf den echten Treffpunkt im Tor, um den Sitz des Sensor
 <div class="w-full max-w-[410px] max-h-[94%] overflow-y-auto no-scrollbar bg-white rounded-3xl px-1.5 py-4 shadow-2xl border border-neutral-200">
 <div class="flex items-center justify-between gap-2 mb-2 px-2.5"><div class="min-w-0"><span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta block" id="shotGoalEyebrow">Sensor-Ausrichtung</span><h3 class="text-base sm:text-lg font-extrabold text-charcoal leading-tight truncate" id="shotGoalTitle">Einbauwinkel kalibrieren</h3></div><div class="flex items-center gap-1.5 shrink-0"><span class="px-2.5 py-1 rounded-full bg-terracotta/15 text-terracotta font-mono text-[11px] font-extrabold whitespace-nowrap" id="modalCalibrationProgress">0 / 5</span><button class="min-h-[44px] min-w-[44px] px-3 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-300/90 text-charcoal text-xs font-bold transition active:scale-95 inline-flex items-center justify-center whitespace-nowrap" id="btnSkipCalibrationHeader" onclick="skipCalibration()" type="button">Überspringen</button></div></div>
 <p class="text-xs leading-relaxed text-neutral-600 mb-2.5 px-2.5" id="shotGoalHelp">Tippe nach 4–6 geraden Vollspann-Schüssen jeweils auf den echten Treffpunkt im Tor (0–2 = Basiswert, 3–5 = Gut, ab 6 = Optimal). Die Sensor-Ausrichtung gilt danach automatisch für alle 5 Schusstechniken.</p>
-<div class="w-full rounded-2xl bg-[#E6ECE4] px-0.5 py-1 border border-neutral-300 shadow-inner overflow-hidden"><svg aria-label="Tippbare Torfläche von minus sechs bis plus sechs Metern und null bis fünf Metern Höhe" class="w-full h-auto max-h-[240px] block touch-manipulation cursor-crosshair" id="shotGoalPickSvg" onclick="handleShotGoalClick(event)" viewbox="0 0 576 376">
-<rect fill="#EDF2EB" height="376" rx="10" width="576" x="0" y="0"></rect><rect fill="#B5C7B0" height="44" width="576" x="0" y="332"></rect>
+<div class="w-full rounded-2xl bg-[#E6ECE4] p-0 border border-neutral-300 shadow-inner overflow-hidden"><svg aria-label="Tippbare Torfläche mit Fokus auf das gewählte Tor" class="w-full h-auto max-h-[240px] block touch-manipulation cursor-crosshair" id="shotGoalPickSvg" onclick="handleShotGoalClick(event)" viewbox="0 0 576 342">
+<rect fill="#EDF2EB" height="342" width="576" x="0" y="0"></rect><rect fill="#B5C7B0" height="26" width="576" x="0" y="316"></rect>
 <g id="shotGoalDynamicFrame"></g>
 <g id="shotGoalMarkerLayer"></g>
-<rect fill="transparent" height="376" pointer-events="all" width="576" x="0" y="0"></rect>
+<rect fill="transparent" height="342" pointer-events="all" width="576" x="0" y="0"></rect>
 </svg></div>
-<div class="flex justify-between mt-2 px-2.5 text-[10px] text-neutral-500"><span>Links −6,0 m</span><span id="modalGoalWidthCaption">Torbreite ±3,66 m (2,44 m hoch)</span><span>Rechts +6,0 m</span></div>
+<div class="flex justify-between mt-1.5 px-2.5 text-[10px] text-neutral-500"><span id="modalGoalLeftCaption">Links −4,4 m</span><span id="modalGoalWidthCaption">Torbreite ±3,66 m (2,44 m hoch)</span><span id="modalGoalRightCaption">Rechts +4,4 m</span></div>
 <div class="px-2.5"><label class="mt-2 min-h-[44px] flex items-center justify-between rounded-xl bg-cream px-3 py-2 text-[11px] font-bold text-charcoal border border-neutral-200/80 cursor-pointer">
 <span>Tippen im Tor kalibriert den Sensor</span>
 <input checked="" class="accent-[#C27655] w-4 h-4" id="chkClickCalibratesSensor" type="checkbox"/>
@@ -3620,31 +3620,44 @@ function isLocalOnTarget(y, z, width = appState.goalWidthM, height = appState.go
   return Math.abs(yn) <= (width / 2.0) && zn >= 0.0 && zn <= height;
 }
 
-const GOAL_SVG_GEOM = {
-  vbWidth: 576,
-  vbHeight: 376,
-  cx: 288,
-  groundY: 332,
-  pxPerMeterX: 45, // ±6,0 m => [18 .. 558]
-  pxPerMeterZ: 54  // 0 .. 5,0 m => [332 .. 62]
-};
+function getGoalSvgGeom() {
+  const w = clamp(finite(appState.goalWidthM, 7.32), 1.0, 10.0);
+  const h = clamp(finite(appState.goalHeightM, 2.44), 0.8, 4.0);
+  const halfW = w / 2.0;
+  const vbWidth = 576;
+  const vbHeight = 342;
+  const cx = 288;
+  const groundY = 316;
+  const sidePad = 8;
+  const topPad = 8;
+  // Kompakter Außenrand (~0,75 m) für Pfosten-/Lattentreffer & knappe Fehlschüsse
+  const marginY = 0.75;
+  const marginZ = 0.75;
+  const zMax = clamp(h + marginZ, 1.55, 5.0);
+  const desiredYMax = clamp(halfW + marginY, 2.0, 6.0);
+  const pxPerMeterZ = (groundY - topPad) / zMax;
+  const rawPxPerMeterX = (vbWidth - 2 * sidePad) / (2 * desiredYMax);
+  const pxPerMeterX = Math.min(rawPxPerMeterX, pxPerMeterZ);
+  const yMax = (vbWidth - 2 * sidePad) / (2 * pxPerMeterX);
+  return { vbWidth, vbHeight, cx, groundY, sidePad, topPad, yMax, zMax, pxPerMeterX, pxPerMeterZ };
+}
 
 function goalMetersToSvgCoords(y, z) {
-  const x = clamp(
-    GOAL_SVG_GEOM.cx + finite(y, 0) * GOAL_SVG_GEOM.pxPerMeterX,
-    18,
-    GOAL_SVG_GEOM.vbWidth - 18
-  );
-  const py = clamp(
-    GOAL_SVG_GEOM.groundY - finite(z, 0) * GOAL_SVG_GEOM.pxPerMeterZ,
-    46,
-    GOAL_SVG_GEOM.groundY + 4
-  );
-  return { x, py };
+  const geom = getGoalSvgGeom();
+  const rawX = geom.cx + finite(y, 0) * geom.pxPerMeterX;
+  const rawPy = geom.groundY - finite(z, 0) * geom.pxPerMeterZ;
+  const x = clamp(rawX, 14, geom.vbWidth - 14);
+  const py = clamp(rawPy, 14, geom.groundY + 3);
+  return {
+    x,
+    py,
+    clamped: Math.abs(rawX - x) > 1 || Math.abs(rawPy - py) > 1
+  };
 }
 
 function svgEventToGoalMeters(svgEl, event) {
   if (!svgEl || !event) return null;
+  const geom = getGoalSvgGeom();
   let svgX;
   let svgY;
   const ctm = typeof svgEl.getScreenCTM === 'function' ? svgEl.getScreenCTM() : null;
@@ -3658,12 +3671,12 @@ function svgEventToGoalMeters(svgEl, event) {
   } else {
     const rect = svgEl.getBoundingClientRect();
     if (!rect.width || !rect.height) return null;
-    svgX = ((event.clientX - rect.left) / rect.width) * GOAL_SVG_GEOM.vbWidth;
-    svgY = ((event.clientY - rect.top) / rect.height) * GOAL_SVG_GEOM.vbHeight;
+    svgX = ((event.clientX - rect.left) / rect.width) * geom.vbWidth;
+    svgY = ((event.clientY - rect.top) / rect.height) * geom.vbHeight;
   }
   // Exakt ungespiegelte Welt-Meter y in [-6.0, +6.0], z in [0.0, 5.0]
-  const rawY = (svgX - GOAL_SVG_GEOM.cx) / GOAL_SVG_GEOM.pxPerMeterX;
-  const rawZ = (GOAL_SVG_GEOM.groundY - svgY) / GOAL_SVG_GEOM.pxPerMeterZ;
+  const rawY = (svgX - geom.cx) / geom.pxPerMeterX;
+  const rawZ = (geom.groundY - svgY) / geom.pxPerMeterZ;
   return {
     y: Number(clamp(rawY, -6.0, 6.0).toFixed(2)),
     z: Number(clamp(rawZ, 0.0, 5.0).toFixed(2))
@@ -3685,27 +3698,33 @@ function syncGoalGraphicsAndContext() {
   const w = appState.goalWidthM;
   const h = appState.goalHeightM;
   const halfW = w / 2.0;
+  const geom = getGoalSvgGeom();
 
   setText('activeGoalContextText', `Distanz ${fmt(appState.distanceM, 2)} m · Tor ${fmt(w, 2)} × ${fmt(h, 2)} m`);
   setText('modalGoalWidthCaption', `Torbreite ±${fmt(halfW, 2)} m (${fmt(h, 2)} m hoch)`);
+  setText('modalGoalLeftCaption', `Links −${fmt(geom.yMax, 1)} m`);
+  setText('modalGoalRightCaption', `Rechts +${fmt(geom.yMax, 1)} m`);
 
-  const gxLeft = GOAL_SVG_GEOM.cx - halfW * GOAL_SVG_GEOM.pxPerMeterX;
-  const gxRight = GOAL_SVG_GEOM.cx + halfW * GOAL_SVG_GEOM.pxPerMeterX;
-  const gyTop = GOAL_SVG_GEOM.groundY - h * GOAL_SVG_GEOM.pxPerMeterZ;
-  const gyGround = GOAL_SVG_GEOM.groundY;
-  const boxLeft = GOAL_SVG_GEOM.cx - 6.0 * GOAL_SVG_GEOM.pxPerMeterX;
-  const boxRight = GOAL_SVG_GEOM.cx + 6.0 * GOAL_SVG_GEOM.pxPerMeterX;
-  const boxTop = GOAL_SVG_GEOM.groundY - 5.0 * GOAL_SVG_GEOM.pxPerMeterZ;
+  const gxLeft = geom.cx - halfW * geom.pxPerMeterX;
+  const gxRight = geom.cx + halfW * geom.pxPerMeterX;
+  const gyTop = geom.groundY - h * geom.pxPerMeterZ;
+  const gyGround = geom.groundY;
+  const boxLeft = geom.sidePad;
+  const boxRight = geom.vbWidth - geom.sidePad;
+  const boxTop = geom.topPad;
 
+  const netStep = 36;
   let netLines = '';
-  for (let x = gxLeft + 22.5; x < gxRight; x += 22.5) {
+  for (let x = gxLeft + netStep; x < gxRight - 2; x += netStep) {
     netLines += `<line x1="${x.toFixed(1)}" y1="${gyTop.toFixed(1)}" x2="${x.toFixed(1)}" y2="${gyGround}"/>`;
   }
-  for (let y = gyTop + 27; y < gyGround; y += 27) {
+  for (let y = gyTop + netStep; y < gyGround - 2; y += netStep) {
     netLines += `<line x1="${gxLeft.toFixed(1)}" y1="${y.toFixed(1)}" x2="${gxRight.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
   }
 
-  // 1. Maßstabsgetreues Tor in #goalPreviewSvg (Live-Training, 576x376)
+  const labelY = Math.max(20, gyTop - 9);
+
+  // 1. Fokussiertes 2D-Tor in #goalPreviewSvg (Live-Training, 576x342)
   const previewFrame = byId('goalPreviewDynamicFrame');
   if (previewFrame) {
     const thirdW1 = gxLeft + (gxRight - gxLeft) / 3;
@@ -3713,37 +3732,37 @@ function syncGoalGraphicsAndContext() {
     const thirdH1 = gyTop + (gyGround - gyTop) / 3;
     const thirdH2 = gyTop + ((gyGround - gyTop) * 2) / 3;
     previewFrame.innerHTML = `
-      <rect x="${boxLeft}" y="${boxTop}" width="${boxRight - boxLeft}" height="${gyGround - boxTop}" fill="none" stroke="#B0B8AE" stroke-dasharray="4 4" stroke-width="1.2"/>
-      <rect x="${gxLeft}" y="${gyTop}" width="${gxRight - gxLeft}" height="${gyGround - gyTop}" fill="rgba(255,255,255,0.60)" stroke="none"/>
-      <g stroke="#8E968D" stroke-opacity="0.34" stroke-width="0.8">${netLines}</g>
-      <g stroke="#6E786D" stroke-opacity="0.55" stroke-width="1.1" stroke-dasharray="3 3">
-        <line x1="${thirdW1}" y1="${gyTop}" x2="${thirdW1}" y2="${gyGround}"/>
-        <line x1="${thirdW2}" y1="${gyTop}" x2="${thirdW2}" y2="${gyGround}"/>
-        <line x1="${gxLeft}" y1="${thirdH1}" x2="${gxRight}" y2="${thirdH1}"/>
-        <line x1="${gxLeft}" y1="${thirdH2}" x2="${gxRight}" y2="${thirdH2}"/>
+      <rect x="${boxLeft}" y="${boxTop}" width="${boxRight - boxLeft}" height="${gyGround - boxTop}" fill="none" stroke="#B0B8AE" stroke-dasharray="4 4" stroke-width="1.1"/>
+      <rect x="${gxLeft.toFixed(1)}" y="${gyTop.toFixed(1)}" width="${(gxRight - gxLeft).toFixed(1)}" height="${(gyGround - gyTop).toFixed(1)}" fill="rgba(255,255,255,0.68)" stroke="none"/>
+      <g stroke="#8E968D" stroke-opacity="0.34" stroke-width="0.85">${netLines}</g>
+      <g stroke="#6E786D" stroke-opacity="0.58" stroke-width="1.15" stroke-dasharray="3 3">
+        <line x1="${thirdW1.toFixed(1)}" y1="${gyTop.toFixed(1)}" x2="${thirdW1.toFixed(1)}" y2="${gyGround}"/>
+        <line x1="${thirdW2.toFixed(1)}" y1="${gyTop.toFixed(1)}" x2="${thirdW2.toFixed(1)}" y2="${gyGround}"/>
+        <line x1="${gxLeft.toFixed(1)}" y1="${thirdH1.toFixed(1)}" x2="${gxRight.toFixed(1)}" y2="${thirdH1.toFixed(1)}"/>
+        <line x1="${gxLeft.toFixed(1)}" y1="${thirdH2.toFixed(1)}" x2="${gxRight.toFixed(1)}" y2="${thirdH2.toFixed(1)}"/>
       </g>
-      <path d="M${gxLeft} ${gyGround} V${gyTop} H${gxRight} V${gyGround}" fill="none" stroke="#2B2A29" stroke-linejoin="round" stroke-width="5.5"/>
-      <text x="288" y="42" fill="#69736A" font-size="11.5" font-weight="600" text-anchor="middle">5,0 m Messbereich-Obergrenze</text>
-      <text x="${Math.max(58, gxLeft - 6)}" y="${Math.max(56, gyTop - 6)}" fill="#2B2A29" font-size="10.5" font-weight="bold" text-anchor="end">${fmt(h, 2)} m Latte</text>
-      <text x="${boxLeft}" y="358" font-size="11.5" font-weight="600" fill="#4A5248">−6,0 m</text>
-      <text x="288" y="358" font-size="11.5" font-weight="600" fill="#4A5248" text-anchor="middle">0,0 m (${fmt(w, 2)}×${fmt(h, 2)} m)</text>
-      <text x="${boxRight}" y="358" font-size="11.5" font-weight="600" fill="#4A5248" text-anchor="end">+6,0 m</text>
+      <path d="M${gxLeft.toFixed(1)} ${gyGround} V${gyTop.toFixed(1)} H${gxRight.toFixed(1)} V${gyGround}" fill="none" stroke="#2B2A29" stroke-linejoin="round" stroke-width="6.2"/>
+      <text x="${gxLeft.toFixed(1)}" y="${labelY.toFixed(1)}" fill="#2B2A29" font-size="11.5" font-weight="700" text-anchor="start">${fmt(h, 2)} m Latte</text>
+      <text x="${gxRight.toFixed(1)}" y="${labelY.toFixed(1)}" fill="#596357" font-size="11" font-weight="600" text-anchor="end">±${fmt(halfW, 2)} m Pfosten</text>
+      <text x="14" y="333" font-size="11" font-weight="600" fill="#4A5248">−${fmt(geom.yMax, 1)} m</text>
+      <text x="288" y="333" font-size="11" font-weight="600" fill="#4A5248" text-anchor="middle">0,0 m (${fmt(w, 2)}×${fmt(h, 2)} m)</text>
+      <text x="562" y="333" font-size="11" font-weight="600" fill="#4A5248" text-anchor="end">+${fmt(geom.yMax, 1)} m</text>
     `;
   }
 
-  // 2. Maßstabsgetreues Tor in #shotGoalPickSvg (Kalibrierung & Einschlag-Modal, 576x376)
+  // 2. Fokussiertes 2D-Tor in #shotGoalPickSvg (Kalibrierung & Einschlag-Modal, 576x342)
   const modalFrame = byId('shotGoalDynamicFrame');
   if (modalFrame) {
     modalFrame.innerHTML = `
-      <rect x="${boxLeft}" y="${boxTop}" width="${boxRight - boxLeft}" height="${gyGround - boxTop}" stroke="#B0B8AE" stroke-dasharray="4 5" stroke-width="1.2" fill="none"/>
-      <rect x="${gxLeft}" y="${gyTop}" width="${gxRight - gxLeft}" height="${gyGround - gyTop}" fill="rgba(255,255,255,0.60)"/>
-      <g stroke="#8E968D" stroke-opacity="0.48" stroke-width="0.9">${netLines}</g>
-      <path d="M${gxLeft} ${gyGround} V${gyTop} H${gxRight} V${gyGround}" fill="none" stroke="#2B2A29" stroke-linejoin="round" stroke-width="5.5"/>
-      <text x="288" y="42" fill="#69736A" font-size="11.5" font-weight="600" text-anchor="middle">5,0 m Messbereich-Obergrenze</text>
-      <text x="${boxLeft}" y="358" fill="#4A5248" font-size="11.5" font-weight="600">−6,0 m</text>
-      <text x="288" y="358" fill="#4A5248" font-size="11.5" font-weight="600" text-anchor="middle">0,0 m Boden</text>
-      <text x="${boxRight}" y="358" fill="#4A5248" font-size="11.5" font-weight="600" text-anchor="end">+6,0 m</text>
-      <text x="${Math.max(58, gxLeft - 6)}" y="${Math.max(56, gyTop - 6)}" fill="#2B2A29" font-size="10.5" font-weight="bold" text-anchor="end">${fmt(h, 2)} m Latte</text>
+      <rect x="${boxLeft}" y="${boxTop}" width="${boxRight - boxLeft}" height="${gyGround - boxTop}" stroke="#B0B8AE" stroke-dasharray="4 5" stroke-width="1.1" fill="none"/>
+      <rect x="${gxLeft.toFixed(1)}" y="${gyTop.toFixed(1)}" width="${(gxRight - gxLeft).toFixed(1)}" height="${(gyGround - gyTop).toFixed(1)}" fill="rgba(255,255,255,0.68)"/>
+      <g stroke="#8E968D" stroke-opacity="0.46" stroke-width="0.9">${netLines}</g>
+      <path d="M${gxLeft.toFixed(1)} ${gyGround} V${gyTop.toFixed(1)} H${gxRight.toFixed(1)} V${gyGround}" fill="none" stroke="#2B2A29" stroke-linejoin="round" stroke-width="6.2"/>
+      <text x="${gxLeft.toFixed(1)}" y="${labelY.toFixed(1)}" fill="#2B2A29" font-size="11.5" font-weight="700" text-anchor="start">${fmt(h, 2)} m Latte</text>
+      <text x="${gxRight.toFixed(1)}" y="${labelY.toFixed(1)}" fill="#596357" font-size="11" font-weight="600" text-anchor="end">±${fmt(halfW, 2)} m Pfosten</text>
+      <text x="14" y="333" fill="#4A5248" font-size="11" font-weight="600">−${fmt(geom.yMax, 1)} m</text>
+      <text x="288" y="333" fill="#4A5248" font-size="11" font-weight="600" text-anchor="middle">0,0 m Boden</text>
+      <text x="562" y="333" fill="#4A5248" font-size="11" font-weight="600" text-anchor="end">+${fmt(geom.yMax, 1)} m</text>
     `;
   }
 }

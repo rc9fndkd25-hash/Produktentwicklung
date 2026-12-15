@@ -549,9 +549,13 @@
 
 </div>
 </div>
-<div class="apple-card p-3 mb-4 flex items-center justify-between gap-3">
+<div class="apple-card p-3 mb-2.5 flex items-center justify-between gap-3">
 <div><strong class="block text-xs font-extrabold text-charcoal">Validierungsmodus</strong><span class="block text-[10px] text-neutral-500 mt-0.5">Schüsse für das KI-Training markieren &amp; als Trainingsdaten speichern</span></div>
 <button aria-pressed="false" class="px-3 py-2 rounded-xl bg-neutral-200 text-neutral-600 text-[11px] font-extrabold" id="validationModeToggle" onclick="toggleValidationMode()">Aus</button>
+</div>
+<div class="apple-card p-3 mb-4 flex items-center justify-between gap-3">
+<div><strong class="block text-xs font-extrabold text-charcoal">Standkalibrierung</strong><span class="block text-[10px] text-neutral-500 mt-0.5">Gerade hinstellen und tippen</span></div>
+<button class="px-3 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-[11px] font-extrabold shadow-sm transition active:scale-95 shrink-0" id="btnHomeStandCal" onclick="triggerStandCalibration()" type="button">Sensor im Stand nullen</button>
 </div>
 
 <!-- 3 Expandable Training Mode Cards (BASICS, FREISTÖSSE, TIME ATTACK) -->
@@ -839,50 +843,28 @@
 <div class="apple-card px-1 py-4 border-2 border-terracotta/30">
 <div class="flex items-center justify-between mb-2 gap-2 px-3">
 <div>
-<span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta block" id="goalCardSubtitle">SENSOR-AUSRICHTUNG &amp; TORBILD</span>
-<h3 class="text-sm font-extrabold text-charcoal" id="goalCardMainTitle">2D-Kalibrierung &amp; Trefferbild</h3>
+<span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta block" id="goalCardSubtitle">TORBILD &amp; TREFFERPROGNOSE</span>
+<h3 class="text-sm font-extrabold text-charcoal" id="goalCardMainTitle">2D-Trefferbild</h3>
 </div>
-<div class="flex items-center gap-1.5">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold" id="calibCountBadge"><span class="w-2 h-2 rounded-full bg-rose-500" id="calibAmpelDot"></span><span id="calibCountBadgeText">Basiswert (0/6 Klicks)</span></span>
-<button class="px-2 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-600 text-[10px] font-bold transition" onclick="confirmResetCalibration()" title="Sensor-Ausrichtung zurücksetzen" type="button">Reset</button>
+<div class="text-right shrink-0">
+<button class="px-2.5 py-1.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-[10px] font-extrabold shadow-sm transition active:scale-95" id="btnTrainingStandCal" onclick="triggerStandCalibration()" title="Gerade hinstellen und tippen" type="button">Sensor im Stand nullen</button>
+<span class="block text-[9px] text-neutral-500 mt-0.5">Gerade hinstellen und tippen</span>
 </div>
 </div>
 <div class="relative w-full bg-[#E6ECE4] rounded-2xl p-0 border border-neutral-300 shadow-inner overflow-hidden">
-<svg aria-label="Maßstabsgetreue 2D-Torübersicht mit Fokus auf das gewählte Tor" class="w-full h-auto max-h-[240px] block touch-manipulation cursor-crosshair" id="goalPreviewSvg" onclick="handleLiveGoalClick(event)" viewbox="0 0 576 342">
+<svg aria-label="Maßstabsgetreue 2D-Torübersicht mit Fokus auf das gewählte Tor" class="w-full h-auto max-h-[240px] block" id="goalPreviewSvg" viewbox="0 0 576 342">
 <rect fill="#E3EAE1" height="316" width="576" x="0" y="0"></rect>
 <rect fill="#B5C7B0" height="26" width="576" x="0" y="316"></rect>
 <g id="goalPreviewDynamicFrame"></g>
 <g id="goalMarkersLayer"></g>
-<rect fill="transparent" height="342" pointer-events="all" width="576" x="0" y="0"></rect>
 </svg>
 </div>
 <div class="mt-2 px-3 flex items-center justify-between text-[10px] text-neutral-600">
-<span>Prognose: <strong id="goalEstCoordsText">Noch kein Messwert</strong></span>
-<span>Einschlag: <strong id="goalClickedCoordsText">Noch offen</strong></span>
+<span>Einschlagpunkt: <strong id="goalEstCoordsText">Noch kein Messwert</strong></span>
+<span class="font-bold text-charcoal" id="goalHitRateText">Treffer: –</span>
 </div>
 <div class="mt-1 px-3 flex items-center justify-between text-[10px] text-neutral-500">
 <span id="activeGoalContextText">Distanz 16,00 m · Tor 7,32 × 2,44 m</span>
-<span class="font-bold text-charcoal" id="goalHitRateText">Treffer: –</span>
-</div>
-<!-- Sensor-Ausrichtung (Höhen-Korrektur & Seiten-Korrektur + Kalibrier-Status) -->
-<div class="mt-2.5 pt-2.5 px-3 border-t border-neutral-200/80 space-y-1.5">
-<div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
-<div class="rounded-xl bg-cream/90 border border-neutral-200/80 px-2 py-1.5">
-<span class="block text-[9px] font-bold uppercase text-neutral-400">HÖHEN-KORREKTUR</span>
-<strong class="font-mono font-extrabold text-charcoal" id="calPitchOffsetText">0,0°</strong>
-</div>
-<div class="rounded-xl bg-cream/90 border border-neutral-200/80 px-2 py-1.5">
-<span class="block text-[9px] font-bold uppercase text-neutral-400">SEITEN-KORREKTUR</span>
-<strong class="font-mono font-extrabold text-charcoal" id="calYawOffsetText">0,0°</strong>
-</div>
-<div class="rounded-xl bg-cream/90 border border-neutral-200/80 px-2 py-1.5">
-<span class="block text-[9px] font-bold uppercase text-neutral-400">KALIBRIER-STATUS</span>
-<strong class="font-extrabold text-rose-700" id="calConvergenceText">Basiswert (0/6)</strong>
-</div>
-</div>
-<p class="text-[10px] leading-snug text-neutral-600 bg-neutral-100/85 rounded-xl px-2.5 py-2 border border-neutral-200/70">
-Tippe nach einem Schuss auf den echten Treffpunkt im Tor, um den Sitz des Sensors am Schuh auszugleichen (0–2 = Basiswert, 3–5 = Gut, ab 6 = Optimal). Empfehlung: 4–6 gerade Vollspann-Schüsse anklicken – die Korrektur gilt danach automatisch für alle 5 Schusstechniken.
-</p>
 </div>
 </div>
 <div class="apple-card p-3.5 flex flex-col gap-2.5">
@@ -1270,25 +1252,6 @@ Tippe nach einem Schuss auf den echten Treffpunkt im Tor, um den Sitz des Sensor
 </div>
 </div>
 
-<div class="hidden absolute inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center px-2 py-3" id="modalShotGoal">
-<div class="w-full max-w-[410px] max-h-[94%] overflow-y-auto no-scrollbar bg-white rounded-3xl px-1.5 py-4 shadow-2xl border border-neutral-200">
-<div class="flex items-center justify-between gap-2 mb-2 px-2.5"><div class="min-w-0"><span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta block" id="shotGoalEyebrow">Sensor-Ausrichtung</span><h3 class="text-base sm:text-lg font-extrabold text-charcoal leading-tight truncate" id="shotGoalTitle">Einbauwinkel kalibrieren</h3></div><div class="flex items-center gap-1.5 shrink-0"><span class="px-2.5 py-1 rounded-full bg-terracotta/15 text-terracotta font-mono text-[11px] font-extrabold whitespace-nowrap" id="modalCalibrationProgress">0 / 5</span><button class="min-h-[44px] min-w-[44px] px-3 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-300/90 text-charcoal text-xs font-bold transition active:scale-95 inline-flex items-center justify-center whitespace-nowrap" id="btnSkipCalibrationHeader" onclick="skipCalibration()" type="button">Überspringen</button></div></div>
-<p class="text-xs leading-relaxed text-neutral-600 mb-2.5 px-2.5" id="shotGoalHelp">Tippe nach 4–6 geraden Vollspann-Schüssen jeweils auf den echten Treffpunkt im Tor (0–2 = Basiswert, 3–5 = Gut, ab 6 = Optimal). Die Sensor-Ausrichtung gilt danach automatisch für alle 5 Schusstechniken.</p>
-<div class="w-full rounded-2xl bg-[#E6ECE4] p-0 border border-neutral-300 shadow-inner overflow-hidden"><svg aria-label="Tippbare Torfläche mit Fokus auf das gewählte Tor" class="w-full h-auto max-h-[240px] block touch-manipulation cursor-crosshair" id="shotGoalPickSvg" onclick="handleShotGoalClick(event)" viewbox="0 0 576 342">
-<rect fill="#EDF2EB" height="342" width="576" x="0" y="0"></rect><rect fill="#B5C7B0" height="26" width="576" x="0" y="316"></rect>
-<g id="shotGoalDynamicFrame"></g>
-<g id="shotGoalMarkerLayer"></g>
-<rect fill="transparent" height="342" pointer-events="all" width="576" x="0" y="0"></rect>
-</svg></div>
-<div class="flex justify-between mt-1.5 px-2.5 text-[10px] text-neutral-500"><span id="modalGoalLeftCaption">Links −4,4 m</span><span id="modalGoalWidthCaption">Torbreite ±3,66 m (2,44 m hoch)</span><span id="modalGoalRightCaption">Rechts +4,4 m</span></div>
-<div class="px-2.5"><label class="mt-2 min-h-[44px] flex items-center justify-between rounded-xl bg-cream px-3 py-2 text-[11px] font-bold text-charcoal border border-neutral-200/80 cursor-pointer">
-<span>Tippen im Tor kalibriert den Sensor</span>
-<input checked="" class="accent-[#C27655] w-4 h-4" id="chkClickCalibratesSensor" type="checkbox"/>
-</label></div>
-<div class="flex items-center justify-between gap-2 mt-2.5 px-2.5"><button class="hidden flex-1 min-h-[44px] py-2.5 px-3 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-charcoal font-bold text-xs transition active:scale-95" id="btnSkipShotGoal" onclick="skipShotGoal()" type="button">Überspringen</button><button class="hidden flex-1 min-h-[44px] py-2.5 px-3 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-extrabold text-xs shadow-md transition active:scale-95 disabled:opacity-45 disabled:pointer-events-none" disabled="" id="btnConfirmShotGoal" onclick="confirmShotGoalSelection()" type="button">Treffpunkt bestätigen</button><button class="min-h-[44px] py-2.5 px-3 rounded-xl bg-charcoal text-sand font-bold text-xs transition active:scale-95" id="btnShotGoalConnect" onclick="toggleSensorConnection()" type="button">Mit Sensor verbinden</button><button class="min-h-[44px] py-2.5 px-3 rounded-xl bg-neutral-100 text-neutral-600 font-bold text-xs transition active:scale-95" id="btnSkipCalibrationPreview" onclick="byId('modalShotGoal').classList.add('hidden')" type="button">Ohne Sensor ansehen</button><button class="hidden flex-1 min-h-[44px] py-2.5 px-3 rounded-xl bg-sageDark text-white font-extrabold text-xs transition active:scale-95" id="btnCloseCalibration" onclick="closeShotGoalModal()" type="button">Kalibrierung abschließen</button></div>
-<p class="text-[11px] text-neutral-500 mt-2 px-2.5 text-center" id="shotGoalFeedback">Warte auf den nächsten Sensorschuss.</p>
-</div>
-</div>
 <div class="hidden absolute inset-0 z-[80] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3" id="modalValidation">
 <div class="w-full max-w-[390px] max-h-[94%] overflow-y-auto no-scrollbar bg-white rounded-3xl p-5 shadow-2xl border border-neutral-200">
 <div class="flex items-center justify-between mb-1"><span class="text-[10px] font-extrabold uppercase tracking-wider text-terracotta">Validierungsmodus</span><span class="text-[10px] font-bold text-neutral-500" id="validationShotCounter">Schuss 1</span></div>
@@ -1940,9 +1903,6 @@ const appState = {
   currentPendingShot: null,
   currentValidationShot: null,
   calibration: { e_Ball: 0.55, mount_pitch_offset: 0.0, mount_yaw_offset: 0.0, gamma_scale: 1.0, count: 0, calib_count: 0 },
-  calibrationSamples: [],
-  pendingModalGoal: null,
-  lastClickedGoal: null,
   validationRecords: [],
   pendingGithubUploads: [],
   customTechniques: [],
@@ -1964,10 +1924,7 @@ const appState = {
   taFastStreak: 0,
   taInterval: null,
   stopHoldStartMs: 0,
-  stopHoldRafId: null,
-  goalPopupComplete: false,
-  calibrationDone: false,
-  calibrationSkipped: false
+  stopHoldRafId: null
 };
 
 const BLE = {
@@ -2660,12 +2617,6 @@ function syncSensorHeaderUI() {
   }
   setText('connectionModalStatus', connected ? 'Verbunden' : 'Getrennt');
   setText('connectionDeviceName', BLE.device?.name || 'KickCoach');
-  const hideIdleConnectBtns = connected || Boolean(appState.currentPendingShot) || appState.goalPopupComplete;
-  if (byId('btnShotGoalConnect')) {
-    byId('btnShotGoalConnect').classList.toggle('hidden', hideIdleConnectBtns);
-    byId('btnShotGoalConnect').textContent = connected ? 'Verbunden' : 'Mit Sensor verbinden';
-  }
-  byId('btnSkipCalibrationPreview')?.classList.toggle('hidden', hideIdleConnectBtns);
   updateLiveStatusUI();
 }
 
@@ -3151,17 +3102,7 @@ function processShotPayload(payload) {
 
 function handleNewMeasuredShot(shotPayload, uid) {
   hideRejectedShotBanner(true);
-  if (appState.currentPendingShot) {
-    if (appState.pendingModalGoal) {
-      confirmShotGoalSelection({ skipFollowupModals: true });
-    } else {
-      appState.currentPendingShot.goalSkipped = true;
-      appState.currentPendingShot = null;
-    }
-  }
-  appState.pendingModalGoal = null;
-  appState.lastClickedGoal = null;
-  setText('goalClickedCoordsText', 'Noch offen');
+  appState.currentPendingShot = null;
   const isDemo = Boolean(shotPayload?.isDemo);
   const raw = {
     ...shotPayload,
@@ -3191,9 +3132,7 @@ function handleNewMeasuredShot(shotPayload, uid) {
     isDemo,
     raw,
     eval: evalResult,
-    goalOutcome: null,
     clickedGoal: null,
-    goalSkipped: isDemo,
     coachAnalyzed: false,
     sessionShotNumber: ++appState.sessionShotCounter,
     timestampIso: new Date().toISOString()
@@ -3207,21 +3146,16 @@ function handleNewMeasuredShot(shotPayload, uid) {
   if (appState.displayMode !== 'last') appState.displayMode = 'last';
   switchMetricDisplayMode('last', false);
   refreshTrainingDashboardUI();
+  triggerAutomaticCoachForShot(shot);
 
-  if (isDemo) {
-    byId('modalShotGoal')?.classList.add('hidden');
-    triggerAutomaticCoachForShot(shot);
-    return;
+  if (!isDemo && appState.validationSession) {
+    showValidationModal(shot);
   }
-
-  appState.currentPendingShot = shot;
-  openShotGoalModalForShot(shot);
 }
 
 function triggerDemoShot() {
   if (appState.screen !== 'screen-training') {
     navigateTo('screen-training');
-    byId('modalShotGoal')?.classList.add('hidden');
   }
   const techKey = normalizeTechKey(appState.selectedTech);
   const preset = DEMO_SHOT_PRESETS[techKey] || DEMO_SHOT_PRESETS.Vollspann;
@@ -3655,45 +3589,6 @@ function goalMetersToSvgCoords(y, z) {
   };
 }
 
-function svgEventToGoalMeters(svgEl, event) {
-  if (!svgEl || !event) return null;
-  const geom = getGoalSvgGeom();
-  let svgX;
-  let svgY;
-  const ctm = typeof svgEl.getScreenCTM === 'function' ? svgEl.getScreenCTM() : null;
-  if (ctm && typeof svgEl.createSVGPoint === 'function') {
-    const pt = svgEl.createSVGPoint();
-    pt.x = event.clientX;
-    pt.y = event.clientY;
-    const loc = pt.matrixTransform(ctm.inverse());
-    svgX = loc.x;
-    svgY = loc.y;
-  } else {
-    const rect = svgEl.getBoundingClientRect();
-    if (!rect.width || !rect.height) return null;
-    svgX = ((event.clientX - rect.left) / rect.width) * geom.vbWidth;
-    svgY = ((event.clientY - rect.top) / rect.height) * geom.vbHeight;
-  }
-  // Exakt ungespiegelte Welt-Meter y in [-6.0, +6.0], z in [0.0, 5.0]
-  const rawY = (svgX - geom.cx) / geom.pxPerMeterX;
-  const rawZ = (geom.groundY - svgY) / geom.pxPerMeterZ;
-  return {
-    y: Number(clamp(rawY, -6.0, 6.0).toFixed(2)),
-    z: Number(clamp(rawZ, 0.0, 5.0).toFixed(2))
-  };
-}
-
-function buildGoalCrosshairMarkup(x, py) {
-  return `<g class="goal-target-crosshair" transform="translate(${x.toFixed(1)} ${py.toFixed(1)})" pointer-events="none">
-    <circle r="15" fill="#C27655" fill-opacity="0.20"/>
-    <circle r="12" fill="none" stroke="#FFFFFF" stroke-width="4"/>
-    <path d="M-19 0 H-6 M6 0 H19 M0 -19 V-6 M0 6 V19" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
-    <circle r="12" fill="none" stroke="#C27655" stroke-width="2.5"/>
-    <path d="M-19 0 H-6 M6 0 H19 M0 -19 V-6 M0 6 V19" stroke="#2B2A29" stroke-width="2.3" stroke-linecap="round"/>
-    <circle r="3.5" fill="#C27655" stroke="#FFFFFF" stroke-width="1.6"/>
-  </g>`;
-}
-
 function syncGoalGraphicsAndContext() {
   const w = appState.goalWidthM;
   const h = appState.goalHeightM;
@@ -3701,9 +3596,6 @@ function syncGoalGraphicsAndContext() {
   const geom = getGoalSvgGeom();
 
   setText('activeGoalContextText', `Distanz ${fmt(appState.distanceM, 2)} m · Tor ${fmt(w, 2)} × ${fmt(h, 2)} m`);
-  setText('modalGoalWidthCaption', `Torbreite ±${fmt(halfW, 2)} m (${fmt(h, 2)} m hoch)`);
-  setText('modalGoalLeftCaption', `Links −${fmt(geom.yMax, 1)} m`);
-  setText('modalGoalRightCaption', `Rechts +${fmt(geom.yMax, 1)} m`);
 
   const gxLeft = geom.cx - halfW * geom.pxPerMeterX;
   const gxRight = geom.cx + halfW * geom.pxPerMeterX;
@@ -3724,7 +3616,7 @@ function syncGoalGraphicsAndContext() {
 
   const labelY = Math.max(20, gyTop - 9);
 
-  // 1. Fokussiertes 2D-Tor in #goalPreviewSvg (Live-Training, 576x342)
+  // Fokussiertes 2D-Tor in #goalPreviewSvg (Live-Training, 576x342)
   const previewFrame = byId('goalPreviewDynamicFrame');
   if (previewFrame) {
     const thirdW1 = gxLeft + (gxRight - gxLeft) / 3;
@@ -3747,22 +3639,6 @@ function syncGoalGraphicsAndContext() {
       <text x="14" y="333" font-size="11" font-weight="600" fill="#4A5248">−${fmt(geom.yMax, 1)} m</text>
       <text x="288" y="333" font-size="11" font-weight="600" fill="#4A5248" text-anchor="middle">0,0 m (${fmt(w, 2)}×${fmt(h, 2)} m)</text>
       <text x="562" y="333" font-size="11" font-weight="600" fill="#4A5248" text-anchor="end">+${fmt(geom.yMax, 1)} m</text>
-    `;
-  }
-
-  // 2. Fokussiertes 2D-Tor in #shotGoalPickSvg (Kalibrierung & Einschlag-Modal, 576x342)
-  const modalFrame = byId('shotGoalDynamicFrame');
-  if (modalFrame) {
-    modalFrame.innerHTML = `
-      <rect x="${boxLeft}" y="${boxTop}" width="${boxRight - boxLeft}" height="${gyGround - boxTop}" stroke="#B0B8AE" stroke-dasharray="4 5" stroke-width="1.1" fill="none"/>
-      <rect x="${gxLeft.toFixed(1)}" y="${gyTop.toFixed(1)}" width="${(gxRight - gxLeft).toFixed(1)}" height="${(gyGround - gyTop).toFixed(1)}" fill="rgba(255,255,255,0.68)"/>
-      <g stroke="#8E968D" stroke-opacity="0.46" stroke-width="0.9">${netLines}</g>
-      <path d="M${gxLeft.toFixed(1)} ${gyGround} V${gyTop.toFixed(1)} H${gxRight.toFixed(1)} V${gyGround}" fill="none" stroke="#2B2A29" stroke-linejoin="round" stroke-width="6.2"/>
-      <text x="${gxLeft.toFixed(1)}" y="${labelY.toFixed(1)}" fill="#2B2A29" font-size="11.5" font-weight="700" text-anchor="start">${fmt(h, 2)} m Latte</text>
-      <text x="${gxRight.toFixed(1)}" y="${labelY.toFixed(1)}" fill="#596357" font-size="11" font-weight="600" text-anchor="end">±${fmt(halfW, 2)} m Pfosten</text>
-      <text x="14" y="333" fill="#4A5248" font-size="11" font-weight="600">−${fmt(geom.yMax, 1)} m</text>
-      <text x="288" y="333" fill="#4A5248" font-size="11" font-weight="600" text-anchor="middle">0,0 m Boden</text>
-      <text x="562" y="333" fill="#4A5248" font-size="11" font-weight="600" text-anchor="end">+${fmt(geom.yMax, 1)} m</text>
     `;
   }
 }
@@ -4132,11 +4008,6 @@ function setupTrainingSessionScreen() {
   appState.sessionShotCounter = 0;
   appState.validationSessionStartCount = appState.validationRecords.length;
   appState.currentPendingShot = null;
-  appState.pendingModalGoal = null;
-  appState.lastClickedGoal = null;
-  appState.goalPopupComplete = false;
-  appState.calibrationSkipped = false;
-  appState.calibrationDone = Math.max(0, Math.round(finite(appState.calibration.count ?? appState.calibration.calib_count, 0))) >= 5;
   appState.displayMode = 'last';
   appState.timerSec = 0;
 
@@ -4162,10 +4033,6 @@ function setupTrainingSessionScreen() {
   syncValidationSeriesUI();
   syncPendingUploadsUI();
   renderEmptyDashboard();
-
-  if (isCalibrationPhaseActive()) {
-    openShotGoalModalForCalibration();
-  }
 }
 
 function updateSessionTimerUI() {
@@ -4252,315 +4119,21 @@ function saveSettingsModal() {
   showSensorToast('connected', 'Einstellungen gespeichert', `Spieler-ID "${pid}" aktiv · Keys lokal im Browser gesichert.`);
 }
 
-function isCalibrationPhaseActive() {
-  if (appState.calibrationDone || appState.calibrationSkipped) return false;
-  const cnt = Math.max(0, Math.round(finite(appState.calibration.count ?? appState.calibration.calib_count, 0)));
-  return cnt < 5;
-}
-
-function recordCalibrationOffsetSample(shot, yClicked, zClicked) {
-  const distM = clamp(finite(shot?.raw?.goal_dist_m ?? appState.distanceM, 16.0), 5.0, 35.0);
-  const rec = shot?.raw?.reconstructed || {};
-  const calAtShot = (shot?.raw?.calibration && typeof shot.raw.calibration === 'object') ? shot.raw.calibration : {};
-  const priorPitch = finite(calAtShot.mount_pitch_offset ?? calAtShot.pitch_offset_deg, 0);
-  const priorYaw = finite(calAtShot.mount_yaw_offset ?? calAtShot.yaw_offset_deg, 0);
-  const yEst = finite(rec.y_goal_m, 0);
-  const zEst = finite(rec.z_goal_m, 0);
-  const deltaPitch = (Math.atan2(finite(zClicked, 0), distM) - Math.atan2(zEst, distM)) * (180 / Math.PI);
-  const deltaYaw = (Math.atan2(finite(yClicked, 0), distM) - Math.atan2(yEst, distM)) * (180 / Math.PI);
-  const sample = {
-    pitch: Number((priorPitch + deltaPitch).toFixed(2)),
-    yaw: Number((priorYaw + deltaYaw).toFixed(2))
-  };
-  appState.calibrationSamples.push(sample);
-  if (shot) shot.calibratedOffset = sample;
-  return sample;
-}
-
-function computeAverageCalibrationSampleOffset(limitCount) {
-  const samples = appState.calibrationSamples;
-  if (!Array.isArray(samples) || !samples.length) return null;
-  const slice = Number.isFinite(limitCount) && limitCount > 0 ? samples.slice(-limitCount) : samples;
-  if (!slice.length) return null;
-  const avgPitch = slice.reduce((acc, s) => acc + finite(s.pitch, 0), 0) / slice.length;
-  const avgYaw = slice.reduce((acc, s) => acc + finite(s.yaw, 0), 0) / slice.length;
-  return {
-    pitch: Number(avgPitch.toFixed(2)),
-    yaw: Number(avgYaw.toFixed(2))
-  };
-}
-
-function skipCalibration() {
-  const cnt = clamp(
-    Math.max(0, Math.round(finite(appState.calibration.count ?? appState.calibration.calib_count, 0))),
-    0,
-    5
-  );
-
-  if (cnt === 0) {
-    const hadNonZero =
-      Math.abs(finite(appState.calibration.mount_pitch_offset, 0)) > 0.001 ||
-      Math.abs(finite(appState.calibration.mount_yaw_offset, 0)) > 0.001;
-    appState.calibration.mount_pitch_offset = 0.0;
-    appState.calibration.mount_yaw_offset = 0.0;
-    appState.calibration.count = 0;
-    appState.calibration.calib_count = 0;
-    appState.calibrationSamples = [];
-    if (appState.sensorConnected && hadNonZero) {
-      enqueueBleCommand({ cmd: 'reset_cal' });
-    }
-  } else if (cnt >= 1 && cnt <= 4) {
-    const sampleAvg = computeAverageCalibrationSampleOffset(cnt);
-    const curPitch = finite(appState.calibration.mount_pitch_offset ?? appState.calibration.pitch_offset_deg, 0);
-    const curYaw = finite(appState.calibration.mount_yaw_offset ?? appState.calibration.yaw_offset_deg, 0);
-    const firmwareSyncedAll = appState.sensorConnected && Number(appState.lastFirmwareCalibCount) >= cnt;
-    if (sampleAvg && !firmwareSyncedAll) {
-      appState.calibration.mount_pitch_offset = sampleAvg.pitch;
-      appState.calibration.mount_yaw_offset = sampleAvg.yaw;
-    } else {
-      appState.calibration.mount_pitch_offset = Number(curPitch.toFixed(2));
-      appState.calibration.mount_yaw_offset = Number(curYaw.toFixed(2));
-    }
+async function triggerStandCalibration() {
+  const wasConnected = appState.sensorConnected;
+  const ok = await sendBleCommand({ cmd: 'stand_cal' });
+  if (ok) {
+    showSensorToast('connected', 'Sensor im Stand genullt', 'Standkalibrierung (stand_cal) erfolgreich an den Sensor gesendet.');
+  } else if (wasConnected) {
+    showSensorToast('disconnected', 'Befehl fehlgeschlagen', 'Standkalibrierung konnte nicht an den Sensor gesendet werden.');
   }
-
-  appState.calibrationSkipped = true;
-  appState.calibrationDone = true;
-  appState.goalPopupComplete = false;
-  appState.pendingModalGoal = null;
-
-  const pendingShot = appState.currentPendingShot;
-  if (pendingShot) {
-    pendingShot.goalSkipped = true;
-    appState.currentPendingShot = null;
-  }
-
-  byId('modalShotGoal')?.classList.add('hidden');
-  if (appState.screen !== 'screen-training') {
-    navigateTo('screen-training');
-  }
-
-  syncGoalCalibrationHeader();
-  updateLiveStatusUI();
-  refreshTrainingDashboardUI();
-
-  if (pendingShot) {
-    afterShotGoalCompleted(pendingShot, false);
-    if (appState.validationSession && !pendingShot.isDemo) {
-      showValidationModal(pendingShot);
-    }
-  }
-
-  const pTxt = formatSignedAngleDeg(appState.calibration.mount_pitch_offset);
-  const yTxt = formatSignedAngleDeg(appState.calibration.mount_yaw_offset);
-  showSensorToast(
-    'connected',
-    'Kalibrierung übersprungen',
-    cnt === 0
-      ? 'Ausrichtungs-Offset auf 0,0° (Standard) gesetzt – Live-Training aktiv.'
-      : `Durchschnitt aus ${cnt} ${cnt === 1 ? 'Schuss' : 'Schüssen'} übernommen (${pTxt} / ${yTxt}) – Live-Training aktiv.`
-  );
-}
-
-async function confirmResetCalibration() {
-  if (!window.confirm('Sensor-Ausrichtung (Höhen- & Seiten-Korrektur) wirklich auf 0,0° zurücksetzen?')) return;
-  appState.calibration = { e_Ball: 0.55, mount_pitch_offset: 0.0, mount_yaw_offset: 0.0, gamma_scale: 1.0, count: 0, calib_count: 0 };
-  appState.calibrationSamples = [];
-  appState.lastFirmwareCalibCount = 0;
-  appState.calibrationSkipped = false;
-  appState.calibrationDone = false;
-  syncGoalCalibrationHeader();
-  updateLiveStatusUI();
-  if (appState.sensorConnected) {
-    await sendBleCommand({ cmd: 'reset_cal' });
-  }
-  showSensorToast('connected', 'Kalibrierung zurückgesetzt', 'Höhen- & Seiten-Korrektur stehen wieder auf 0,0° (Basiswert 0/6).');
-}
-
-function syncConfirmShotGoalBtn() {
-  const btn = byId('btnConfirmShotGoal');
-  if (!btn) return;
-  const hasPendingShot = Boolean(appState.currentPendingShot) && !appState.goalPopupComplete;
-  const hasMarker = Boolean(appState.pendingModalGoal);
-  btn.classList.toggle('hidden', !hasPendingShot);
-  btn.disabled = !hasMarker;
-  btn.textContent = hasMarker ? 'Treffpunkt bestätigen' : 'Im Tor antippen …';
-}
-
-function openShotGoalModalForCalibration() {
-  appState.goalPopupComplete = false;
-  appState.pendingModalGoal = null;
-  const m = byId('modalShotGoal');
-  if (!m) return;
-  syncGoalGraphicsAndContext();
-  setText('shotGoalEyebrow', 'Sensor-Ausrichtung');
-  setText('shotGoalTitle', 'Einbauwinkel kalibrieren');
-  setText('shotGoalHelp', 'Tippe nach 4–6 geraden Vollspann-Schüssen jeweils auf den echten Treffpunkt im Tor (0–2 = Basiswert, 3–5 = Gut, ab 6 = Optimal). Die Sensor-Ausrichtung gilt danach automatisch für alle 5 Schusstechniken.');
-  setText('shotGoalFeedback', appState.sensorConnected
-    ? 'Warte auf den nächsten echten Sensorschuss.'
-    : 'Verbinde den Sensor (oder überspringe die Kalibrierung oben rechts).');
-  if (byId('chkClickCalibratesSensor')) byId('chkClickCalibratesSensor').checked = true;
-  byId('btnSkipShotGoal')?.classList.add('hidden');
-  byId('btnCloseCalibration')?.classList.add('hidden');
-  byId('btnShotGoalConnect')?.classList.toggle('hidden', appState.sensorConnected);
-  byId('btnSkipCalibrationPreview')?.classList.toggle('hidden', appState.sensorConnected);
-  syncConfirmShotGoalBtn();
-  drawShotGoalMarker(null, null);
-  m.classList.remove('hidden');
-  syncGoalCalibrationHeader();
-}
-
-function openShotGoalModalForShot(shot) {
-  const m = byId('modalShotGoal');
-  if (!m) return;
-  appState.goalPopupComplete = false;
-  appState.pendingModalGoal = shot?.clickedGoal ? { ...shot.clickedGoal } : null;
-  syncGoalGraphicsAndContext();
-  const calibrating = isCalibrationPhaseActive();
-  setText('shotGoalEyebrow', calibrating ? 'Sensor-Ausrichtung' : 'Schusseinschlag');
-  setText('shotGoalTitle', calibrating ? 'Einbauwinkel kalibrieren' : `Wo ist Schuss #${shot.sessionShotNumber} eingeschlagen?`);
-  setText('shotGoalHelp', calibrating
-    ? 'Tippe nach 4–6 geraden Vollspann-Schüssen jeweils auf den echten Treffpunkt im Tor (0–2 = Basiswert, 3–5 = Gut, ab 6 = Optimal). Die Sensor-Ausrichtung gilt danach automatisch für alle 5 Schusstechniken.'
-    : 'Tippe den Treffpunkt im Tor an (erneutes Tippen korrigiert das Fadenkreuz).');
-  setText('shotGoalFeedback', `Sensorschuss #${shot.raw.shot_id ?? shot.sessionShotNumber} empfangen · bitte Treffpunkt im Tor antippen.`);
-  if (byId('chkClickCalibratesSensor')) {
-    // Im Validierungsmodus oder nach übersprungener Kalibrierung standardmäßig NVS schonen
-    byId('chkClickCalibratesSensor').checked = calibrating ? true : (!appState.validationSession && !appState.calibrationSkipped);
-  }
-  byId('btnSkipShotGoal')?.classList.toggle('hidden', calibrating);
-  byId('btnCloseCalibration')?.classList.add('hidden');
-  byId('btnShotGoalConnect')?.classList.add('hidden');
-  byId('btnSkipCalibrationPreview')?.classList.add('hidden');
-  syncConfirmShotGoalBtn();
-  drawShotGoalMarker(appState.pendingModalGoal?.y_goal_m ?? null, appState.pendingModalGoal?.z_goal_m ?? null);
-  m.classList.remove('hidden');
-  syncGoalCalibrationHeader();
-}
-
-function drawShotGoalMarker(y, z) {
-  const layer = byId('shotGoalMarkerLayer');
-  if (!layer) return;
-  if (y === null || z === null) { layer.innerHTML = ''; return; }
-  const { x, py } = goalMetersToSvgCoords(y, z);
-  layer.innerHTML = buildGoalCrosshairMarkup(x, py);
-}
-
-function handleShotGoalClick(event) {
-  const svg = byId('shotGoalPickSvg');
-  const coords = svgEventToGoalMeters(svg, event);
-  if (!coords) return;
-  const { y, z } = coords;
-
-  appState.pendingModalGoal = { y_goal_m: y, z_goal_m: z };
-  drawShotGoalMarker(y, z);
-  syncConfirmShotGoalBtn();
-
-  const hitLabel = isLocalOnTarget(y, z) ? 'im Tor' : 'vorbei';
-  if (appState.currentPendingShot) {
-    setText('shotGoalFeedback', `Ziel-Marker: ${fmtSigned(y, 2)} m / ${fmt(z, 2)} m (${hitLabel}) · Erneut tippen zum Korrigieren.`);
-  } else {
-    setText('shotGoalFeedback', `Ziel-Marker: ${fmtSigned(y, 2)} m / ${fmt(z, 2)} m (${hitLabel}) · Erneut tippen zum Korrigieren.`);
-  }
-}
-
-function confirmShotGoalSelection(options = {}) {
-  const shot = appState.currentPendingShot;
-  const marker = appState.pendingModalGoal;
-  if (!shot || !marker) return;
-
-  const y = marker.y_goal_m;
-  const z = marker.z_goal_m;
-
-  shot.clickedGoal = { y_goal_m: y, z_goal_m: z };
-  shot.goalOutcome = classifyGoal(y, z);
-  appState.lastClickedGoal = shot.clickedGoal;
-
-  const shouldCalibrate = !shot.isDemo && (byId('chkClickCalibratesSensor') ? byId('chkClickCalibratesSensor').checked : true);
-  if (shouldCalibrate) {
-    recordCalibrationOffsetSample(shot, y, z);
-    appState.calibration.count = Math.max(0, Math.round(finite(appState.calibration.count, 0))) + 1;
-    appState.calibration.calib_count = clamp(appState.calibration.count, 0, 5);
-    const avgSample = computeAverageCalibrationSampleOffset(appState.calibration.count);
-    if (avgSample && !appState.sensorConnected) {
-      appState.calibration.mount_pitch_offset = avgSample.pitch;
-      appState.calibration.mount_yaw_offset = avgSample.yaw;
-    }
-    if (appState.sensorConnected) {
-      enqueueBleCommand({ cmd: 'calibrate', y_goal: y, z_goal: z });
-    }
-  }
-
-  setText('goalClickedCoordsText', `${fmt(y, 2)} m / ${fmt(z, 2)} m`);
-  updateGoalPreview(shot);
-  syncGoalCalibrationHeader();
-  drawShotGoalMarker(y, z);
-
-  appState.currentPendingShot = null;
-  appState.pendingModalGoal = null;
-  syncConfirmShotGoalBtn();
-
-  if (options.skipFollowupModals) {
-    triggerAutomaticCoachForShot(shot);
-    return;
-  }
-
-  byId('modalShotGoal')?.classList.add('hidden');
-  afterShotGoalCompleted(shot, !(appState.validationSession && !shot.isDemo));
-  if (appState.validationSession && !shot.isDemo) showValidationModal(shot);
-}
-
-function handleLiveGoalClick(event) {
-  const svg = byId('goalPreviewSvg');
-  const coords = svgEventToGoalMeters(svg, event);
-  if (!coords) return;
-  const { y, z } = coords;
-
-  appState.lastClickedGoal = { y_goal_m: y, z_goal_m: z };
-  const activeShot = appState.sessionShots.length ? appState.sessionShots[appState.sessionShots.length - 1] : null;
-  if (activeShot) {
-    activeShot.clickedGoal = { y_goal_m: y, z_goal_m: z };
-    activeShot.goalOutcome = classifyGoal(y, z);
-    const existingValRec = appState.validationRecords.find(r => r._uid === activeShot.uid && !r._uploaded);
-    if (existingValRec) {
-      existingValRec.y_clicked_m = y;
-      existingValRec.z_clicked_m = z;
-      existingValRec.is_goal = Number(isLocalOnTarget(y, z));
-      persistValidationRecordsList();
-    }
-  }
-  setText('goalClickedCoordsText', `${fmt(y, 2)} m / ${fmt(z, 2)} m`);
-  updateGoalPreview(activeShot);
-}
-
-function classifyGoal(y, z) {
-  const goal = isLocalOnTarget(y, z);
-  return { is_goal: goal, y_goal_m: y, z_goal_m: z };
-}
-
-function skipShotGoal() {
-  if (isCalibrationPhaseActive()) return;
-  const shot = appState.currentPendingShot;
-  if (shot) shot.goalSkipped = true;
-  appState.currentPendingShot = null;
-  appState.pendingModalGoal = null;
-  syncConfirmShotGoalBtn();
-  byId('modalShotGoal')?.classList.add('hidden');
-  if (shot) {
-    afterShotGoalCompleted(shot, !(appState.validationSession && !shot.isDemo));
-    if (appState.validationSession && !shot.isDemo) showValidationModal(shot);
-  }
-}
-
-function afterShotGoalCompleted(shot, resume = true) {
-  triggerAutomaticCoachForShot(shot);
-  refreshTrainingDashboardUI();
-  if (resume) resumeCalibrationFlow();
 }
 
 function updateGoalPreview(shot) {
   const layer = byId('goalMarkersLayer');
   if (!layer) return;
 
-  // Hintergrund-Punkte bisheriger Session-Schüsse + aktueller Schuss + geklickter Einschlag + Fehlervektor
+  // Hintergrund-Punkte bisheriger Session-Schüsse + aktueller berechneter Einschlagpunkt
   const historyShots = appState.sessionShots.slice(0, -1);
   const parts = [];
 
@@ -4581,36 +4154,18 @@ function updateGoalPreview(shot) {
       const { x: xEst, py: yEst } = goalMetersToSvgCoords(ry, rz);
       const onTargetLocal = isLocalOnTarget(ry, rz);
       const estColor = onTargetLocal ? '#10B981' : '#EF4444';
-
-      if (shot.clickedGoal) {
-        const { x: xClk, py: yClk } = goalMetersToSvgCoords(shot.clickedGoal.y_goal_m, shot.clickedGoal.z_goal_m);
-        parts.push(`<line x1="${xEst.toFixed(1)}" y1="${yEst.toFixed(1)}" x2="${xClk.toFixed(1)}" y2="${yClk.toFixed(1)}" stroke="#C27655" stroke-width="2" stroke-dasharray="4 3" pointer-events="none"/>`);
-      }
-
       parts.push(`<g transform="translate(${xEst.toFixed(1)} ${yEst.toFixed(1)})" pointer-events="none"><circle r="11" fill="${estColor}" fill-opacity=".22" stroke="${estColor}" stroke-width="2.4" stroke-dasharray="3 2"/><circle r="4.5" fill="${estColor}" stroke="#fff" stroke-width="1.4"/></g>`);
-
-      if (shot.clickedGoal) {
-        const { x: xClk, py: yClk } = goalMetersToSvgCoords(shot.clickedGoal.y_goal_m, shot.clickedGoal.z_goal_m);
-        parts.push(buildGoalCrosshairMarkup(xClk, yClk));
-      }
       setText('goalEstCoordsText', `${fmt(ry, 2)} m / ${fmt(rz, 2)} m (${onTargetLocal ? 'Aufs Tor' : 'Vorbei'})`);
-    } else if (shot.clickedGoal) {
-      const { x: xClk, py: yClk } = goalMetersToSvgCoords(shot.clickedGoal.y_goal_m, shot.clickedGoal.z_goal_m);
-      parts.push(buildGoalCrosshairMarkup(xClk, yClk));
     }
-  } else if (appState.lastClickedGoal) {
-    const { x: xClk, py: yClk } = goalMetersToSvgCoords(appState.lastClickedGoal.y_goal_m, appState.lastClickedGoal.z_goal_m);
-    parts.push(buildGoalCrosshairMarkup(xClk, yClk));
   }
 
   layer.innerHTML = parts.join('');
 
   // Lokale Trefferquote aktualisieren
   if (appState.sessionShots.length) {
-    const hits = appState.sessionShots.filter(s => {
-      if (s.clickedGoal) return isLocalOnTarget(s.clickedGoal.y_goal_m, s.clickedGoal.z_goal_m);
-      return isLocalOnTarget(s.raw?.reconstructed?.y_goal_m, s.raw?.reconstructed?.z_goal_m);
-    }).length;
+    const hits = appState.sessionShots.filter(s =>
+      isLocalOnTarget(s.raw?.reconstructed?.y_goal_m, s.raw?.reconstructed?.z_goal_m)
+    ).length;
     const pct = Math.round((hits / appState.sessionShots.length) * 100);
     setText('goalHitRateText', `Treffer: ${hits}/${appState.sessionShots.length} (${pct}%)`);
   } else {
@@ -4664,9 +4219,6 @@ function renderEmptyDashboard() {
   setText('sessionShotsCountBadge', '0 Schüsse');
   setText('radarModeSublabel', 'Noch keine Messung');
   setText('goalEstCoordsText', 'Noch kein Messwert');
-  setText('goalClickedCoordsText', appState.lastClickedGoal
-    ? `${fmt(appState.lastClickedGoal.y_goal_m, 2)} m / ${fmt(appState.lastClickedGoal.z_goal_m, 2)} m`
-    : 'Noch offen');
   setText('goalHitRateText', 'Treffer: –');
   if (byId('radarOverallPill')) { byId('radarOverallPill').textContent = '–'; byId('radarOverallPill').style.backgroundColor = '#9CA3AF'; }
   if (byId('shoeMatchBadge')) { byId('shoeMatchBadge').textContent = '–'; byId('shoeMatchBadge').style.backgroundColor = '#9CA3AF'; }
@@ -5339,7 +4891,6 @@ function confirmValidationShot() {
     }
   }
 
-  resumeCalibrationFlow();
 }
 
 function markValidationShotInvalid() {
@@ -5348,7 +4899,6 @@ function markValidationShotInvalid() {
   persistValidationRecord(makeValidationRecord(shot, 0));
   byId('modalValidation')?.classList.add('hidden');
   appState.currentValidationShot = null;
-  resumeCalibrationFlow();
 }
 
 function discardValidationShot() {
@@ -5358,119 +4908,9 @@ function discardValidationShot() {
   byId('modalValidation')?.classList.add('hidden');
   appState.currentValidationShot = null;
   refreshTrainingDashboardUI();
-  resumeCalibrationFlow();
-}
-
-function getCalibrationConvergenceInfo(rawCount) {
-  const n = Math.max(0, Math.round(finite(rawCount, 0)));
-  if (n <= 2) {
-    return {
-      count: n,
-      state: 'Basiswert',
-      cardBadgeLabel: `Basiswert (${n}/6 Klicks)`,
-      modalBadgeLabel: n === 0 ? 'Noch unkalibriert (0/6 Klicks)' : `Basiswert (${n}/6 Klicks)`,
-      tileLabel: `Basiswert (${n}/6)`,
-      badgeClass: 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold',
-      dotClass: 'w-2 h-2 rounded-full bg-rose-500',
-      textClass: 'font-extrabold text-rose-700'
-    };
-  }
-  if (n <= 5) {
-    return {
-      count: n,
-      state: 'Gut ausgerichtet',
-      cardBadgeLabel: `Gut ausgerichtet (${n}/6 Klicks)`,
-      modalBadgeLabel: `Gut ausgerichtet (${n}/6 Klicks)`,
-      tileLabel: `Gut (${n}/6)`,
-      badgeClass: 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-extrabold',
-      dotClass: 'w-2 h-2 rounded-full bg-amber-500',
-      textClass: 'font-extrabold text-amber-700'
-    };
-  }
-  return {
-    count: n,
-    state: 'Optimal kalibriert',
-    cardBadgeLabel: `Optimal kalibriert (${n}/6 Klicks)`,
-    modalBadgeLabel: `Optimal kalibriert (${n}/6 Klicks)`,
-    tileLabel: `Optimal (${n}/6)`,
-    badgeClass: 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold',
-    dotClass: 'w-2 h-2 rounded-full bg-emerald-500',
-    textClass: 'font-extrabold text-emerald-700'
-  };
-}
-
-function formatSignedAngleDeg(val) {
-  const v = finite(val, 0);
-  if (Math.abs(v) < 0.05) return '0,0°';
-  return `${v > 0 ? '+' : ''}${fmt(v, 1)}°`;
-}
-
-function resumeCalibrationFlow() {
-  const cnt = Math.max(0, Math.round(finite(appState.calibration.count ?? appState.calibration.calib_count, 0)));
-  if (isCalibrationPhaseActive()) {
-    openShotGoalModalForCalibration();
-    const conv = getCalibrationConvergenceInfo(cnt);
-    setText('shotGoalTitle', 'Einbauwinkel kalibrieren');
-    setText('shotGoalFeedback', `${cnt} / 5 Kalibrierschüsse erfasst (${conv.state}). Empfehlung: 4–6 gerade Vollspann-Schüsse.`);
-  } else if (!appState.calibrationDone) {
-    showCalibrationComplete();
-  }
-}
-
-function showCalibrationComplete() {
-  appState.calibrationDone = true;
-  appState.goalPopupComplete = true;
-  appState.pendingModalGoal = null;
-  const cnt = Math.max(5, Math.round(finite(appState.calibration.count ?? appState.calibration.calib_count, 5)));
-  const conv = getCalibrationConvergenceInfo(cnt);
-  byId('modalShotGoal')?.classList.remove('hidden');
-  setText('shotGoalEyebrow', 'Sensor-Ausrichtung aktiv');
-  setText('shotGoalTitle', 'Kalibrierung einsatzbereit');
-  setText('shotGoalHelp', 'Die Sensor-Ausrichtung (Höhen- & Seiten-Korrektur) ist gespeichert und gilt automatisch für alle 5 Schusstechniken.');
-  setText('shotGoalFeedback', `Status: ${conv.state} (${cnt}/6 Klicks). Ab 6 Klicks optimal kalibriert.`);
-  syncConfirmShotGoalBtn();
-  byId('btnCloseCalibration')?.classList.remove('hidden');
-  byId('btnSkipShotGoal')?.classList.add('hidden');
-  byId('btnShotGoalConnect')?.classList.add('hidden');
-  byId('btnSkipCalibrationPreview')?.classList.add('hidden');
-  syncGoalCalibrationHeader();
-}
-
-function closeShotGoalModal() {
-  if (isCalibrationPhaseActive()) {
-    showSensorToast('disconnected', 'Kalibrierung noch offen', 'Nutze "Überspringen" oben rechts oder schließe 5 Kalibrierungsschüsse ab.');
-    return;
-  }
-  byId('modalShotGoal')?.classList.add('hidden');
-  appState.goalPopupComplete = false;
 }
 
 function syncGoalCalibrationHeader() {
-  const rawCount = Math.max(0, Math.round(finite(appState.calibration.count ?? appState.calibration.calib_count, 0)));
-  const conv = getCalibrationConvergenceInfo(rawCount);
-  const pitchOffset = finite(appState.calibration.mount_pitch_offset ?? appState.calibration.pitch_offset_deg, 0);
-  const yawOffset = finite(appState.calibration.mount_yaw_offset ?? appState.calibration.yaw_offset_deg, 0);
-
-  const badgeEl = byId('calibCountBadge');
-  if (badgeEl) badgeEl.className = conv.badgeClass;
-  const dotEl = byId('calibAmpelDot');
-  if (dotEl) dotEl.className = conv.dotClass;
-  setText('calibCountBadgeText', conv.cardBadgeLabel);
-
-  setText('calPitchOffsetText', formatSignedAngleDeg(pitchOffset));
-  setText('calYawOffsetText', formatSignedAngleDeg(yawOffset));
-  const convEl = byId('calConvergenceText');
-  if (convEl) {
-    convEl.className = conv.textClass;
-    convEl.textContent = conv.tileLabel;
-  }
-
-  setText('goalCardMainTitle', '2D-Kalibrierung & Trefferbild');
-  setText('goalCardSubtitle', 'SENSOR-AUSRICHTUNG & TORBILD');
-  const calActive = isCalibrationPhaseActive();
-  const calCounterText = `${clamp(rawCount, 0, 5)} / 5`;
-  setText('modalCalibrationProgress', (calActive || appState.goalPopupComplete) ? calCounterText : conv.modalBadgeLabel);
-  byId('btnSkipCalibrationHeader')?.classList.toggle('hidden', !calActive);
   setText(
     'diagFrozenCalibText',
     `e_Ball ${fmt(appState.calibration.e_Ball ?? 0.55, 3)} · gamma_scale ${fmt(appState.calibration.gamma_scale ?? 1.0, 3)}`
@@ -5816,7 +5256,6 @@ function confirmDiscardAndExit() {
   appState.forcedCustomValidation = false;
   appState.sessionShots = [];
   appState.currentPendingShot = null;
-  byId('modalShotGoal')?.classList.add('hidden');
   byId('modalValidation')?.classList.add('hidden');
   navigateTo('screen-home');
   showSensorToast('connected', 'Training verworfen', 'Die Einheit wurde ohne Speichern beendet.');

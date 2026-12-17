@@ -544,7 +544,9 @@
     .no-scrollbar::-webkit-scrollbar-track { background: transparent; }
     .no-scrollbar::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
 
-    #trainingShoeSvg text { user-select: none; }
+    #trainingShoeSvg text,
+    #reportShoeSvg text,
+    #histModalShoeSvg text { user-select: none; }
     #goalPreviewSvg {
       touch-action: manipulation;
       cursor: crosshair;
@@ -552,6 +554,8 @@
     }
     #goalPreviewDynamicFrame,
     #goalPreviewDynamicFrame *,
+    #goalActiveZoneLayer,
+    #goalActiveZoneLayer *,
     #goalWallOverlayLayer,
     #goalWallOverlayLayer *,
     #goalMarkersLayer,
@@ -561,6 +565,82 @@
     .validation-mode-active {
       background-color: var(--primary) !important;
       color: #FFFFFF !important;
+    }
+    .kc-boot-stage {
+      position: relative;
+      width: 6.5rem;
+      aspect-ratio: 150 / 250;
+      flex-shrink: 0;
+    }
+    .kc-boot-stage-sm {
+      width: 5.25rem;
+    }
+    .kc-boot-stage-xs {
+      width: 4.35rem;
+    }
+    .kc-boot-stage > svg,
+    .kc-boot-stage > canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+    .kc-shoe-label-halo {
+      paint-order: stroke;
+      stroke: var(--shoe-body-fill);
+      stroke-width: 2.8px;
+      stroke-linejoin: round;
+    }
+    .kc-heatmap-legend-bar {
+      height: 8px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-subtle);
+      background: linear-gradient(90deg,
+        rgba(56, 189, 248, 0.25) 0%,
+        #38BDF8 14%,
+        #1D4ED8 28%,
+        #22C55E 42%,
+        #EAB308 56%,
+        #F97316 70%,
+        #EF4444 82%,
+        #EC4899 91%,
+        #8B5CF6 100%
+      );
+    }
+    .kc-precision-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.2;
+      border: 1px solid transparent;
+    }
+    .kc-val-chip {
+      background-color: var(--bg-card-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.16s ease;
+    }
+    .kc-val-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .kc-val-chip-active {
+      background-color: var(--primary) !important;
+      color: #FFFFFF !important;
+      border-color: var(--primary) !important;
+      box-shadow: 0 2px 8px -2px rgba(21, 88, 201, 0.45);
+    }
+    .kc-val-quality-active {
+      background-color: var(--lime) !important;
+      color: var(--on-lime) !important;
+      border-color: rgba(3, 4, 7, 0.18) !important;
+      box-shadow: 0 2px 10px -2px rgba(212, 255, 31, 0.35);
     }
     </style>
 </head>
@@ -1169,19 +1249,19 @@ LSM6DSOX Hardware-Fehler (SPI WHO_AM_I != 0x6C) – Kabel/Lötstellen D7–D10 p
 <div class="flex items-center gap-2">
 <div class="w-8 h-8 rounded-xl kc-box-primary flex items-center justify-center kc-text-primary font-extrabold text-sm">KI</div>
 <div>
-<span class="text-[10px] font-extrabold uppercase tracking-wider kc-label-accent block">Messwert-Coaching</span>
+<span class="text-[10px] font-extrabold uppercase tracking-wider kc-label-accent block">Platz-Coaching</span>
 <h3 class="text-sm font-extrabold kc-text-primary">KI-Coach</h3>
 </div>
 </div>
-<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full kc-card-elevated kc-text-secondary" id="coachModeBadge">Wartet auf Schuss</span>
+<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full kc-card-elevated kc-text-secondary" id="coachModeBadge">Offline-Coach bereit</span>
 </div>
 <div class="min-h-[92px] max-h-52 overflow-y-auto no-scrollbar space-y-2.5 kc-card-inset rounded-2xl p-3 mb-2.5 text-xs" id="aiCoachChatList">
-<p class="kc-text-secondary">Sobald ein echter Sensorschuss eintrifft, erhältst du hier eine individuelle Analyse.</p>
+<p class="kc-text-secondary">Schieß los – nach jedem Versuch bekommst du hier direktes Trainer-Feedback vom Platz.</p>
 </div>
 <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2">
-<button class="px-2.5 py-1 rounded-full kc-btn-secondary text-[11px] font-semibold shrink-0" onclick="askAiCoach('Wie verbessere ich meine Knöchel-Stabilität?')" type="button">Knöchel-Stabilität</button>
-<button class="px-2.5 py-1 rounded-full kc-btn-secondary text-[11px] font-semibold shrink-0" onclick="askAiCoach('Wie optimiere ich meine Kraftübertragung?')" type="button">Kraftübertragung</button>
-<button class="px-2.5 py-1 rounded-full kc-btn-secondary text-[11px] font-semibold shrink-0" onclick="askAiCoach('Wie verbessere ich Treffpunkt und Fußhaltung?')" type="button">Treffpunkt &amp; Fußhaltung</button>
+<button class="px-2.5 py-1 rounded-full kc-btn-secondary text-[11px] font-semibold shrink-0" onclick="askAiCoach('Wie verbessere ich meine Fußstabilität?')" type="button">Fußstabilität</button>
+<button class="px-2.5 py-1 rounded-full kc-btn-secondary text-[11px] font-semibold shrink-0" onclick="askAiCoach('Wie bekomme ich mehr Schusshärte?')" type="button">Schusshärte</button>
+<button class="px-2.5 py-1 rounded-full kc-btn-secondary text-[11px] font-semibold shrink-0" onclick="askAiCoach('Wie verbessere ich Trefferzone und Fußhaltung?')" type="button">Trefferzone &amp; Fußhaltung</button>
 </div>
 <form class="flex gap-2 mt-1" onsubmit="handleAiCoachSubmit(event)">
 <input class="flex-1 kc-input rounded-xl px-3 py-2 text-xs" id="aiCoachInput" placeholder="Stelle eine Rückfrage zur Session …" type="text"/>
@@ -1207,12 +1287,15 @@ LSM6DSOX Hardware-Fehler (SPI WHO_AM_I != 0x6C) – Kabel/Lötstellen D7–D10 p
 <rect fill="var(--goal-turf)" height="26" width="576" x="0" y="316"></rect>
 <rect fill="transparent" height="342" width="576" x="0" y="0"></rect>
 <g id="goalPreviewDynamicFrame" pointer-events="none"></g>
+<g id="goalActiveZoneLayer" pointer-events="none"></g>
 <g id="goalWallOverlayLayer" pointer-events="none"></g>
 <g id="goalMarkersLayer" pointer-events="none"></g>
 </svg>
 </div>
 <div class="mt-2 px-3 flex items-center justify-between gap-2 text-[10px] kc-text-secondary">
-<span><strong class="kc-text-primary" id="goalEstCoordsText">Tippe ins Tor, um deinen Trefferpunkt zu markieren</strong></span>
+<div class="flex flex-wrap items-center gap-1.5 min-w-0" id="goalPrecisionBadgeWrap">
+<strong class="kc-text-primary" id="goalEstCoordsText">Tippe ins Tor, um deinen Trefferpunkt zu markieren</strong>
+</div>
 <span class="font-bold kc-text-primary shrink-0" id="goalHitRateText">Treffer: –</span>
 </div>
 <div class="mt-1 px-3 flex items-center justify-between text-[10px] kc-text-muted">
@@ -1249,6 +1332,51 @@ LSM6DSOX Hardware-Fehler (SPI WHO_AM_I != 0x6C) – Kabel/Lötstellen D7–D10 p
 </div>
 </div>
 
+<!-- KOMPAKTES VALIDIERUNGS-PANEL (NUR BEI VALIDIERUNGSMODUS = EIN) -->
+<div class="hidden apple-card p-3.5 border-2 space-y-2.5" id="compactValidationPanel" style="border-color: var(--border-strong);">
+<div class="flex items-center justify-between gap-2">
+<div class="min-w-0">
+<span class="text-[10px] font-extrabold uppercase tracking-wider kc-label-accent block">Validierungs-Tags</span>
+<h3 class="text-xs font-extrabold kc-text-primary truncate" id="valCompactShotLabel">Schuss #1</h3>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<select aria-label="Validierungstechnik" class="kc-input rounded-lg px-2 py-1 text-[11px] font-bold" id="valCompactTechSelect" onchange="setCompactValTech(this.value)">
+<option value="Vollspann">Vollspann</option>
+<option value="Flatterball">Flatterball</option>
+<option value="Innenseite-Effet">Innenseite-Effet</option>
+<option value="Aussenrist">Außenrist</option>
+<option value="Top-Spin">Top-Spin</option>
+</select>
+<span class="px-2 py-0.5 rounded-full kc-card-elevated text-[10px] font-bold kc-text-secondary" id="valCompactSavedBadge">Offen</span>
+</div>
+</div>
+<div>
+<span class="text-[10px] font-extrabold uppercase tracking-wider kc-text-secondary block mb-1.5">Bewertung (Pflicht)</span>
+<div class="grid grid-cols-3 gap-1.5" id="valCompactQualityGroup">
+<button class="py-1.5 px-2 rounded-xl text-[11px] font-extrabold kc-val-chip" data-quality="Sauber (Referenz)" onclick="selectCompactValQuality('Sauber (Referenz)')" type="button">Sauber (Referenz)</button>
+<button class="py-1.5 px-2 rounded-xl text-[11px] font-extrabold kc-val-chip" data-quality="Okay" onclick="selectCompactValQuality('Okay')" type="button">Okay</button>
+<button class="py-1.5 px-2 rounded-xl text-[11px] font-extrabold kc-val-chip" data-quality="Fehlerhaft" onclick="selectCompactValQuality('Fehlerhaft')" type="button">Fehlerhaft</button>
+</div>
+</div>
+<div>
+<span class="text-[10px] font-extrabold uppercase tracking-wider kc-text-secondary block mb-1.5">Beobachtung (Optional, Mehrfachauswahl)</span>
+<div class="flex flex-wrap gap-1.5" id="valCompactTagsGroup">
+<button class="px-2.5 py-1 rounded-full text-[11px] font-bold kc-val-chip" data-tag="Standard" onclick="toggleCompactValTag('Standard')" type="button">Standard</button>
+<button class="px-2.5 py-1 rounded-full text-[11px] font-bold kc-val-chip" data-tag="Rücklage" onclick="toggleCompactValTag('Rücklage')" type="button">Rücklage</button>
+<button class="px-2.5 py-1 rounded-full text-[11px] font-bold kc-val-chip" data-tag="Zu weit vorgebeugt" onclick="toggleCompactValTag('Zu weit vorgebeugt')" type="button">Zu weit vorgebeugt</button>
+<button class="px-2.5 py-1 rounded-full text-[11px] font-bold kc-val-chip" data-tag="Standbein falsch" onclick="toggleCompactValTag('Standbein falsch')" type="button">Standbein falsch</button>
+<button class="px-2.5 py-1 rounded-full text-[11px] font-bold kc-val-chip" data-tag="Arm eng" onclick="toggleCompactValTag('Arm eng')" type="button">Arm eng</button>
+<button class="px-2.5 py-1 rounded-full text-[11px] font-bold kc-val-chip" data-tag="Ferse nicht hoch" onclick="toggleCompactValTag('Ferse nicht hoch')" type="button">Ferse nicht hoch</button>
+<button class="px-2.5 py-1 rounded-full text-[11px] font-bold kc-val-chip" data-tag="Wenig Durchschwung" onclick="toggleCompactValTag('Wenig Durchschwung')" type="button">Wenig Durchschwung</button>
+</div>
+</div>
+<input class="w-full rounded-xl kc-input px-3 py-1.5 text-xs" id="valCompactNoteInput" maxlength="140" oninput="setCompactValNote(this.value)" placeholder="Kurze Notiz (optional) …" type="text"/>
+<div class="grid grid-cols-3 gap-2">
+<button class="col-span-2 py-2 rounded-xl kc-btn-lime text-xs shadow-sm transition active:scale-95" id="btnSaveCompactValidation" onclick="saveCompactValidationShot()" type="button">Tags speichern</button>
+<button class="py-2 rounded-xl kc-box-warn kc-status-warn text-xs font-extrabold transition active:scale-95" id="btnInvalidCompactValidation" onclick="markCompactValidationShotInvalid()" type="button">Ungültig</button>
+</div>
+</div>
+
 <div class="apple-card p-3.5 flex flex-col gap-2.5">
 <div class="flex items-center justify-between gap-2">
 <div class="flex items-center gap-2">
@@ -1281,6 +1409,93 @@ LSM6DSOX Hardware-Fehler (SPI WHO_AM_I != 0x6C) – Kabel/Lötstellen D7–D10 p
 </div>
 </div>
 
+<!-- EBENE A — OBEN: HAUPTKENNWERTE (KLAR & OHNE LABORWERTE) -->
+<div class="apple-card p-4" id="playerMainMetricsCard">
+<div class="flex items-center justify-between mb-3">
+<div>
+<span class="text-[10px] font-extrabold uppercase tracking-wider kc-label-accent block">Spieler-Auswertung</span>
+<h3 class="text-sm font-extrabold kc-text-primary">Hauptkennwerte</h3>
+</div>
+<span class="text-[10px] font-bold kc-text-muted" id="mainMetricsModeHint">Wartet auf Schuss</span>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div class="p-3 rounded-2xl kc-card-elevated">
+<span class="text-[10px] font-extrabold uppercase kc-text-secondary block">Trefferzone</span>
+<strong class="text-sm font-extrabold kc-text-primary block mt-1 leading-snug" id="mainValHitZone">–</strong>
+<p class="text-[11px] font-semibold kc-text-secondary mt-0.5 leading-snug" id="mainSubHitZone">–</p>
+</div>
+<div class="p-3 rounded-2xl kc-card-elevated">
+<span class="text-[10px] font-extrabold uppercase kc-text-secondary block">Treffhöhe</span>
+<strong class="text-sm font-extrabold kc-text-primary block mt-1 leading-snug" id="mainValHitHeight">–</strong>
+<p class="text-[11px] font-semibold kc-text-secondary mt-0.5 leading-snug" id="mainSubHitHeight">–</p>
+</div>
+<div class="p-3 rounded-2xl kc-card-elevated">
+<span class="text-[10px] font-extrabold uppercase kc-text-secondary block">Fußhaltung</span>
+<strong class="text-sm font-extrabold kc-text-primary block mt-1 leading-snug" id="mainValFootPosture">–</strong>
+<p class="text-[11px] font-semibold kc-text-secondary mt-0.5 leading-snug" id="mainSubFootPosture">–</p>
+</div>
+<div class="p-3 rounded-2xl kc-card-elevated">
+<span class="text-[10px] font-extrabold uppercase kc-text-secondary block">Fußstabilität</span>
+<strong class="text-sm font-extrabold kc-text-primary block mt-1 leading-snug" id="mainValStability">–</strong>
+<p class="text-[11px] font-semibold kc-text-secondary mt-0.5 leading-snug" id="mainSubStability">–</p>
+</div>
+<div class="p-3 rounded-2xl kc-card-elevated">
+<span class="text-[10px] font-extrabold uppercase kc-text-secondary block">Durchschwingen</span>
+<strong class="text-sm font-extrabold kc-text-primary block mt-1 leading-snug" id="mainValFollowThrough">–</strong>
+<p class="text-[11px] font-semibold kc-text-secondary mt-0.5 leading-snug" id="mainSubFollowThrough">–</p>
+</div>
+<div class="p-3 rounded-2xl kc-card-elevated">
+<span class="text-[10px] font-extrabold uppercase kc-text-secondary block">Präzision</span>
+<div class="mt-1" id="mainValPrecision"><strong class="text-sm font-extrabold kc-text-primary">Ins Tor tippen</strong></div>
+<p class="text-[11px] font-semibold kc-text-secondary mt-0.5 leading-snug" id="mainSubPrecision">Tippe ins 2D-Tor</p>
+</div>
+</div>
+</div>
+
+<!-- DYNAMISCHE FUSS-HEATMAP (CANVAS KDE + ERGONOMISCHER SCHUH) -->
+<div class="apple-card p-4">
+<div class="flex items-center justify-between mb-2.5">
+<div>
+<span class="text-[10px] font-extrabold uppercase tracking-wider kc-label-accent block" id="shoeFootLabel">Rechter Schuh · Draufsicht</span>
+<h3 class="text-sm font-extrabold kc-text-primary">Dynamische Fuß-Heatmap</h3>
+</div>
+<span class="px-2.5 py-1 rounded-xl text-xs font-extrabold kc-card-elevated kc-text-muted" id="shoeMatchBadge">–</span>
+</div>
+<div class="grid grid-cols-12 gap-3 items-center">
+<div class="col-span-5 flex flex-col items-center justify-center rounded-2xl p-2 shadow-inner" style="background: var(--shoe-stage-bg); border: 1px solid var(--border-subtle);">
+<div class="kc-boot-stage" id="trainingShoeStage">
+<svg id="trainingShoeBaseSvg" viewbox="0 0 150 250"></svg>
+<canvas id="trainingShoeCanvas"></canvas>
+<svg id="trainingShoeSvg" viewbox="0 0 150 250"></svg>
+</div>
+</div>
+<div class="col-span-7 flex flex-col gap-2 text-xs">
+<div class="p-2.5 rounded-xl kc-card-elevated">
+<span class="text-[10px] font-bold uppercase kc-text-muted block">Trefferzone</span>
+<strong class="text-sm font-extrabold kc-text-primary block mt-0.5" id="shoeInfoZone">–</strong>
+<span class="text-[10px] font-semibold kc-text-secondary" id="shoeInfoZoneSub">Noch offen</span>
+</div>
+<div class="p-2.5 rounded-xl kc-card-elevated">
+<span class="text-[10px] font-bold uppercase kc-text-muted block">Fußhaltung</span>
+<strong class="text-sm font-extrabold kc-text-primary block mt-0.5" id="shoeInfoPosture">–</strong>
+<span class="text-[10px] font-semibold kc-text-secondary" id="shoeInfoPostureSub">Noch offen</span>
+</div>
+<div class="p-2.5 rounded-xl kc-card-elevated">
+<span class="text-[10px] font-bold uppercase kc-text-muted block">Seitliche Stellung</span>
+<strong class="text-sm font-extrabold kc-text-primary block mt-0.5" id="shoeInfoLateral">–</strong>
+<span class="text-[10px] font-semibold kc-text-secondary" id="shoeInfoLateralSub">Noch offen</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2.5 mt-3 text-[10px] font-bold kc-text-secondary">
+<span>Selten</span>
+<div class="kc-heatmap-legend-bar flex-1"></div>
+<span>Hotspot</span>
+<span class="ml-1 kc-text-muted">Zehen ↑</span>
+</div>
+</div>
+
+<!-- GESAMT-PERFORMANCE (6-ACHSEN-RADAR) -->
 <div class="apple-card p-4 flex flex-col items-center">
 <div class="w-full flex items-center justify-between mb-1">
 <div>
@@ -1296,89 +1511,64 @@ LSM6DSOX Hardware-Fehler (SPI WHO_AM_I != 0x6C) – Kabel/Lötstellen D7–D10 p
 <span>Schwach</span><span>Solide</span><span>Gut</span><span>Sehr gut</span><span>Exzellent</span>
 </div>
 <div class="w-full mt-3 pt-3 border-t space-y-2 text-xs" id="featureAttributionPanel" style="border-color: var(--border-subtle);">
-<p class="text-[11px] kc-text-secondary text-center">Nach dem ersten Sensorschuss erscheinen hier deine wichtigsten Korrekturhebel und Stärken.</p>
+<p class="text-[11px] kc-text-secondary text-center">Nach dem ersten Schuss siehst du hier deine größten Stärken und den wichtigsten Hebel.</p>
 </div>
 </div>
 
-<div class="apple-card p-4">
-<div class="flex items-center justify-between mb-2.5">
-<div>
-<span class="text-[10px] font-extrabold uppercase tracking-wider kc-label-accent block" id="shoeFootLabel">Schuh-Draufsicht</span>
-<h3 class="text-sm font-extrabold kc-text-primary">Dynamische Fuß-Heatmap</h3>
-</div>
-<span class="px-2.5 py-1 rounded-xl text-xs font-extrabold text-white" id="shoeMatchBadge" style="background-color: #64748B;">–</span>
-</div>
-<div class="grid grid-cols-12 gap-3 items-center">
-<div class="col-span-5 flex flex-col items-center justify-center rounded-2xl p-2 shadow-inner" style="background: var(--shoe-stage-bg); border: 1px solid var(--border-subtle);">
-<svg class="w-24 h-40 overflow-visible" id="trainingShoeSvg" viewbox="0 0 150 250"></svg>
-</div>
-<div class="col-span-7 flex flex-col gap-2 text-xs">
-<div class="p-2.5 rounded-xl kc-card-elevated">
-<span class="text-[10px] font-bold uppercase kc-text-muted block">Treffpunkt horizontal</span>
-<div class="flex items-baseline justify-between mt-0.5"><strong class="text-sm font-extrabold kc-text-primary" id="valPsiN">–</strong><span class="text-[11px] font-bold kc-text-secondary" id="labelPsiZone">Noch offen</span></div>
-</div>
-<div class="p-2.5 rounded-xl kc-card-elevated">
-<span class="text-[10px] font-bold uppercase kc-text-muted block">Fußneigung</span>
-<strong class="text-sm font-extrabold kc-text-primary block mt-0.5" id="valThetaPitch">–</strong>
-<span class="text-[10px] font-semibold kc-text-secondary" id="targetThetaPitch">Noch offen</span>
-</div>
-<div class="p-2.5 rounded-xl kc-card-elevated">
-<span class="text-[10px] font-bold uppercase kc-text-muted block">Fußkippung</span>
-<strong class="text-sm font-extrabold kc-text-primary block mt-0.5" id="valPhiRoll">–</strong>
-<span class="text-[10px] font-semibold kc-text-secondary" id="targetPhiRoll">Noch offen</span>
-</div>
-</div>
-</div>
-<div class="flex flex-wrap gap-2 mt-3 text-[9px] kc-text-secondary">
-<span>🟩 selten</span><span>🟢 häufiger</span><span>🟡 gebündelt</span><span>🟠 oft</span><span>🔴 Hotspot</span><span class="ml-auto">Zehen ↑</span>
-</div>
-</div>
-
-<div class="apple-card p-4">
-<div class="mb-3">
-<span class="text-[10px] font-extrabold uppercase tracking-wider kc-label-accent block">Biomechanik-Auswertung</span>
-<h3 class="text-sm font-extrabold kc-text-primary">Deine Kern-Werte</h3>
-</div>
-<div class="grid grid-cols-2 gap-2.5">
-<div class="p-3 rounded-2xl kc-card-elevated"><span class="text-[10px] font-extrabold uppercase kc-text-secondary">IMPULS-EFFIZIENZ</span><strong class="text-lg font-extrabold kc-text-primary block mt-1" id="valQOmega">–</strong><p class="text-[10px] kc-text-muted mt-0.5" id="subQOmega">–</p></div>
-<div class="p-3 rounded-2xl kc-card-elevated"><span class="text-[10px] font-extrabold uppercase kc-text-secondary">SPRUNGGELENK-STABILITÄT</span><strong class="text-lg font-extrabold kc-text-primary block mt-1" id="valDTheta">–</strong><span class="text-[11px] font-extrabold kc-text-secondary" id="unitDTheta">–</span><p class="text-[10px] kc-text-muted mt-0.5" id="subDTheta">–</p></div>
-<div class="p-3 rounded-2xl kc-card-elevated"><span class="text-[10px] font-extrabold uppercase kc-text-secondary">SCHWUNG-BESCHLEUNIGUNG</span><strong class="text-base font-extrabold kc-text-primary block mt-1" id="valAlphaRel">–</strong><p class="text-[10px] kc-text-muted mt-0.5" id="subAlphaRel">–</p></div>
-<div class="p-3 rounded-2xl kc-card-elevated"><span class="text-[10px] font-extrabold uppercase kc-text-secondary">DURCHSCHWUNG-WINKEL</span><strong class="text-base font-extrabold kc-text-primary block mt-1" id="valThetaFT">–</strong><p class="text-[10px] kc-text-muted mt-0.5" id="subTauHalf">–</p></div>
-<div class="p-3 rounded-2xl kc-card-elevated"><span class="text-[10px] font-extrabold uppercase kc-text-secondary">SCHUHNEIGUNG (VERTIKAL)</span><strong class="text-base font-extrabold kc-text-primary block mt-1" id="valCoreTreffer">–</strong><p class="text-[10px] kc-text-muted mt-0.5" id="subCoreTreffer">–</p></div>
-<div class="p-3 rounded-2xl kc-card-elevated"><span class="text-[10px] font-extrabold uppercase kc-text-secondary">BALLKONTAKT-DAUER</span><strong class="text-base font-extrabold kc-text-primary block mt-1" id="valTauHalf">–</strong><p class="text-[10px] kc-text-muted mt-0.5" id="subCoreHaltung">–</p></div>
-</div>
-<div class="grid grid-cols-3 gap-2 mt-2.5">
-<div class="p-2.5 rounded-xl kc-card-elevated"><span class="text-[9px] kc-text-secondary block">Aufprall-Wucht</span><strong class="text-sm font-extrabold kc-text-primary" id="metricImpactForce">–</strong></div>
-<div class="p-2.5 rounded-xl kc-card-elevated"><span class="text-[9px] kc-text-secondary block">Schlagmasse</span><strong class="text-sm font-extrabold kc-text-primary" id="metricEffectiveMass">–</strong></div>
-<div class="p-2.5 rounded-xl kc-card-elevated"><span class="text-[9px] kc-text-secondary block">Kontaktsteifigkeit</span><strong class="text-sm font-extrabold kc-text-primary" id="metricKInd">–</strong></div>
-</div>
-</div>
-
+<!-- EBENE B — UNTEN: KOMPAKTE EXTRA-KARTE „SCHUSSHÄRTE & EFFET“ -->
 <div class="apple-card p-4 border-l-4" style="border-left-color: var(--primary);">
 <div class="flex items-center justify-between mb-3">
 <div>
 <span class="text-[10px] font-extrabold uppercase tracking-wider kc-label-accent block">Ballflug-Kennwerte</span>
-<h3 class="text-sm font-extrabold kc-text-primary">Schusshärte und Effet / Spin-Anteil</h3>
+<h3 class="text-sm font-extrabold kc-text-primary">Schusshärte &amp; Effet</h3>
 </div>
 <span class="hidden px-2.5 py-0.5 rounded-full kc-box-warn kc-status-warn text-[10px] font-extrabold" id="knuckleEffectBadge">Flatter-Effekt</span>
 </div>
 <div class="grid grid-cols-2 gap-3">
 <div class="p-3.5 rounded-2xl kc-card-elevated">
-<span class="text-[10px] font-bold uppercase kc-label-accent block">BALLGESCHWINDIGKEIT</span>
+<span class="text-[10px] font-bold uppercase kc-label-accent block">Schusshärte</span>
 <div class="flex items-baseline gap-1.5 mt-1"><span class="text-2xl font-extrabold font-mono kc-text-primary" id="valVBallKmh">–</span><span class="text-xs font-bold kc-label-accent">km/h</span></div>
-<span class="text-[11px] kc-text-secondary font-mono block mt-0.5" id="valVBallMps">–</span>
+<span class="text-[11px] kc-text-secondary block mt-0.5" id="valVBallRefSub">–</span>
 </div>
 <div class="p-3.5 rounded-2xl kc-card-elevated">
-<span class="text-[10px] font-bold uppercase kc-label-accent block">SPIN-ANTEIL</span>
-<div class="flex flex-wrap items-baseline gap-1 mt-1"><span class="text-2xl font-extrabold font-mono kc-text-primary" id="valETanPct">–</span><span class="text-[11px] font-bold kc-label-accent">% Effet / Drall</span></div>
+<span class="text-[10px] font-bold uppercase kc-label-accent block">Effet</span>
+<div class="flex items-baseline gap-1 mt-1"><span class="text-2xl font-extrabold font-mono kc-text-primary" id="valETanPct">–</span><span class="text-xs font-bold kc-label-accent">%</span></div>
 <span class="text-[11px] kc-text-secondary block mt-0.5" id="subETanDesc">–</span>
 </div>
 </div>
-<div class="grid grid-cols-2 gap-2 mt-2">
-<div class="rounded-xl kc-card-elevated p-2"><span class="text-[9px] kc-label-accent">Rotations-Erhalt</span><strong class="block text-sm kc-text-primary" id="metricQOmegaSecondary">– %</strong></div>
-<div class="rounded-xl kc-card-elevated p-2"><span class="text-[9px] kc-label-accent">Ball-Verformung</span><strong class="block text-sm kc-text-primary" id="metricCompression">– cm</strong></div>
+</div>
+
+<!-- EBENE C — EINGEKLAPPT: EXPERTEN- & ROHDATEN -->
+<details class="kc-dev-accordion" id="expertRawDataDetails">
+<summary>
+<span>Experten- &amp; Rohdaten</span>
+<svg class="w-4 h-4 kc-dev-chevron kc-label-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</summary>
+<div class="px-3.5 pb-3.5 pt-2.5 border-t space-y-2.5 text-xs" style="border-color: var(--border-subtle);">
+<div class="grid grid-cols-2 gap-2">
+<div class="p-2.5 rounded-xl kc-card-inset"><span class="text-[10px] kc-text-secondary block">Schwung-Erhalt (Q_omega)</span><strong class="font-mono text-sm kc-text-primary" id="expQOmega">–</strong></div>
+<div class="p-2.5 rounded-xl kc-card-inset"><span class="text-[10px] kc-text-secondary block">Ball-Komprimierung (delta_max)</span><strong class="font-mono text-sm kc-text-primary" id="expDeltaMax">–</strong></div>
+<div class="p-2.5 rounded-xl kc-card-inset"><span class="text-[10px] kc-text-secondary block">Kontaktdauer (T_stoss)</span><strong class="font-mono text-sm kc-text-primary" id="expTStoss">–</strong></div>
+<div class="p-2.5 rounded-xl kc-card-inset"><span class="text-[10px] kc-text-secondary block">Brems-Halbwertszeit (tau_half)</span><strong class="font-mono text-sm kc-text-primary" id="expTauHalf">–</strong></div>
+<div class="p-2.5 rounded-xl kc-card-inset"><span class="text-[10px] kc-text-secondary block">Anzug vor Treffpunkt (alpha_rel)</span><strong class="font-mono text-sm kc-text-primary" id="expAlphaRel">–</strong></div>
+<div class="p-2.5 rounded-xl kc-card-inset"><span class="text-[10px] kc-text-secondary block">Aufprall-Wucht (a_peak)</span><strong class="font-mono text-sm kc-text-primary" id="expAPeak">–</strong></div>
+<div class="p-2.5 rounded-xl kc-card-inset"><span class="text-[10px] kc-text-secondary block">Schlagmasse (M_eff)</span><strong class="font-mono text-sm kc-text-primary" id="expMEff">–</strong></div>
+<div class="p-2.5 rounded-xl kc-card-inset"><span class="text-[10px] kc-text-secondary block">Kontaktsteifigkeit (k_ind)</span><strong class="font-mono text-sm kc-text-primary" id="expKInd">–</strong></div>
+<div class="p-2.5 rounded-xl kc-card-inset"><span class="text-[10px] kc-text-secondary block">Gelenk-Nachgeben (dtheta_norm)</span><strong class="font-mono text-sm kc-text-primary" id="expDTheta">–</strong></div>
+<div class="p-2.5 rounded-xl kc-card-inset"><span class="text-[10px] kc-text-secondary block">Ball-Tempo / Scheranteil</span><strong class="font-mono text-sm kc-text-primary" id="expVBallETan">–</strong></div>
+</div>
+<div class="grid grid-cols-3 gap-2">
+<div class="p-2 rounded-xl kc-card-inset"><span class="text-[9px] kc-text-secondary block">psi_n</span><strong class="font-mono text-xs kc-text-primary" id="expPsiDeg">–</strong></div>
+<div class="p-2 rounded-xl kc-card-inset"><span class="text-[9px] kc-text-secondary block">alpha_n</span><strong class="font-mono text-xs kc-text-primary" id="expAlphaNDeg">–</strong></div>
+<div class="p-2 rounded-xl kc-card-inset"><span class="text-[9px] kc-text-secondary block">theta_pitch</span><strong class="font-mono text-xs kc-text-primary" id="expPitchDeg">–</strong></div>
+<div class="p-2 rounded-xl kc-card-inset"><span class="text-[9px] kc-text-secondary block">phi_roll</span><strong class="font-mono text-xs kc-text-primary" id="expRollDeg">–</strong></div>
+<div class="p-2 rounded-xl kc-card-inset"><span class="text-[9px] kc-text-secondary block">theta_ft</span><strong class="font-mono text-xs kc-text-primary" id="expThetaFtDeg">–</strong></div>
+<div class="p-2 rounded-xl kc-card-inset"><span class="text-[9px] kc-text-secondary block">v_treff</span><strong class="font-mono text-xs kc-text-primary" id="expVTreffMps">–</strong></div>
 </div>
 </div>
+</details>
 
 <div class="apple-card p-3 flex items-center justify-between text-[11px]">
 <span class="font-bold kc-text-secondary">Trainingsdauer</span>
@@ -1421,7 +1611,11 @@ LSM6DSOX Hardware-Fehler (SPI WHO_AM_I != 0x6C) – Kabel/Lötstellen D7–D10 p
 <svg class="w-44 h-44 overflow-visible" id="reportRadarSvg" viewbox="0 0 340 340"></svg>
 </div>
 <div class="col-span-5 flex flex-col items-center rounded-2xl p-2" style="background: var(--shoe-stage-bg); border: 1px solid var(--border-subtle);">
-<svg class="w-20 h-32 overflow-visible" id="reportShoeSvg" viewbox="0 0 150 250"></svg>
+<div class="kc-boot-stage kc-boot-stage-sm" id="reportShoeStage">
+<svg id="reportShoeBaseSvg" viewbox="0 0 150 250"></svg>
+<canvas id="reportShoeCanvas"></canvas>
+<svg id="reportShoeSvg" viewbox="0 0 150 250"></svg>
+</div>
 <span class="text-[10px] font-extrabold kc-text-primary mt-1" id="repShoeMatchText">Trefferfläche: 86%</span>
 </div>
 </div>
@@ -1766,7 +1960,11 @@ LSM6DSOX Hardware-Fehler (SPI WHO_AM_I != 0x6C) – Kabel/Lötstellen D7–D10 p
 <svg class="w-40 h-40 overflow-visible" id="histModalRadarSvg" viewbox="0 0 340 340"></svg>
 </div>
 <div class="col-span-5 flex flex-col items-center rounded-2xl p-2" style="background: var(--shoe-stage-bg); border: 1px solid var(--border-subtle);">
-<svg class="w-16 h-28 overflow-visible" id="histModalShoeSvg" viewbox="0 0 150 250"></svg>
+<div class="kc-boot-stage kc-boot-stage-xs" id="histModalShoeStage">
+<svg id="histModalShoeBaseSvg" viewbox="0 0 150 250"></svg>
+<canvas id="histModalShoeCanvas"></canvas>
+<svg id="histModalShoeSvg" viewbox="0 0 150 250"></svg>
+</div>
 <span class="text-[10px] font-extrabold kc-text-primary mt-1" id="histModalPsiText">Trefferfläche: Mittig</span>
 </div>
 </div>
@@ -1987,6 +2185,7 @@ const VALIDATION_CSV_COLUMNS = [
   'theta_pitch_deg','phi_roll_deg','alpha_rel_s1','theta_ft_deg','tau_half_ms',
   'y_goal_m','z_goal_m','on_target','cal_e_Ball','cal_pitch','cal_yaw','cal_gamma'
 ];
+const CSV_HEADER_45 = VALIDATION_CSV_COLUMNS;
 
 const RECONSTRUCTED_CSV_FIELDS = [
   'psi_n_deg','alpha_n_deg','T_stoss_ms','a_peak_g','dv_stoss_mps','delta_max_cm','dtheta_norm',
@@ -1995,9 +2194,87 @@ const RECONSTRUCTED_CSV_FIELDS = [
   'tau_half_ms','y_goal_m','z_goal_m','on_target'
 ];
 
-const KICKCOACH_SYSTEM_PROMPT = `Du bist KickCoach, ein präziser deutscher Fußball-Biomechanik-Coach für das 5-Klassen-Sensorsystem (Vollspann, Flatterball, Innenseite-Effet, Aussenrist, Top-Spin). Antworte stets neutral ohne Spielernamen direkt in der Du-Form in maximal 4 prägnanten Sätzen oder kurzen Punkten: 1. Treffer- und Technik-Fazit in 0–100 % (inkl. Abgleich von target_technique mit esp_shot_type_foot_adjusted aus "vollspann", "flatterball", "innenrist", "aussenrist", "topspin"), 2. größte Stärke loben, 3. wichtigsten Korrekturhebel aus top_losses oder active_cap_reason in eine körperlich spürbare Bewegungsanweisung übersetzen (z. B. Standfußposition, Sprunggelenk verriegeln, Durchschwung steuern, Fußöffnung), 4. kurze Motivation oder präzise Antwort auf eine Rückfrage.
-Technik-Leitbild Top-Spin: Kraftvoller, halbfrontaler Innenspann-Stoß (psi_n_deg +6°..+26° Rechtsfuß-Referenz, v_ball_rel 0.75–0.98) mit aktivem Aufwärts-Peitschenzug (alpha_rel_s1 > 1.8 s⁻¹) und kontrolliertem Aufwärts-Brush (E_tan 0.17–0.34) für starken Magnus-Abtrieb.
-Messfehler-Hierarchie (6660-Hz-Validierung): Höchste Präzision bei Q_omega (0.2 %), tau_half_ms (0.3 %), T_stoss_ms (1.1 %), theta_ft_deg (1.1 %), k_ind (1.9 %), M_eff_kg (2.6 %) sowie kalibriertem psi_n_deg (1.94° MAE), theta_pitch_deg (2.44° MAE), E_tan (0.037 MAE) und v_ball_rel (5.51 % MAPE). Bewerte Schusshärte und Impulsübertragung über v_ball_rel, Q_omega und T_stoss_ms – a_peak_g hat durch ±16-g-Clipping + Halbsinus-Fit einen bekannten systematischen Bias von -24.1 % (niemals ein moderates a_peak_g als zu schwachen Stoß interpretieren!). Verwende niemals eine 1–10-Skala und erfinde keine Messwerte.`;
+// Zentrales UI-Schwellen-Objekt (optional überschreibbar über model_params.json -> ui_thresholds)
+const UI_THRESHOLDS = {
+  hitZone: {
+    innenristMinDeg: 24.0,
+    aussenristMaxDeg: -22.0,
+    topSpinMinDeg: -8.0,
+    topSpinMaxDeg: 30.0
+  },
+  hitHeight: {
+    defaultMinDeg: -22.5,
+    defaultMaxDeg: -10.0,
+    defaultToleranceDeg: 11.0,
+    slightBandFactor: 0.55
+  },
+  footPosture: {
+    defaultPitchMinDeg: -52.0,
+    defaultPitchMaxDeg: -38.0,
+    flatMarginDeg: 6.0,
+    steepMarginDeg: 8.0,
+    neutralRollMaxDeg: 15.0
+  },
+  footStability: {
+    veryStableMax: 0.14,
+    stableMax: 0.23,
+    slightlyWobblyMax: 0.33
+  },
+  followThrough: {
+    defaultMinDeg: 48.0,
+    defaultMaxDeg: 75.0,
+    defaultToleranceDeg: 24.0,
+    slightBandFactor: 0.50
+  },
+  effet: {
+    minimalMaxPct: 10.0,
+    lightMaxPct: 17.0,
+    mediumMaxPct: 24.0
+  },
+  precision: {
+    topCornerRx: 0.80,
+    topCornerRz: 0.72,
+    bottomCornerRx: 0.80,
+    bottomCornerRz: 0.24,
+    upperPostRx: 0.68,
+    upperPostRz: 0.56,
+    lowNearCornerRx: 0.58,
+    lowNearCornerRz: 0.20,
+    midPostRx: 0.72,
+    underCrossbarRxMax: 0.68,
+    underCrossbarRz: 0.84,
+    sidePlacedRxMin: 0.38,
+    sidePlacedRxMax: 0.72
+  },
+  heatmap: {
+    gridW: 150,
+    gridH: 250,
+    sigmaX: 15.5,
+    sigmaY: 20.0,
+    cutoff: 0.035,
+    gamma: 0.88,
+    badgeLimeMinPct: 80
+  }
+};
+
+function getUiThresholds() {
+  const custom = appState?.modelParams?.ui_thresholds;
+  if (!custom || typeof custom !== 'object') return UI_THRESHOLDS;
+  const merged = {};
+  for (const key of Object.keys(UI_THRESHOLDS)) {
+    merged[key] = (custom[key] && typeof custom[key] === 'object')
+      ? { ...UI_THRESHOLDS[key], ...custom[key] }
+      : { ...UI_THRESHOLDS[key] };
+  }
+  return merged;
+}
+
+const KICKCOACH_SYSTEM_PROMPT = `Du bist ein erfahrener, objektiver und motivierender Fußballtrainer direkt am Trainingsplatz. Sprich den Spieler direkt mit Du an, locker und menschlich, als stündest du neben ihm am Sechzehner.
+Formatiere deine Antwort zwingend als fließenden Kurztext in maximal 3 kurzen Sätzen – OHNE Überschriften (kein „Fazit:“, kein „Stark umgesetzt:“, kein „Tipp:“), OHNE Aufzählungspunkte und OHNE Emojis:
+1. Satz: Konkrete Einordnung des Schusses anhand unserer Spielernamen (Schusshärte in km/h, Effet, Trefferzone, Treffhöhe, Fußhaltung, Fußstabilität, Durchschwingen, Präzision). Falls verdeckte Hintergrundwerte wie der Tempo-Erhalt im Ballkontakt oder der Anzug vor dem Treffpunkt den Technik-Wert deutlich gedrückt haben, erwähne das alltagstauglich (z. B. „im Treffmoment ist dir etwas Zug verloren gegangen“).
+2. Satz: Genau EIN konkret umsetzbarer Körperhaltungs-Tipp für den nächsten Versuch (Armhaltung, Oberkörper, Standbein, Zehenspitze, Ferse, Fußgelenk oder Durchschwung), genau passend zum schwächsten Punkt – und falls vorhanden passend zur markierten Präzision im Tor, einem Mauertreffer oder der Restzeit im Time Attack.
+3. Satz: Ein kurzer, natürlicher Motivationssatz zum Abschluss.
+STRENG VERBOTENE BEGRIFFE (niemals schreiben): „Zielkorridor“, „0,96 x Max“, „x Max“, „Relative Schusshärte“, „Technik-Score erreicht“, psi_n, alpha_n, E_tan, Q_omega, dtheta_norm, tau_half, T_stoss, alpha_rel, Gradzahlen mit °, Millisekunden oder ms, „BLE-Sensorschuss“ sowie jede 1–10-Skala.`;
 
 const MODES_META = {
   'Basics': { title: 'Basics', desc: 'Freies Schießen ohne Zeitdruck' },
@@ -2111,59 +2388,240 @@ const TECHNIQUES_META = {
   }
 };
 
-// Lokaler Demo-/Mock-Generator für die 5 Zieltechniken (exakte Top-Spin-Referenzwerte aus update2.txt)
-const DEMO_SHOT_PRESETS = {
-  'Vollspann': {
-    shot_type: 'vollspann', height_level: 'mid',
-    reconstructed: {
-      v_ball_mps: 28.4, v_ball_kmh: 102.2, T_stoss_ms: 8.95, a_peak_g: 64.2, dv_stoss_mps: 3.92,
-      delta_max_cm: 6.1, dtheta_norm: 0.165, v_treff_mps: 21.4, v_normal_mps: 21.2, v_tan_mps: 1.6,
-      E_tan: 0.075, Q_omega: 0.792, M_eff_kg: 2.84, k_ind: 1.42, psi_n_deg: 2.4, alpha_n_deg: -15.5,
-      theta_pitch_deg: -45.0, phi_roll_deg: 3.2, alpha_rel_s1: 2.45, theta_ft_deg: 69.5, tau_half_ms: 62.4,
-      y_goal_m: 0.85, z_goal_m: 1.42, on_target: true
+// Fester 4er-Demo-Zyklus pro Technik (1: Top-Schuss ~93%, 2: Solide mit Technik-Lücke ~74%, 3: Fehlerhaft/Trefferzone daneben ~48%, 4: Kräftig aber überhastet ~65%)
+const DEMO_SHOT_CYCLES = {
+  'Vollspann': [
+    {
+      label: 'Top-Schuss',
+      shot_type: 'vollspann', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 29.45, v_ball_kmh: 106.0, T_stoss_ms: 8.90, a_peak_g: 66.4, dv_stoss_mps: 4.02,
+        delta_max_cm: 6.2, dtheta_norm: 0.115, v_treff_mps: 22.1, v_normal_mps: 22.0, v_tan_mps: 1.68,
+        E_tan: 0.076, Q_omega: 0.701, M_eff_kg: 2.92, k_ind: 1.45, psi_n_deg: 2.4, alpha_n_deg: -15.8,
+        theta_pitch_deg: -45.0, phi_roll_deg: 3.0, alpha_rel_s1: 2.45, theta_ft_deg: 70.5, tau_half_ms: 63.0,
+        y_goal_m: 0.95, z_goal_m: 1.45, on_target: true
+      }
+    },
+    {
+      label: 'Solide mit Technik-Lücke',
+      shot_type: 'vollspann', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 25.30, v_ball_kmh: 91.1, T_stoss_ms: 9.40, a_peak_g: 55.8, dv_stoss_mps: 3.46,
+        delta_max_cm: 5.4, dtheta_norm: 0.195, v_treff_mps: 19.2, v_normal_mps: 19.0, v_tan_mps: 2.59,
+        E_tan: 0.135, Q_omega: 0.700, M_eff_kg: 2.68, k_ind: 1.34, psi_n_deg: -7.5, alpha_n_deg: -25.8,
+        theta_pitch_deg: -44.0, phi_roll_deg: 4.2, alpha_rel_s1: 0.90, theta_ft_deg: 29.5, tau_half_ms: 32.0,
+        y_goal_m: -1.10, z_goal_m: 0.85, on_target: true
+      }
+    },
+    {
+      label: 'Fehlerhaft (Zone daneben)',
+      shot_type: 'innenrist', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 18.90, v_ball_kmh: 68.0, T_stoss_ms: 10.60, a_peak_g: 40.5, dv_stoss_mps: 2.62,
+        delta_max_cm: 4.3, dtheta_norm: 0.350, v_treff_mps: 15.2, v_normal_mps: 14.2, v_tan_mps: 3.88,
+        E_tan: 0.255, Q_omega: 0.690, M_eff_kg: 2.25, k_ind: 1.18, psi_n_deg: 37.5, alpha_n_deg: -13.0,
+        theta_pitch_deg: -28.0, phi_roll_deg: 23.5, alpha_rel_s1: 0.95, theta_ft_deg: 48.0, tau_half_ms: 48.0,
+        y_goal_m: 2.10, z_goal_m: 1.15, on_target: true
+      }
+    },
+    {
+      label: 'Kräftig, aber überhastet',
+      shot_type: 'vollspann', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 28.35, v_ball_kmh: 102.1, T_stoss_ms: 9.10, a_peak_g: 62.1, dv_stoss_mps: 3.84,
+        delta_max_cm: 5.9, dtheta_norm: 0.315, v_treff_mps: 21.1, v_normal_mps: 20.4, v_tan_mps: 4.11,
+        E_tan: 0.195, Q_omega: 0.650, M_eff_kg: 2.54, k_ind: 1.38, psi_n_deg: -18.0, alpha_n_deg: -6.2,
+        theta_pitch_deg: -23.5, phi_roll_deg: -15.0, alpha_rel_s1: 0.68, theta_ft_deg: 44.5, tau_half_ms: 42.0,
+        y_goal_m: -0.45, z_goal_m: 2.15, on_target: true
+      }
     }
-  },
-  'Flatterball': {
-    shot_type: 'flatterball', height_level: 'mid',
-    reconstructed: {
-      v_ball_mps: 27.2, v_ball_kmh: 97.9, T_stoss_ms: 8.60, a_peak_g: 61.8, dv_stoss_mps: 3.70,
-      delta_max_cm: 5.8, dtheta_norm: 0.068, v_treff_mps: 20.6, v_normal_mps: 20.5, v_tan_mps: 0.8,
-      E_tan: 0.039, Q_omega: 0.852, M_eff_kg: 3.12, k_ind: 1.51, psi_n_deg: 1.8, alpha_n_deg: -16.2,
-      theta_pitch_deg: -44.0, phi_roll_deg: 2.1, alpha_rel_s1: 2.85, theta_ft_deg: 28.9, tau_half_ms: 25.4,
-      y_goal_m: -0.62, z_goal_m: 1.68, on_target: true
+  ],
+  'Flatterball': [
+    {
+      label: 'Top-Schuss',
+      shot_type: 'flatterball', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 29.45, v_ball_kmh: 106.0, T_stoss_ms: 8.55, a_peak_g: 65.2, dv_stoss_mps: 3.95,
+        delta_max_cm: 6.0, dtheta_norm: 0.125, v_treff_mps: 21.8, v_normal_mps: 21.7, v_tan_mps: 0.91,
+        E_tan: 0.042, Q_omega: 0.805, M_eff_kg: 3.08, k_ind: 1.50, psi_n_deg: 1.9, alpha_n_deg: -16.0,
+        theta_pitch_deg: -44.5, phi_roll_deg: 2.2, alpha_rel_s1: 2.65, theta_ft_deg: 28.0, tau_half_ms: 26.0,
+        y_goal_m: -0.62, z_goal_m: 1.68, on_target: true
+      }
+    },
+    {
+      label: 'Solide mit Technik-Lücke',
+      shot_type: 'flatterball', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 25.25, v_ball_kmh: 90.9, T_stoss_ms: 9.20, a_peak_g: 54.6, dv_stoss_mps: 3.40,
+        delta_max_cm: 5.3, dtheta_norm: 0.165, v_treff_mps: 19.0, v_normal_mps: 18.8, v_tan_mps: 1.37,
+        E_tan: 0.072, Q_omega: 0.755, M_eff_kg: 2.75, k_ind: 1.37, psi_n_deg: -5.0, alpha_n_deg: -25.5,
+        theta_pitch_deg: -43.0, phi_roll_deg: 3.5, alpha_rel_s1: 1.40, theta_ft_deg: 13.0, tau_half_ms: 14.5,
+        y_goal_m: 1.05, z_goal_m: 0.92, on_target: true
+      }
+    },
+    {
+      label: 'Fehlerhaft (Zone daneben)',
+      shot_type: 'innenrist', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 18.90, v_ball_kmh: 68.0, T_stoss_ms: 10.45, a_peak_g: 41.0, dv_stoss_mps: 2.65,
+        delta_max_cm: 4.4, dtheta_norm: 0.345, v_treff_mps: 15.1, v_normal_mps: 14.3, v_tan_mps: 3.17,
+        E_tan: 0.210, Q_omega: 0.740, M_eff_kg: 2.30, k_ind: 1.20, psi_n_deg: 36.0, alpha_n_deg: -13.5,
+        theta_pitch_deg: -27.0, phi_roll_deg: 21.0, alpha_rel_s1: 1.10, theta_ft_deg: 42.0, tau_half_ms: 44.0,
+        y_goal_m: 2.15, z_goal_m: 1.20, on_target: true
+      }
+    },
+    {
+      label: 'Kräftig, aber überhastet',
+      shot_type: 'vollspann', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 28.35, v_ball_kmh: 102.1, T_stoss_ms: 9.05, a_peak_g: 61.5, dv_stoss_mps: 3.80,
+        delta_max_cm: 5.8, dtheta_norm: 0.265, v_treff_mps: 20.9, v_normal_mps: 20.5, v_tan_mps: 2.40,
+        E_tan: 0.115, Q_omega: 0.770, M_eff_kg: 2.62, k_ind: 1.40, psi_n_deg: -14.0, alpha_n_deg: -6.4,
+        theta_pitch_deg: -23.0, phi_roll_deg: -14.0, alpha_rel_s1: 1.35, theta_ft_deg: 40.5, tau_half_ms: 41.5,
+        y_goal_m: -0.38, z_goal_m: 2.10, on_target: true
+      }
     }
-  },
-  'Innenseite-Effet': {
-    shot_type: 'innenrist', height_level: 'mid',
-    reconstructed: {
-      v_ball_mps: 19.2, v_ball_kmh: 69.1, T_stoss_ms: 10.35, a_peak_g: 41.6, dv_stoss_mps: 2.68,
-      delta_max_cm: 4.4, dtheta_norm: 0.172, v_treff_mps: 15.6, v_normal_mps: 14.8, v_tan_mps: 5.0,
-      E_tan: 0.321, Q_omega: 0.785, M_eff_kg: 2.62, k_ind: 1.24, psi_n_deg: 62.4, alpha_n_deg: -16.8,
-      theta_pitch_deg: -19.5, phi_roll_deg: 32.5, alpha_rel_s1: 1.95, theta_ft_deg: 51.2, tau_half_ms: 58.0,
-      y_goal_m: 2.15, z_goal_m: 1.76, on_target: true
+  ],
+  'Innenseite-Effet': [
+    {
+      label: 'Top-Schuss',
+      shot_type: 'innenrist', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 21.20, v_ball_kmh: 76.3, T_stoss_ms: 10.15, a_peak_g: 46.2, dv_stoss_mps: 2.95,
+        delta_max_cm: 4.8, dtheta_norm: 0.125, v_treff_mps: 16.9, v_normal_mps: 16.0, v_tan_mps: 5.24,
+        E_tan: 0.310, Q_omega: 0.720, M_eff_kg: 2.70, k_ind: 1.28, psi_n_deg: 60.0, alpha_n_deg: -16.5,
+        theta_pitch_deg: -20.0, phi_roll_deg: 30.0, alpha_rel_s1: 2.00, theta_ft_deg: 52.0, tau_half_ms: 56.0,
+        y_goal_m: 2.30, z_goal_m: 1.72, on_target: true
+      }
+    },
+    {
+      label: 'Solide mit Technik-Lücke',
+      shot_type: 'innenrist', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 18.20, v_ball_kmh: 65.5, T_stoss_ms: 10.40, a_peak_g: 39.8, dv_stoss_mps: 2.52,
+        delta_max_cm: 4.3, dtheta_norm: 0.185, v_treff_mps: 14.9, v_normal_mps: 14.3, v_tan_mps: 2.38,
+        E_tan: 0.160, Q_omega: 0.710, M_eff_kg: 2.48, k_ind: 1.22, psi_n_deg: 49.0, alpha_n_deg: -25.5,
+        theta_pitch_deg: -21.0, phi_roll_deg: 21.0, alpha_rel_s1: 1.30, theta_ft_deg: 24.0, tau_half_ms: 42.0,
+        y_goal_m: 1.20, z_goal_m: 0.80, on_target: true
+      }
+    },
+    {
+      label: 'Fehlerhaft (Zone daneben)',
+      shot_type: 'vollspann', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 24.80, v_ball_kmh: 89.3, T_stoss_ms: 9.25, a_peak_g: 54.0, dv_stoss_mps: 3.35,
+        delta_max_cm: 5.2, dtheta_norm: 0.350, v_treff_mps: 18.7, v_normal_mps: 18.5, v_tan_mps: 1.59,
+        E_tan: 0.085, Q_omega: 0.690, M_eff_kg: 2.40, k_ind: 1.31, psi_n_deg: 8.0, alpha_n_deg: -13.0,
+        theta_pitch_deg: -36.0, phi_roll_deg: 5.0, alpha_rel_s1: 1.10, theta_ft_deg: 38.0, tau_half_ms: 48.0,
+        y_goal_m: -0.25, z_goal_m: 1.10, on_target: true
+      }
+    },
+    {
+      label: 'Kräftig, aber überhastet',
+      shot_type: 'innenrist', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 26.20, v_ball_kmh: 94.3, T_stoss_ms: 9.50, a_peak_g: 57.1, dv_stoss_mps: 3.55,
+        delta_max_cm: 5.5, dtheta_norm: 0.280, v_treff_mps: 19.6, v_normal_mps: 19.0, v_tan_mps: 3.33,
+        E_tan: 0.170, Q_omega: 0.680, M_eff_kg: 2.45, k_ind: 1.33, psi_n_deg: 36.0, alpha_n_deg: -6.0,
+        theta_pitch_deg: -5.0, phi_roll_deg: 11.0, alpha_rel_s1: 1.20, theta_ft_deg: 36.0, tau_half_ms: 45.0,
+        y_goal_m: 1.65, z_goal_m: 2.15, on_target: true
+      }
     }
-  },
-  'Aussenrist': {
-    shot_type: 'aussenrist', height_level: 'mid',
-    reconstructed: {
-      v_ball_mps: 21.5, v_ball_kmh: 77.4, T_stoss_ms: 9.85, a_peak_g: 46.2, dv_stoss_mps: 2.95,
-      delta_max_cm: 4.9, dtheta_norm: 0.198, v_treff_mps: 17.1, v_normal_mps: 16.0, v_tan_mps: 6.0,
-      E_tan: 0.351, Q_omega: 0.734, M_eff_kg: 2.41, k_ind: 1.29, psi_n_deg: -53.2, alpha_n_deg: -16.4,
-      theta_pitch_deg: -36.0, phi_roll_deg: -28.8, alpha_rel_s1: 2.15, theta_ft_deg: 51.8, tau_half_ms: 56.5,
-      y_goal_m: -2.05, z_goal_m: 1.62, on_target: true
+  ],
+  'Aussenrist': [
+    {
+      label: 'Top-Schuss',
+      shot_type: 'aussenrist', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 22.40, v_ball_kmh: 80.6, T_stoss_ms: 9.80, a_peak_g: 48.5, dv_stoss_mps: 3.08,
+        delta_max_cm: 5.0, dtheta_norm: 0.125, v_treff_mps: 17.6, v_normal_mps: 16.5, v_tan_mps: 5.81,
+        E_tan: 0.330, Q_omega: 0.720, M_eff_kg: 2.52, k_ind: 1.31, psi_n_deg: -52.0, alpha_n_deg: -16.2,
+        theta_pitch_deg: -36.0, phi_roll_deg: -27.0, alpha_rel_s1: 2.10, theta_ft_deg: 52.0, tau_half_ms: 55.0,
+        y_goal_m: -2.25, z_goal_m: 1.65, on_target: true
+      }
+    },
+    {
+      label: 'Solide mit Technik-Lücke',
+      shot_type: 'aussenrist', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 19.80, v_ball_kmh: 71.3, T_stoss_ms: 10.10, a_peak_g: 43.2, dv_stoss_mps: 2.74,
+        delta_max_cm: 4.5, dtheta_norm: 0.190, v_treff_mps: 15.9, v_normal_mps: 15.4, v_tan_mps: 2.62,
+        E_tan: 0.165, Q_omega: 0.650, M_eff_kg: 2.34, k_ind: 1.24, psi_n_deg: -40.0, alpha_n_deg: -25.5,
+        theta_pitch_deg: -35.0, phi_roll_deg: -18.0, alpha_rel_s1: 1.35, theta_ft_deg: 24.0, tau_half_ms: 40.0,
+        y_goal_m: -1.10, z_goal_m: 0.78, on_target: true
+      }
+    },
+    {
+      label: 'Fehlerhaft (Zone daneben)',
+      shot_type: 'vollspann', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 25.20, v_ball_kmh: 90.7, T_stoss_ms: 9.20, a_peak_g: 55.2, dv_stoss_mps: 3.42,
+        delta_max_cm: 5.3, dtheta_norm: 0.355, v_treff_mps: 19.0, v_normal_mps: 18.8, v_tan_mps: 1.71,
+        E_tan: 0.090, Q_omega: 0.630, M_eff_kg: 2.36, k_ind: 1.30, psi_n_deg: 6.0, alpha_n_deg: -13.0,
+        theta_pitch_deg: -42.0, phi_roll_deg: 4.0, alpha_rel_s1: 1.10, theta_ft_deg: 35.0, tau_half_ms: 46.0,
+        y_goal_m: 0.30, z_goal_m: 1.05, on_target: true
+      }
+    },
+    {
+      label: 'Kräftig, aber überhastet',
+      shot_type: 'aussenrist', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 27.20, v_ball_kmh: 97.9, T_stoss_ms: 9.45, a_peak_g: 59.0, dv_stoss_mps: 3.68,
+        delta_max_cm: 5.7, dtheta_norm: 0.285, v_treff_mps: 20.3, v_normal_mps: 19.7, v_tan_mps: 3.76,
+        E_tan: 0.185, Q_omega: 0.620, M_eff_kg: 2.40, k_ind: 1.34, psi_n_deg: -27.0, alpha_n_deg: -6.0,
+        theta_pitch_deg: -18.0, phi_roll_deg: -9.0, alpha_rel_s1: 1.20, theta_ft_deg: 35.0, tau_half_ms: 43.0,
+        y_goal_m: -1.60, z_goal_m: 2.12, on_target: true
+      }
     }
-  },
-  'Top-Spin': {
-    shot_type: 'topspin', height_level: 'mid',
-    reconstructed: {
-      v_ball_mps: 25.6, v_ball_kmh: 92.2, T_stoss_ms: 9.52, a_peak_g: 50.5, dv_stoss_mps: 3.45,
-      delta_max_cm: 5.5, dtheta_norm: 0.178, v_treff_mps: 19.3, v_normal_mps: 18.7, v_tan_mps: 4.7,
-      E_tan: 0.251, Q_omega: 0.798, M_eff_kg: 2.68, k_ind: 1.33, psi_n_deg: 17.1, alpha_n_deg: -17.0,
-      theta_pitch_deg: -39.0, phi_roll_deg: 9.6, alpha_rel_s1: 3.05, theta_ft_deg: 58.5, tau_half_ms: 55.3,
-      y_goal_m: -1.45, z_goal_m: 1.84, on_target: true
+  ],
+  'Top-Spin': [
+    {
+      label: 'Top-Schuss',
+      shot_type: 'topspin', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 26.80, v_ball_kmh: 96.5, T_stoss_ms: 9.40, a_peak_g: 58.2, dv_stoss_mps: 3.62,
+        delta_max_cm: 5.7, dtheta_norm: 0.120, v_treff_mps: 20.1, v_normal_mps: 19.4, v_tan_mps: 5.02,
+        E_tan: 0.250, Q_omega: 0.750, M_eff_kg: 2.74, k_ind: 1.36, psi_n_deg: 15.5, alpha_n_deg: -16.8,
+        theta_pitch_deg: -39.0, phi_roll_deg: 9.5, alpha_rel_s1: 2.65, theta_ft_deg: 60.0, tau_half_ms: 55.0,
+        y_goal_m: -1.45, z_goal_m: 1.84, on_target: true
+      }
+    },
+    {
+      label: 'Solide mit Technik-Lücke',
+      shot_type: 'topspin', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 23.60, v_ball_kmh: 85.0, T_stoss_ms: 9.80, a_peak_g: 51.0, dv_stoss_mps: 3.22,
+        delta_max_cm: 5.1, dtheta_norm: 0.185, v_treff_mps: 18.0, v_normal_mps: 17.6, v_tan_mps: 2.43,
+        E_tan: 0.135, Q_omega: 0.730, M_eff_kg: 2.55, k_ind: 1.29, psi_n_deg: 11.0, alpha_n_deg: -25.6,
+        theta_pitch_deg: -38.0, phi_roll_deg: 6.0, alpha_rel_s1: 1.35, theta_ft_deg: 28.0, tau_half_ms: 40.0,
+        y_goal_m: 0.85, z_goal_m: 0.90, on_target: true
+      }
+    },
+    {
+      label: 'Fehlerhaft (Zone daneben)',
+      shot_type: 'innenrist', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 18.90, v_ball_kmh: 68.0, T_stoss_ms: 10.50, a_peak_g: 41.2, dv_stoss_mps: 2.62,
+        delta_max_cm: 4.3, dtheta_norm: 0.350, v_treff_mps: 15.1, v_normal_mps: 14.2, v_tan_mps: 4.23,
+        E_tan: 0.280, Q_omega: 0.680, M_eff_kg: 2.24, k_ind: 1.19, psi_n_deg: 46.0, alpha_n_deg: -13.0,
+        theta_pitch_deg: -24.0, phi_roll_deg: 26.0, alpha_rel_s1: 0.95, theta_ft_deg: 38.0, tau_half_ms: 47.0,
+        y_goal_m: 2.05, z_goal_m: 1.25, on_target: true
+      }
+    },
+    {
+      label: 'Kräftig, aber überhastet',
+      shot_type: 'vollspann', height_level: 'mid',
+      reconstructed: {
+        v_ball_mps: 28.35, v_ball_kmh: 102.1, T_stoss_ms: 9.15, a_peak_g: 61.8, dv_stoss_mps: 3.82,
+        delta_max_cm: 5.8, dtheta_norm: 0.290, v_treff_mps: 20.9, v_normal_mps: 20.5, v_tan_mps: 2.61,
+        E_tan: 0.125, Q_omega: 0.700, M_eff_kg: 2.52, k_ind: 1.36, psi_n_deg: -4.0, alpha_n_deg: -6.2,
+        theta_pitch_deg: -21.0, phi_roll_deg: -6.0, alpha_rel_s1: 1.20, theta_ft_deg: 41.0, tau_half_ms: 44.0,
+        y_goal_m: -0.50, z_goal_m: 2.14, on_target: true
+      }
     }
-  }
+  ]
 };
+const DEMO_SHOT_PRESETS = Object.fromEntries(Object.entries(DEMO_SHOT_CYCLES).map(([k, arr]) => [k, arr[0]]));
 
 // Einheitliche Klartext-Übersetzungen für die BLE-Verwurfsdiagnose (event: "shot_rejected")
 const REJECT_METRIC_LABELS = {
@@ -2491,12 +2949,16 @@ const appState = {
   sessionShots: [],
   sessionShotCounter: 0,
   demoShotCounter: 0,
+  demoCycleIdx: 0,
   demoRejectCounter: 0,
   demoRejectPresetIdx: 0,
   lastRejectedPacket: null,
   seenRejectIds: new Set(),
   currentPendingShot: null,
   currentValidationShot: null,
+  recentCoachReplies: [],
+  coachPhraseHistory: {},
+  compactValState: { shotUid: null, technique: 'Vollspann', quality: '', tags: [], note: '', saved: false },
   calibration: { e_Ball: 0.55, mount_pitch_offset: 0.0, mount_yaw_offset: 0.0, gamma_scale: 1.0, count: 0, calib_count: 0 },
   validationRecords: [],
   pendingGithubUploads: [],
@@ -3155,6 +3617,259 @@ function scoreCoachingMetrics(rec, techKey, foot = appState.activeFoot, playerId
   };
 }
 
+function classifyEffetCategory(eTan) {
+  const thr = getUiThresholds().effet;
+  const pct = Number((Math.max(0, finite(eTan, 0)) * 100).toFixed(1));
+  if (pct < thr.minimalMaxPct) return { pct, label: 'Minimal (gerader Schlag)', level: 'minimal' };
+  if (pct < thr.lightMaxPct) return { pct, label: 'Leicht', level: 'light' };
+  if (pct < thr.mediumMaxPct) return { pct, label: 'Mittel', level: 'medium' };
+  return { pct, label: 'Stark', level: 'strong' };
+}
+
+function mapPlayerMetricLabel(featName) {
+  const map = {
+    v_ball_rel: 'Schusshärte',
+    Q_omega: 'Tempo-Erhalt im Kontakt',
+    dtheta_norm: 'Fußstabilität',
+    psi_n_deg: 'Trefferzone',
+    alpha_n_deg: 'Treffhöhe',
+    theta_pitch_deg: 'Fußhaltung',
+    phi_roll_deg: 'Seitliche Fußstellung',
+    theta_ft_deg: 'Durchschwingen',
+    tau_half_ms: 'Ausschwing-Rhythmus',
+    alpha_rel_s1: 'Anzug vor Treffpunkt',
+    E_tan: 'Effet',
+    T_stoss_ms: 'Ballkontakt'
+  };
+  return map[featName] || featName;
+}
+
+function evaluatePlayerMetrics(rec, ev, techKey, foot = appState.activeFoot, targetHeight = appState.targetHeight) {
+  const thr = getUiThresholds();
+  const key = normalizeTechKey(techKey);
+  const techMeta = getTechMetaOrCustom(key);
+  const techProfile = appState.modelParams?.techniques?.[key]
+    || FALLBACK_MODEL_PARAMS.techniques[key]
+    || FALLBACK_MODEL_PARAMS.techniques.Vollspann;
+  const activeFeatures = getActiveTechniqueFeatures(techProfile, targetHeight);
+
+  const normPsi = ev?.normPsi ?? applyFootSign(rec?.psi_n_deg, foot);
+  const normRoll = ev?.normRoll ?? applyFootSign(rec?.phi_roll_deg, foot);
+  const alpha = finite(rec?.alpha_n_deg, -16);
+  const pitch = finite(rec?.theta_pitch_deg, -40);
+  const dtheta = finite(rec?.dtheta_norm, 0.16);
+  const ft = finite(rec?.theta_ft_deg, 55);
+
+  // 1. Trefferzone + Abgleich zur Trainingstechnik
+  let hitZone = 'Vollspann';
+  if (normPsi >= thr.hitZone.innenristMinDeg) hitZone = 'Innenrist';
+  else if (normPsi <= thr.hitZone.aussenristMaxDeg) hitZone = 'Außenrist';
+
+  let zoneMatches = true;
+  if (key === 'Vollspann' || key === 'Flatterball') {
+    zoneMatches = hitZone === 'Vollspann';
+  } else if (key === 'Innenseite-Effet') {
+    zoneMatches = hitZone === 'Innenrist';
+  } else if (key === 'Aussenrist') {
+    zoneMatches = hitZone === 'Außenrist';
+  } else if (key === 'Top-Spin') {
+    zoneMatches = normPsi >= thr.hitZone.topSpinMinDeg && normPsi <= thr.hitZone.topSpinMaxDeg;
+  } else if (activeFeatures.psi_n_deg) {
+    const pMin = finite(activeFeatures.psi_n_deg.target_min, -20) - 10;
+    const pMax = finite(activeFeatures.psi_n_deg.target_max, 20) + 10;
+    zoneMatches = normPsi >= pMin && normPsi <= pMax;
+  }
+  const hitZoneSub = zoneMatches
+    ? `Passt zu ${techMeta.title}`
+    : `Eher ${hitZone} – passt nicht optimal zur Übung`;
+  const hitZoneTone = zoneMatches ? 'ok' : 'warn';
+
+  // 2. Treffhöhe (5-Stufen-Skala aus alpha_n_deg relativ zum Sollbereich)
+  const alphaSpec = activeFeatures.alpha_n_deg || techProfile?.height_overrides?.mid?.alpha_n_deg;
+  const aMin = finite(alphaSpec?.target_min, thr.hitHeight.defaultMinDeg);
+  const aMax = finite(alphaSpec?.target_max, thr.hitHeight.defaultMaxDeg);
+  const aTol = Math.max(4.0, finite(alphaSpec?.tolerance_outer, thr.hitHeight.defaultToleranceDeg));
+  const aBand = aTol * thr.hitHeight.slightBandFactor;
+  let hitHeight = 'Optimal';
+  let hitHeightSub = 'Sauber auf Ballmitte';
+  let hitHeightTone = 'ok';
+  if (alpha < aMin - aBand) {
+    hitHeight = 'Zu niedrig';
+    hitHeightSub = 'Sehr tief unter den Ball gegriffen';
+    hitHeightTone = 'err';
+  } else if (alpha < aMin) {
+    hitHeight = 'Etwas zu niedrig';
+    hitHeightSub = 'Ball etwas zu tief getroffen';
+    hitHeightTone = 'warn';
+  } else if (alpha <= aMax) {
+    hitHeight = 'Optimal';
+    hitHeightSub = 'Sauber auf Sollhöhe getroffen';
+    hitHeightTone = 'ok';
+  } else if (alpha <= aMax + aBand) {
+    hitHeight = 'Etwas zu hoch';
+    hitHeightSub = 'Ball etwas zu weit oben getroffen';
+    hitHeightTone = 'warn';
+  } else {
+    hitHeight = 'Zu hoch';
+    hitHeightSub = 'Deutlich zu weit oben am Ball';
+    hitHeightTone = 'err';
+  }
+
+  // 3. Fußhaltung & Seitliche Stellung (Klartext ohne Gradzahlen)
+  const pitchSpec = activeFeatures.theta_pitch_deg || techProfile?.height_overrides?.mid?.theta_pitch_deg;
+  const pMin = finite(pitchSpec?.target_min, thr.footPosture.defaultPitchMinDeg);
+  const pMax = finite(pitchSpec?.target_max, thr.footPosture.defaultPitchMaxDeg);
+
+  let footPosture = 'Zehenspitze sauber nach unten';
+  let footPostureSub = 'Spann sauber gespannt';
+  let footPostureTone = 'ok';
+
+  if (key === 'Innenseite-Effet') {
+    if (normRoll < 12) {
+      footPosture = 'Fuß zu wenig geöffnet';
+      footPostureSub = 'Außenkante stärker anheben';
+      footPostureTone = 'warn';
+    } else if (pitch > pMax + 8) {
+      footPosture = 'Fuß zu flach am Ball';
+      footPostureSub = 'Zehenspitze kontrolliert führen';
+      footPostureTone = 'warn';
+    } else {
+      footPosture = 'Fuß sauber geöffnet';
+      footPostureSub = 'Gute Innenrist-Lage';
+      footPostureTone = 'ok';
+    }
+  } else if (key === 'Aussenrist') {
+    if (normRoll > -10) {
+      footPosture = 'Fuß zu wenig eingedreht';
+      footPostureSub = 'Innenkante deutlicher kippen';
+      footPostureTone = 'warn';
+    } else if (pitch > pMax + 8) {
+      footPosture = 'Fuß zu flach am Ball';
+      footPostureSub = 'Spitze etwas weiter senken';
+      footPostureTone = 'warn';
+    } else {
+      footPosture = 'Fuß sauber eingedreht';
+      footPostureSub = 'Gute Außenrist-Lage';
+      footPostureTone = 'ok';
+    }
+  } else {
+    if (pitch > pMax + 10.0) {
+      footPosture = 'Fuß zu flach am Ball';
+      footPostureSub = 'Zehenspitze weiter nach unten';
+      footPostureTone = 'warn';
+    } else if (normRoll > thr.footPosture.neutralRollMaxDeg) {
+      footPosture = 'Fuß leicht geöffnet';
+      footPostureSub = key === 'Top-Spin' ? 'Kontrollierte Innenspann-Lage' : 'Spann gerader ausrichten';
+      footPostureTone = key === 'Top-Spin' && normRoll <= 22 ? 'ok' : 'warn';
+    } else if (pitch > pMax + thr.footPosture.flatMarginDeg) {
+      footPosture = 'Fuß zu flach am Ball';
+      footPostureSub = 'Zehenspitze aktiver strecken';
+      footPostureTone = 'warn';
+    } else if (normRoll < -thr.footPosture.neutralRollMaxDeg) {
+      footPosture = 'Fuß leicht eingedreht';
+      footPostureSub = 'Schuh neutraler halten';
+      footPostureTone = 'warn';
+    } else if (pitch < pMin - thr.footPosture.steepMarginDeg) {
+      footPosture = 'Zehenspitze sehr steil unten';
+      footPostureSub = 'Etwas mehr Kontrolle halten';
+      footPostureTone = 'warn';
+    } else {
+      footPosture = 'Zehenspitze sauber nach unten';
+      footPostureSub = 'Idealer Anstellwinkel';
+      footPostureTone = 'ok';
+    }
+  }
+
+  let lateralText = 'Gerade ausgerichtet';
+  let lateralSub = 'Neutrale Schuhstellung';
+  if (normRoll >= 26) {
+    lateralText = 'Stark geöffnet';
+    lateralSub = 'Breit mit der Innenseite';
+  } else if (normRoll > 12) {
+    lateralText = 'Leicht geöffnet';
+    lateralSub = 'Zur Innenseite gedreht';
+  } else if (normRoll <= -24) {
+    lateralText = 'Stark eingedreht';
+    lateralSub = 'Über den Außenrist gekippt';
+  } else if (normRoll < -12) {
+    lateralText = 'Leicht eingedreht';
+    lateralSub = 'Zur Außenkante geneigt';
+  }
+
+  // 4. Fußstabilität (einseitige Skala aus dtheta_norm)
+  let stability = 'Sehr stabil (optimal)';
+  let stabilitySub = 'Sprunggelenk bombenfest';
+  let stabilityTone = 'ok';
+  if (dtheta <= thr.footStability.veryStableMax) {
+    stability = 'Sehr stabil (optimal)';
+    stabilitySub = 'Sprunggelenk sauber verriegelt';
+    stabilityTone = 'ok';
+  } else if (dtheta <= thr.footStability.stableMax) {
+    stability = 'Stabil';
+    stabilitySub = 'Guter Halt im Treffmoment';
+    stabilityTone = 'ok';
+  } else if (dtheta <= thr.footStability.slightlyWobblyMax) {
+    stability = 'Leicht wackelig';
+    stabilitySub = 'Knöchel noch fester spannen';
+    stabilityTone = 'warn';
+  } else {
+    stability = 'Instabil';
+    stabilitySub = 'Fußgelenk gibt im Kontakt nach';
+    stabilityTone = 'err';
+  }
+
+  // 5. Durchschwingen (5-Stufen-Skala aus theta_ft_deg relativ zum Sollbereich)
+  const ftSpec = activeFeatures.theta_ft_deg;
+  const ftMin = finite(ftSpec?.target_min, thr.followThrough.defaultMinDeg);
+  const ftMax = finite(ftSpec?.target_max, thr.followThrough.defaultMaxDeg);
+  const ftTol = Math.max(8.0, finite(ftSpec?.tolerance_outer, thr.followThrough.defaultToleranceDeg));
+  const ftBand = ftTol * thr.followThrough.slightBandFactor;
+  let followThrough = 'Optimal';
+  let followThroughSub = 'Sauber durchgezogen';
+  let followThroughTone = 'ok';
+  if (ft < ftMin - ftBand) {
+    followThrough = 'Zu kurz';
+    followThroughSub = 'Bewegung bricht zu früh ab';
+    followThroughTone = 'err';
+  } else if (ft < ftMin) {
+    followThrough = 'Etwas zu kurz';
+    followThroughSub = 'Länger Richtung Ziel ziehen';
+    followThroughTone = 'warn';
+  } else if (ft <= ftMax) {
+    followThrough = 'Optimal';
+    followThroughSub = key === 'Flatterball' ? 'Präziser, kurzer Punch' : 'Flüssig durchgeschwungen';
+    followThroughTone = 'ok';
+  } else if (ft <= ftMax + ftBand) {
+    followThrough = 'Etwas zu weit';
+    followThroughSub = 'Schwung etwas früher kontrollieren';
+    followThroughTone = 'warn';
+  } else {
+    followThrough = 'Zu weit';
+    followThroughSub = 'Deutlich überzogen nach dem Treffer';
+    followThroughTone = 'err';
+  }
+
+  // 6. Effet
+  const effet = classifyEffetCategory(rec?.E_tan);
+
+  return {
+    hitZone, hitZoneSub, hitZoneTone, zoneMatches,
+    hitHeight, hitHeightSub, hitHeightTone,
+    footPosture, footPostureSub, footPostureTone,
+    lateralText, lateralSub,
+    stability, stabilitySub, stabilityTone,
+    followThrough, followThroughSub, followThroughTone,
+    effet
+  };
+}
+
+function formatPrecisionBadgeHtml(zone, compact = false) {
+  if (!zone) return '<strong class="text-sm font-extrabold kc-text-primary">Ins Tor tippen</strong>';
+  const borderStyle = zone.borderColor ? `border-color: ${zone.borderColor};` : '';
+  const pad = compact ? 'padding: 0.18rem 0.5rem; font-size: 10px;' : '';
+  return `<span class="kc-precision-badge" style="background-color: ${zone.color}; color: ${zone.textColor}; ${borderStyle} ${pad}"><span>${escapeHtml(zone.label)}</span><span>${zone.pct} %</span></span>`;
+}
+
 // =====================================================================
 // BLE STREAM REASSEMBLY, REBOOT-SAFE DEDUPLIZIERUNG & COMMAND-QUEUE
 // =====================================================================
@@ -3190,6 +3905,14 @@ function setAppTheme(theme) {
   if (meta) meta.setAttribute('content', next === 'light' ? '#F4F6FA' : '#030407');
   syncThemeSwitchUI();
   if (typeof syncGoalGraphicsAndContext === 'function') syncGoalGraphicsAndContext();
+  if (typeof refreshTrainingDashboardUI === 'function' && appState.screen === 'screen-training') {
+    refreshTrainingDashboardUI();
+  } else if (typeof renderFootHeatmap === 'function') {
+    renderFootHeatmap('trainingShoeSvg', appState.displayMode, appState.activeFoot);
+  }
+  if (typeof populateReportScreen === 'function' && appState.screen === 'screen-report') {
+    populateReportScreen();
+  }
 }
 
 function showSensorToast(type, headline, bodyText, durationMs = 4800) {
@@ -3759,6 +4482,9 @@ function handleNewMeasuredShot(shotPayload, uid) {
   appState.previewGoalClick = null;
   appState.previewWallHit = false;
   const isDemo = Boolean(shotPayload?.isDemo);
+  const taRemainingAtShot = (appState.selectedMode === 'Time Attack' && appState.taPhase === 'active')
+    ? Number(Math.max(0, appState.taRemainingSec).toFixed(1))
+    : null;
   const raw = {
     ...shotPayload,
     foot: appState.activeFoot,
@@ -3790,6 +4516,8 @@ function handleNewMeasuredShot(shotPayload, uid) {
     eval: evalResult,
     clickedGoal: null,
     wallHit: false,
+    taRemainingAtShot,
+    validationMeta: null,
     coachAnalyzed: false,
     sessionShotNumber: ++appState.sessionShotCounter,
     timestampIso: new Date().toISOString()
@@ -3801,14 +4529,13 @@ function handleNewMeasuredShot(shotPayload, uid) {
     registerTimeAttackShot();
   }
   if (appState.displayMode !== 'last') appState.displayMode = 'last';
+  if (typeof initCompactValidationForShot === 'function') {
+    initCompactValidationForShot(shot);
+  }
   syncWallHitButtonUI();
   switchMetricDisplayMode('last', false);
   refreshTrainingDashboardUI();
   triggerAutomaticCoachForShot(shot);
-
-  if (!isDemo && appState.validationSession) {
-    showValidationModal(shot);
-  }
 }
 
 function triggerDemoShot() {
@@ -3816,7 +4543,10 @@ function triggerDemoShot() {
     navigateTo('screen-training');
   }
   const techKey = normalizeTechKey(appState.selectedTech);
-  const preset = DEMO_SHOT_PRESETS[techKey] || DEMO_SHOT_PRESETS.Vollspann;
+  const cycleList = DEMO_SHOT_CYCLES[techKey] || DEMO_SHOT_CYCLES.Vollspann;
+  const cycleIdx = appState.demoCycleIdx % cycleList.length;
+  appState.demoCycleIdx = (cycleIdx + 1) % cycleList.length;
+  const preset = cycleList[cycleIdx];
   const isLeft = appState.activeFoot === 'L';
   const rec = structuredClone(preset.reconstructed);
   let espType = preset.shot_type;
@@ -3833,6 +4563,8 @@ function triggerDemoShot() {
   const demoId = ++appState.demoShotCounter;
   const demoPayload = {
     isDemo: true,
+    demoProfileLabel: preset.label,
+    demoCycleStep: cycleIdx + 1,
     shot_id: demoId,
     has_shot: true,
     timestamp_ms: Date.now(),
@@ -3843,7 +4575,7 @@ function triggerDemoShot() {
     reconstructed: rec
   };
   handleNewMeasuredShot(demoPayload, `demo#${Date.now()}_${demoId}`);
-  showSensorToast('connected', `Demo-Schuss (${getTechDisplayName(techKey)})`, 'Lokaler Referenzschuss ausgewertet (fließt nicht in CSV-Upload oder Kraft-Baseline ein).');
+  showSensorToast('connected', `Demo-Schuss ${cycleIdx + 1}/4 (${getTechDisplayName(techKey)})`, `${preset.label} – lokale Simulation ohne CSV-Upload.`);
 }
 
 // =====================================================================
@@ -4291,6 +5023,159 @@ function goalMetersToSvgCoords(y, z) {
   };
 }
 
+function evaluateGoalPrecisionZone(yGoalM, zGoalM, goalWidthM = appState.goalWidthM, goalHeightM = appState.goalHeightM) {
+  const p = getUiThresholds().precision;
+  const halfW = Math.max(0.5, finite(goalWidthM, 7.32) / 2.0);
+  const h = Math.max(0.4, finite(goalHeightM, 2.44));
+  const y = finite(yGoalM, 0);
+  const z = finite(zGoalM, 0);
+  const rx = Math.abs(y) / halfW;
+  const rz = z / h;
+  const side = y < 0 ? -1 : 1;
+
+  if (rx > 1 || rz > 1 || rz < 0) {
+    return {
+      id: 'miss', label: 'Vorbei / Drüber', pct: 0,
+      color: '#111318', textColor: '#FFFFFF', borderColor: '#CBD5E1',
+      isGoal: false, side
+    };
+  }
+  if (rx >= p.topCornerRx && rz >= p.topCornerRz) {
+    return {
+      id: 'top_corner', label: 'Winkel (Exzellent)', pct: 100,
+      color: '#8B5CF6', textColor: '#FFFFFF', borderColor: null,
+      isGoal: true, side
+    };
+  }
+  if (rx >= p.bottomCornerRx && rz <= p.bottomCornerRz) {
+    return {
+      id: 'bottom_corner', label: 'Flaches Eck (Exzellent)', pct: 95,
+      color: '#EC4899', textColor: '#FFFFFF', borderColor: null,
+      isGoal: true, side
+    };
+  }
+  if (rx >= p.upperPostRx && rz >= p.upperPostRz) {
+    return {
+      id: 'upper_post', label: 'Oberer Pfostenbereich (Sehr gut)', pct: 88,
+      color: '#EF4444', textColor: '#FFFFFF', borderColor: null,
+      isGoal: true, side
+    };
+  }
+  if (rx >= p.lowNearCornerRx && rz <= p.lowNearCornerRz) {
+    return {
+      id: 'low_near_corner', label: 'Flach neben dem Eck (Sehr gut)', pct: 82,
+      color: '#F97316', textColor: '#030407', borderColor: null,
+      isGoal: true, side
+    };
+  }
+  if (rx >= p.midPostRx && rz > p.lowNearCornerRz && rz < p.upperPostRz) {
+    return {
+      id: 'mid_post', label: 'Pfostennah halbhoch (Gut)', pct: 74,
+      color: '#EAB308', textColor: '#030407', borderColor: null,
+      isGoal: true, side
+    };
+  }
+  if (rx < p.underCrossbarRxMax && rz >= p.underCrossbarRz) {
+    return {
+      id: 'under_crossbar', label: 'Hoch unter die Latte (Gut)', pct: 68,
+      color: '#22C55E', textColor: '#030407', borderColor: null,
+      isGoal: true, side: 0
+    };
+  }
+  if (rx >= p.sidePlacedRxMin && rx < p.sidePlacedRxMax) {
+    return {
+      id: 'side_placed', label: 'Seitlich platziert (Solide)', pct: 55,
+      color: '#1D4ED8', textColor: '#FFFFFF', borderColor: null,
+      isGoal: true, side
+    };
+  }
+  return {
+    id: 'center_keeper', label: 'Mitte / Torwartzone (Haltbar)', pct: 25,
+    color: '#38BDF8', textColor: '#030407', borderColor: null,
+    isGoal: true, side: 0
+  };
+}
+
+function buildGoalZoneSvgPath(zone, geom, goalWidthM = appState.goalWidthM, goalHeightM = appState.goalHeightM) {
+  if (!zone) return '';
+  const p = getUiThresholds().precision;
+  const halfW = Math.max(0.5, finite(goalWidthM, 7.32) / 2.0);
+  const h = Math.max(0.4, finite(goalHeightM, 2.44));
+  const gxLeft = geom.cx - halfW * geom.pxPerMeterX;
+  const gxRight = geom.cx + halfW * geom.pxPerMeterX;
+  const gyTop = geom.groundY - h * geom.pxPerMeterZ;
+  const gyGround = geom.groundY;
+  const boxLeft = geom.sidePad;
+  const boxRight = geom.vbWidth - geom.sidePad;
+  const boxTop = geom.topPad;
+
+  if (zone.id === 'miss') {
+    const d = `M${boxLeft.toFixed(1)} ${boxTop.toFixed(1)} H${boxRight.toFixed(1)} V${gyGround.toFixed(1)} H${boxLeft.toFixed(1)} Z M${gxLeft.toFixed(1)} ${gyTop.toFixed(1)} V${gyGround.toFixed(1)} H${gxRight.toFixed(1)} V${gyTop.toFixed(1)} Z`;
+    return `<path d="${d}" fill-rule="evenodd" fill="#111318" fill-opacity="0.24" stroke="#CBD5E1" stroke-opacity="0.65" stroke-width="1.4" stroke-dasharray="4 3" pointer-events="none"/>`;
+  }
+
+  const pt = (signedRx, rz) => {
+    const x = geom.cx + signedRx * halfW * geom.pxPerMeterX;
+    const y = geom.groundY - rz * h * geom.pxPerMeterZ;
+    return `${x.toFixed(1)} ${y.toFixed(1)}`;
+  };
+  const poly = pts => `M${pts.map(([rxv, rzv]) => pt(rxv, rzv)).join(' L')} Z`;
+  const s = zone.side < 0 ? -1 : 1;
+  let d = '';
+
+  switch (zone.id) {
+    case 'top_corner':
+      d = poly([[s * p.topCornerRx, p.topCornerRz], [s * 1.0, p.topCornerRz], [s * 1.0, 1.0], [s * p.topCornerRx, 1.0]]);
+      break;
+    case 'bottom_corner':
+      d = poly([[s * p.bottomCornerRx, 0.0], [s * 1.0, 0.0], [s * 1.0, p.bottomCornerRz], [s * p.bottomCornerRx, p.bottomCornerRz]]);
+      break;
+    case 'upper_post':
+      d = poly([
+        [s * p.upperPostRx, p.upperPostRz],
+        [s * 1.0, p.upperPostRz],
+        [s * 1.0, p.topCornerRz],
+        [s * p.topCornerRx, p.topCornerRz],
+        [s * p.topCornerRx, 1.0],
+        [s * p.upperPostRx, 1.0]
+      ]);
+      break;
+    case 'low_near_corner':
+      d = poly([[s * p.lowNearCornerRx, 0.0], [s * p.bottomCornerRx, 0.0], [s * p.bottomCornerRx, p.lowNearCornerRz], [s * p.lowNearCornerRx, p.lowNearCornerRz]]);
+      break;
+    case 'mid_post':
+      d = poly([
+        [s * p.midPostRx, p.lowNearCornerRz],
+        [s * p.bottomCornerRx, p.lowNearCornerRz],
+        [s * p.bottomCornerRx, p.bottomCornerRz],
+        [s * 1.0, p.bottomCornerRz],
+        [s * 1.0, p.upperPostRz],
+        [s * p.midPostRx, p.upperPostRz]
+      ]);
+      break;
+    case 'under_crossbar':
+      d = poly([[-p.underCrossbarRxMax, p.underCrossbarRz], [p.underCrossbarRxMax, p.underCrossbarRz], [p.underCrossbarRxMax, 1.0], [-p.underCrossbarRxMax, 1.0]]);
+      break;
+    case 'side_placed':
+      d = poly([
+        [s * p.sidePlacedRxMin, 0.0],
+        [s * p.lowNearCornerRx, 0.0],
+        [s * p.lowNearCornerRx, p.lowNearCornerRz],
+        [s * p.midPostRx, p.lowNearCornerRz],
+        [s * p.midPostRx, p.upperPostRz],
+        [s * p.upperPostRx, p.upperPostRz],
+        [s * p.upperPostRx, p.underCrossbarRz],
+        [s * p.sidePlacedRxMin, p.underCrossbarRz]
+      ]);
+      break;
+    case 'center_keeper':
+    default:
+      d = poly([[-p.sidePlacedRxMin, 0.0], [p.sidePlacedRxMin, 0.0], [p.sidePlacedRxMin, p.underCrossbarRz], [-p.sidePlacedRxMin, p.underCrossbarRz]]);
+      break;
+  }
+  return `<path d="${d}" fill="${zone.color}" fill-opacity="0.22" stroke="${zone.color}" stroke-opacity="0.80" stroke-width="1.6" stroke-linejoin="round" pointer-events="none"/>`;
+}
+
 function svgEventToGoalMeters(clientX, clientY) {
   const svg = byId('goalPreviewSvg');
   if (!svg) return null;
@@ -4326,11 +5211,11 @@ function svgEventToGoalMeters(clientX, clientY) {
 
   const yRaw = (svgX - geom.cx) / geom.pxPerMeterX;
   let zRaw = (geom.groundY - svgY) / geom.pxPerMeterZ;
-  if (zRaw < 0 && zRaw >= -0.35) zRaw = 0;
+  if (zRaw < 0 && zRaw >= -0.07 && svgY <= geom.groundY + 4) zRaw = 0;
 
   return {
     y_goal_m: Number(clamp(yRaw, -geom.yMax, geom.yMax).toFixed(2)),
-    z_goal_m: Number(clamp(zRaw, 0, geom.zMax).toFixed(2))
+    z_goal_m: Number(clamp(zRaw, -0.30, geom.zMax).toFixed(2))
   };
 }
 
@@ -4345,8 +5230,9 @@ function syncWallHitButtonUI() {
 }
 
 function applyGoalMarkToShotAndState(y_goal_m, z_goal_m) {
-  const isGoal = isLocalOnTarget(y_goal_m, z_goal_m);
-  const placement = classifyGoalPlacement(y_goal_m, z_goal_m);
+  const zone = evaluateGoalPrecisionZone(y_goal_m, z_goal_m, appState.goalWidthM, appState.goalHeightM);
+  const isGoal = zone.isGoal;
+  const placement = zone.label;
   let overWall = false;
   let wallContext = null;
   if (appState.selectedMode === 'Freistöße') {
@@ -4361,6 +5247,7 @@ function applyGoalMarkToShotAndState(y_goal_m, z_goal_m) {
     z_goal_m,
     is_goal: isGoal,
     placement,
+    zone,
     over_wall: overWall,
     wall_context: wallContext
   };
@@ -4384,6 +5271,9 @@ function applyGoalMarkToShotAndState(y_goal_m, z_goal_m) {
 
   syncWallHitButtonUI();
   updateGoalPreview(latest);
+  if (typeof updateGoalPrecisionCardUI === 'function') {
+    updateGoalPrecisionCardUI(latest);
+  }
   if (latest && typeof scheduleCoachUpdateAfterGoalMark === 'function') {
     scheduleCoachUpdateAfterGoalMark(latest);
   }
@@ -4410,6 +5300,9 @@ function markCurrentShotWallHit() {
 
   syncWallHitButtonUI();
   updateGoalPreview(latest);
+  if (typeof updateGoalPrecisionCardUI === 'function') {
+    updateGoalPrecisionCardUI(latest);
+  }
   if (latest && typeof scheduleCoachUpdateAfterGoalMark === 'function') {
     scheduleCoachUpdateAfterGoalMark(latest);
   }
@@ -4547,6 +5440,7 @@ function syncGoalGraphicsAndContext() {
 
 function toggleValidationMode(forceState) {
   appState.validationMode = typeof forceState === 'boolean' ? forceState : !appState.validationMode;
+  appState.validationSession = appState.validationMode || appState.forcedCustomValidation;
   const b = byId('validationModeToggle');
   if (b) {
     b.textContent = appState.validationMode ? 'Ein' : 'Aus';
@@ -4555,6 +5449,8 @@ function toggleValidationMode(forceState) {
       ? 'px-3 py-2 rounded-xl validation-mode-active text-[11px] font-extrabold'
       : 'px-3 py-2 rounded-xl kc-btn-secondary text-[11px] font-extrabold';
   }
+  byId('validationSessionTools')?.classList.toggle('hidden', !appState.validationSession);
+  if (typeof syncCompactValidationPanelUI === 'function') syncCompactValidationPanelUI();
 }
 
 function navigateTo(screenId) {
@@ -4925,13 +5821,24 @@ function setupTrainingSessionScreen() {
   appState.sessionActive = true;
   appState.sessionShots = [];
   appState.sessionShotCounter = 0;
+  appState.demoCycleIdx = 0;
+  appState.recentCoachReplies = [];
+  appState.coachPhraseHistory = {};
+  appState.compactValState = {
+    shotUid: null,
+    technique: normalizeTechKey(appState.selectedTech),
+    quality: '',
+    tags: [],
+    note: '',
+    saved: false
+  };
   appState.validationSessionStartCount = appState.validationRecords.length;
   appState.currentPendingShot = null;
   appState.displayMode = 'last';
   appState.timerSec = 0;
 
   if (byId('aiCoachChatList')) {
-    byId('aiCoachChatList').innerHTML = '<p class="kc-text-secondary">Session gestartet. Warte auf den ersten echten BLE-Sensorschuss.</p>';
+    byId('aiCoachChatList').innerHTML = '<p class="kc-text-secondary">Schieß los – nach jedem Versuch bekommst du hier direktes Trainer-Feedback vom Platz.</p>';
   }
   updateCoachModeBadge();
 
@@ -4952,6 +5859,7 @@ function setupTrainingSessionScreen() {
   syncGoalCalibrationHeader();
   syncValidationSeriesUI();
   syncPendingUploadsUI();
+  if (typeof syncCompactValidationPanelUI === 'function') syncCompactValidationPanelUI();
   renderEmptyDashboard();
 }
 
@@ -5067,8 +5975,47 @@ async function triggerStandCalibration() {
   }, 2500);
 }
 
+function updateGoalPrecisionCardUI(shot) {
+  const valEl = byId('mainValPrecision');
+  const subEl = byId('mainSubPrecision');
+  if (!valEl) return;
+
+  const targetShot = shot || null;
+  const activeWallHit = targetShot ? Boolean(targetShot.wallHit) : (appState.sessionShots.length === 0 && Boolean(appState.previewWallHit));
+  const activeClick = targetShot
+    ? targetShot.clickedGoal
+    : (appState.sessionShots.length === 0 ? appState.previewGoalClick : null);
+
+  if (activeWallHit) {
+    valEl.innerHTML = '<span class="kc-precision-badge" style="background-color: var(--status-err); color: #FFFFFF;"><span>Mauer getroffen</span><span>0 %</span></span>';
+    if (subEl) {
+      subEl.textContent = 'Ball blieb in der Mauer hängen';
+      subEl.className = 'text-[11px] font-semibold kc-status-err mt-0.5 leading-snug';
+    }
+    return;
+  }
+  if (activeClick && Number.isFinite(Number(activeClick.y_goal_m)) && Number.isFinite(Number(activeClick.z_goal_m))) {
+    const zone = activeClick.zone || evaluateGoalPrecisionZone(activeClick.y_goal_m, activeClick.z_goal_m, appState.goalWidthM, appState.goalHeightM);
+    valEl.innerHTML = formatPrecisionBadgeHtml(zone, false);
+    if (subEl) {
+      subEl.textContent = activeClick.over_wall
+        ? 'Über die Mauer ins Ziel gezirkelt'
+        : (zone.isGoal ? 'Treffer im markierten Torbereich' : 'Außerhalb des Torrahmens');
+      subEl.className = `text-[11px] font-semibold ${zone.isGoal ? 'kc-status-ok' : 'kc-status-err'} mt-0.5 leading-snug`;
+    }
+    return;
+  }
+  valEl.innerHTML = '<strong class="text-sm font-extrabold kc-text-primary">Ins Tor tippen</strong>';
+  if (subEl) {
+    subEl.textContent = 'Tippe ins 2D-Tor';
+    subEl.className = 'text-[11px] font-semibold kc-text-secondary mt-0.5 leading-snug';
+  }
+}
+
 function updateGoalPreview(shot) {
   const layer = byId('goalMarkersLayer');
+  const zoneLayer = byId('goalActiveZoneLayer');
+  const badgeWrap = byId('goalPrecisionBadgeWrap');
   if (!layer) return;
 
   const historyShots = appState.sessionShots.slice(0, -1);
@@ -5076,15 +6023,15 @@ function updateGoalPreview(shot) {
   const geom = getGoalSvgGeom();
   const wg = getWallGeometryMeters();
 
-  // Nur manuell markierte frühere Schüsse anzeigen (keine automatische Sensor-Prognose!)
+  // Nur manuell markierte frühere Schüsse dezent als Punkt-Verlauf anzeigen
   historyShots.forEach(s => {
     if (s.wallHit) {
       const { x, py } = goalMetersToSvgCoords((wg.yLeft + wg.yRight) / 2, wg.wallH * 0.52);
-      parts.push(`<circle cx="${x.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="var(--status-err)" fill-opacity="0.45" pointer-events="none"/>`);
+      parts.push(`<circle cx="${x.toFixed(1)}" cy="${py.toFixed(1)}" r="4.3" fill="var(--status-err)" fill-opacity="0.45" pointer-events="none"/>`);
     } else if (s.clickedGoal && Number.isFinite(Number(s.clickedGoal.y_goal_m)) && Number.isFinite(Number(s.clickedGoal.z_goal_m))) {
       const { x, py } = goalMetersToSvgCoords(s.clickedGoal.y_goal_m, s.clickedGoal.z_goal_m);
-      const hit = isLocalOnTarget(s.clickedGoal.y_goal_m, s.clickedGoal.z_goal_m);
-      parts.push(`<circle cx="${x.toFixed(1)}" cy="${py.toFixed(1)}" r="4.4" fill="${hit ? 'var(--status-ok)' : 'var(--status-err)'}" fill-opacity="0.42" pointer-events="none"/>`);
+      const z = s.clickedGoal.zone || evaluateGoalPrecisionZone(s.clickedGoal.y_goal_m, s.clickedGoal.z_goal_m, appState.goalWidthM, appState.goalHeightM);
+      parts.push(`<circle cx="${x.toFixed(1)}" cy="${py.toFixed(1)}" r="4.3" fill="${z.color}" fill-opacity="0.52" stroke="${z.borderColor || '#FFFFFF'}" stroke-width="0.9" pointer-events="none"/>`);
     }
   });
 
@@ -5094,28 +6041,40 @@ function updateGoalPreview(shot) {
     : (appState.sessionShots.length === 0 ? appState.previewGoalClick : null);
 
   if (activeWallHit) {
+    if (zoneLayer) zoneLayer.innerHTML = '';
     const { x, py } = goalMetersToSvgCoords((wg.yLeft + wg.yRight) / 2, wg.wallH * 0.52);
     parts.push(`
       <g transform="translate(${x.toFixed(1)} ${py.toFixed(1)})" pointer-events="none">
-        <circle r="13" fill="var(--status-err)" fill-opacity="0.22" stroke="var(--status-err)" stroke-width="2.4" pointer-events="none"/>
+        <circle r="13" fill="var(--status-err)" fill-opacity="0.24" stroke="var(--status-err)" stroke-width="2.4" pointer-events="none"/>
         <line x1="-5" y1="-5" x2="5" y2="5" stroke="var(--status-err)" stroke-width="2.8" stroke-linecap="round" pointer-events="none"/>
         <line x1="5" y1="-5" x2="-5" y2="5" stroke="var(--status-err)" stroke-width="2.8" stroke-linecap="round" pointer-events="none"/>
       </g>
     `);
-    setText('goalEstCoordsText', 'Mauer getroffen · Treffer: Nein');
+    if (badgeWrap) {
+      badgeWrap.innerHTML = '<span class="kc-precision-badge" style="background-color: var(--status-err); color: #FFFFFF; padding: 0.18rem 0.5rem; font-size: 10px;"><span>Mauer getroffen</span><span>0 %</span></span>';
+    }
   } else if (activeClick && Number.isFinite(Number(activeClick.y_goal_m)) && Number.isFinite(Number(activeClick.z_goal_m))) {
+    const zone = activeClick.zone || evaluateGoalPrecisionZone(activeClick.y_goal_m, activeClick.z_goal_m, appState.goalWidthM, appState.goalHeightM);
+    activeClick.zone = zone;
+    if (zoneLayer) {
+      zoneLayer.innerHTML = buildGoalZoneSvgPath(zone, geom, appState.goalWidthM, appState.goalHeightM);
+    }
     const { x: xClick, py: yClick } = goalMetersToSvgCoords(activeClick.y_goal_m, activeClick.z_goal_m);
-    const isHit = isLocalOnTarget(activeClick.y_goal_m, activeClick.z_goal_m);
-    const dotColor = isHit ? 'var(--status-ok)' : 'var(--status-err)';
+    const ringColor = zone.borderColor || '#FFFFFF';
     parts.push(`
       <g transform="translate(${xClick.toFixed(1)} ${yClick.toFixed(1)})" pointer-events="none">
-        <circle r="12" fill="${dotColor}" fill-opacity="0.24" stroke="${dotColor}" stroke-width="2.4" pointer-events="none"/>
-        <circle r="5" fill="${dotColor}" stroke="#FFFFFF" stroke-width="1.6" pointer-events="none"/>
+        <circle r="12" fill="${zone.color}" fill-opacity="0.28" stroke="${zone.borderColor || zone.color}" stroke-width="2.2" pointer-events="none"/>
+        <circle r="5.5" fill="${zone.color}" stroke="${ringColor}" stroke-width="1.8" pointer-events="none"/>
       </g>
     `);
-    setText('goalEstCoordsText', `${fmt(activeClick.y_goal_m, 2)} m / ${fmt(activeClick.z_goal_m, 2)} m · Treffer: ${isHit ? 'Ja' : 'Nein'}`);
+    if (badgeWrap) {
+      badgeWrap.innerHTML = formatPrecisionBadgeHtml(zone, true);
+    }
   } else {
-    setText('goalEstCoordsText', 'Tippe ins Tor, um deinen Trefferpunkt zu markieren');
+    if (zoneLayer) zoneLayer.innerHTML = '';
+    if (badgeWrap) {
+      badgeWrap.innerHTML = '<strong class="kc-text-primary" id="goalEstCoordsText">Tippe ins Tor, um deinen Trefferpunkt zu markieren</strong>';
+    }
   }
 
   layer.innerHTML = parts.join('');
@@ -5176,29 +6135,64 @@ function switchMetricDisplayMode(mode, announce = true) {
   }
 }
 
+function setToneTextClass(elId, tone, baseClass) {
+  const el = byId(elId);
+  if (!el) return;
+  const toneClass = tone === 'ok'
+    ? 'kc-status-ok'
+    : tone === 'warn'
+      ? 'kc-status-warn'
+      : tone === 'err'
+        ? 'kc-status-err'
+        : 'kc-text-secondary';
+  el.className = `${baseClass} ${toneClass}`;
+}
+
 function renderEmptyDashboard() {
-  const ids = [
-    'valPsiN', 'valThetaPitch', 'valPhiRoll', 'valQOmega', 'valDTheta', 'valAlphaRel',
-    'valThetaFT', 'valCoreTreffer', 'valTauHalf', 'metricImpactForce', 'metricEffectiveMass',
-    'metricKInd', 'valVBallKmh', 'valVBallMps', 'valETanPct', 'subETanDesc',
-    'subQOmega', 'unitDTheta', 'subDTheta', 'subAlphaRel', 'subTauHalf',
-    'subCoreTreffer', 'subCoreHaltung', 'targetThetaPitch', 'targetPhiRoll', 'labelPsiZone'
+  const dashIds = [
+    'mainValHitZone', 'mainSubHitZone', 'mainValHitHeight', 'mainSubHitHeight',
+    'mainValFootPosture', 'mainSubFootPosture', 'mainValStability', 'mainSubStability',
+    'mainValFollowThrough', 'mainSubFollowThrough',
+    'shoeInfoZone', 'shoeInfoPosture', 'shoeInfoLateral',
+    'valVBallKmh', 'valVBallRefSub', 'valETanPct', 'subETanDesc',
+    'expQOmega', 'expDeltaMax', 'expTStoss', 'expTauHalf', 'expAlphaRel',
+    'expAPeak', 'expMEff', 'expKInd', 'expDTheta', 'expVBallETan',
+    'expPsiDeg', 'expAlphaNDeg', 'expPitchDeg', 'expRollDeg', 'expThetaFtDeg', 'expVTreffMps'
   ];
-  ids.forEach(id => setText(id, '–'));
-  setText('metricQOmegaSecondary', '– %');
-  setText('metricCompression', '– cm');
+  dashIds.forEach(id => setText(id, '–'));
+  ['mainSubHitZone', 'mainSubHitHeight', 'mainSubFootPosture', 'mainSubStability', 'mainSubFollowThrough'].forEach(id => {
+    setToneTextClass(id, 'neutral', 'text-[11px] font-semibold mt-0.5 leading-snug');
+  });
+  setText('shoeInfoZoneSub', 'Noch offen');
+  setText('shoeInfoPostureSub', 'Noch offen');
+  setText('shoeInfoLateralSub', 'Noch offen');
+  setText('mainMetricsModeHint', 'Wartet auf Schuss');
   setText('sessionShotsCountBadge', '0 Schüsse');
   setText('radarModeSublabel', 'Noch keine Messung');
-  setText('goalEstCoordsText', 'Tippe ins Tor, um deinen Trefferpunkt zu markieren');
   setText('goalHitRateText', 'Treffer: –');
-  if (byId('radarOverallPill')) { byId('radarOverallPill').textContent = '–'; byId('radarOverallPill').style.backgroundColor = '#64748B'; }
-  if (byId('shoeMatchBadge')) { byId('shoeMatchBadge').textContent = '–'; byId('shoeMatchBadge').style.backgroundColor = '#64748B'; }
+  setText('shoeFootLabel', appState.activeFoot === 'L' ? 'Linker Schuh · Draufsicht' : 'Rechter Schuh · Draufsicht');
+
+  if (byId('radarOverallPill')) {
+    byId('radarOverallPill').textContent = '–';
+    byId('radarOverallPill').style.backgroundColor = '#64748B';
+  }
+  const shoeBadge = byId('shoeMatchBadge');
+  if (shoeBadge) {
+    shoeBadge.textContent = '–';
+    shoeBadge.className = 'px-2.5 py-1 rounded-xl text-xs font-extrabold kc-card-elevated kc-text-muted';
+    shoeBadge.style.backgroundColor = '';
+  }
   if (byId('trainingRadarSvg')) byId('trainingRadarSvg').innerHTML = '';
-  if (byId('trainingShoeSvg')) byId('trainingShoeSvg').innerHTML = '';
+  if (byId('expertRawDataDetails')) byId('expertRawDataDetails').open = false;
+
+  updateGoalPrecisionCardUI(null);
   syncWallHitButtonUI();
   updateGoalPreview(null);
+  renderFootHeatmap('trainingShoeSvg', 'last', appState.activeFoot);
+  if (typeof syncCompactValidationPanelUI === 'function') syncCompactValidationPanelUI();
+
   if (byId('featureAttributionPanel')) {
-    byId('featureAttributionPanel').innerHTML = '<p class="text-[11px] kc-text-secondary text-center">Nach dem ersten Sensorschuss erscheinen hier deine wichtigsten Korrekturhebel und Stärken.</p>';
+    byId('featureAttributionPanel').innerHTML = '<p class="text-[11px] kc-text-secondary text-center">Nach dem ersten Schuss siehst du hier deine größten Stärken und den wichtigsten Hebel.</p>';
   }
 }
 
@@ -5206,38 +6200,55 @@ function renderFeatureAttributionUI(ev) {
   const panel = byId('featureAttributionPanel');
   if (!panel || !ev) return;
 
+  const describeLever = item => {
+    switch (item.feature) {
+      case 'v_ball_rel': return 'Mehr Tempo durch sauberen Zug aus dem Knie';
+      case 'Q_omega': return 'Fuß im Treffmoment stabiler halten, damit kein Schwung verpufft';
+      case 'dtheta_norm': return 'Sprunggelenk beim Aufprall fester verriegeln';
+      case 'psi_n_deg': return 'Standbein genauer setzen für die richtige Trefferzone';
+      case 'alpha_n_deg': return 'Ballhöhe im Treffpunkt ruhiger kontrollieren';
+      case 'theta_pitch_deg': return 'Fußwinkel beim Treffen sauberer einstellen';
+      case 'phi_roll_deg': return 'Schuhkante kontrollierter drehen';
+      case 'theta_ft_deg': return 'Durchschwung konsequenter bis zum Ende führen';
+      case 'tau_half_ms': return 'Bewegung nach dem Ballkontakt ruhiger auslaufen lassen';
+      case 'alpha_rel_s1': return 'Bis zum Treffpunkt aktiv durchbeschleunigen';
+      case 'E_tan': return 'Ballkontakt gezielt sauber bzw. mit passendem Schnitt setzen';
+      default: return 'Ausführung im nächsten Versuch etwas sauberer timen';
+    }
+  };
+
   const capHtml = (ev.triggeredCaps && ev.triggeredCaps.length > 0 && ev.capPenalty > 0.05)
     ? ev.triggeredCaps.map(c => `
         <div class="rounded-xl kc-box-err px-3 py-2 flex items-start justify-between gap-2">
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider kc-status-err block">Cap-Regel aktiv (Max. ${Math.round(c.max_score)}%)</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider kc-status-err block">Technik-Abweichung</span>
             <span class="text-[11px] font-semibold kc-text-primary">${escapeHtml(c.reason)}</span>
           </div>
-          <span class="px-2 py-0.5 rounded-lg text-white font-mono text-[10px] font-extrabold shrink-0" style="background-color: var(--status-err);">−${fmt(ev.capPenalty, 1)}%</span>
+          <span class="px-2 py-0.5 rounded-lg text-white font-mono text-[10px] font-extrabold shrink-0" style="background-color: var(--status-err);">−${fmt(ev.capPenalty, 0)}%</span>
         </div>`).join('')
     : '';
 
   const lossesHtml = ev.topLosses && ev.topLosses.length
     ? `<div class="space-y-1.5">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider kc-label-accent block">Top-Hebel (Größte Punktverluste)</span>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider kc-label-accent block">Größte Stellschrauben</span>
         ${ev.topLosses.map(item => `
           <div class="rounded-xl kc-box-warn px-2.5 py-2 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <strong class="text-[11px] font-extrabold kc-text-primary block truncate">${escapeHtml(item.label)}</strong>
-              <span class="text-[10px] kc-text-secondary font-mono">Ist: ${escapeHtml(item.actualFormatted)} · Ziel: ${escapeHtml(item.targetFormatted)}</span>
+              <strong class="text-[11px] font-extrabold kc-text-primary block truncate">${escapeHtml(mapPlayerMetricLabel(item.feature))}</strong>
+              <span class="text-[10px] kc-text-secondary block leading-snug">${escapeHtml(describeLever(item))}</span>
             </div>
-            <span class="px-2 py-0.5 rounded-lg kc-card-elevated kc-status-warn font-mono text-[10px] font-extrabold shrink-0">−${fmt(item.loss, 1)}%</span>
+            <span class="px-2 py-0.5 rounded-lg kc-card-elevated kc-status-warn font-mono text-[10px] font-extrabold shrink-0">−${fmt(item.loss, 0)}%</span>
           </div>`).join('')}
       </div>`
-    : `<div class="rounded-xl kc-box-ok px-3 py-2 text-[11px] kc-status-ok font-bold">Alle Zielkorridore nahezu optimal getroffen!</div>`;
+    : `<div class="rounded-xl kc-box-ok px-3 py-2 text-[11px] kc-status-ok font-bold">Alle Bereiche greifen sauber ineinander – stark umgesetzt!</div>`;
 
   const strengthsHtml = ev.topStrengths && ev.topStrengths.length
     ? `<div>
-        <span class="text-[10px] font-extrabold uppercase tracking-wider kc-status-ok block mb-1">Stärken (Im Zielkorridor)</span>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider kc-status-ok block mb-1">Stärken</span>
         <div class="flex flex-wrap gap-1.5">
           ${ev.topStrengths.map(st => `
             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full kc-box-ok text-[10px] font-extrabold kc-text-primary">
-              <span>✓ ${escapeHtml(st.label)}</span>
+              <span>✓ ${escapeHtml(mapPlayerMetricLabel(st.feature))}</span>
               <span class="font-mono kc-status-ok">${Math.round(st.score)}%</span>
             </span>`).join('')}
         </div>
@@ -5253,8 +6264,11 @@ function refreshTrainingDashboardUI() {
   const rec = data.rec;
   const ev = data.eval;
   const tier = getScoreTier(ev.overallScore);
+  const pm = evaluatePlayerMetrics(rec, ev, appState.selectedTech, data.foot, appState.targetHeight);
+  const thr = getUiThresholds();
 
   setText('sessionShotsCountBadge', `${data.shotCount} ${data.shotCount === 1 ? 'Schuss' : 'Schüsse'}`);
+  setText('mainMetricsModeHint', appState.displayMode === 'avg' ? `Schnitt über ${data.shotCount}` : `Schuss #${data.shotCount}`);
   setText('radarModeSublabel', appState.displayMode === 'avg'
     ? `Durchschnitt · ${data.shotCount} Schüsse`
     : `Aktueller Schuss · #${data.shotCount}`);
@@ -5263,70 +6277,87 @@ function refreshTrainingDashboardUI() {
     byId('radarOverallPill').style.backgroundColor = tier.color;
   }
 
-  renderHexagonRadar('trainingRadarSvg', ev.radarScores, ev.overallScore);
-  renderFeatureAttributionUI(ev);
+  // EBENE A — HAUPTKENNWERTE (ohne Gradzahlen, ohne ms, ohne Rohvariablen)
+  setText('mainValHitZone', pm.hitZone);
+  setText('mainSubHitZone', pm.hitZoneSub);
+  setToneTextClass('mainSubHitZone', pm.hitZoneTone, 'text-[11px] font-semibold mt-0.5 leading-snug');
 
-  if (byId('shoeMatchBadge')) {
-    byId('shoeMatchBadge').textContent = `${ev.shoeMatchPct}% Technik-Fit`;
-    byId('shoeMatchBadge').style.backgroundColor = getScoreTier(ev.shoeMatchPct).color;
+  setText('mainValHitHeight', pm.hitHeight);
+  setText('mainSubHitHeight', pm.hitHeightSub);
+  setToneTextClass('mainSubHitHeight', pm.hitHeightTone, 'text-[11px] font-semibold mt-0.5 leading-snug');
+
+  setText('mainValFootPosture', pm.footPosture);
+  setText('mainSubFootPosture', pm.footPostureSub);
+  setToneTextClass('mainSubFootPosture', pm.footPostureTone, 'text-[11px] font-semibold mt-0.5 leading-snug');
+
+  setText('mainValStability', pm.stability);
+  setText('mainSubStability', pm.stabilitySub);
+  setToneTextClass('mainSubStability', pm.stabilityTone, 'text-[11px] font-semibold mt-0.5 leading-snug');
+
+  setText('mainValFollowThrough', pm.followThrough);
+  setText('mainSubFollowThrough', pm.followThroughSub);
+  setToneTextClass('mainSubFollowThrough', pm.followThroughTone, 'text-[11px] font-semibold mt-0.5 leading-snug');
+
+  updateGoalPrecisionCardUI(data.shot);
+
+  // DYNAMISCHE FUSS-HEATMAP + 3 BEREINIGTE INFOKARTEN (ohne doppelte Begriffe & ohne Gradzahlen)
+  const shoeBadge = byId('shoeMatchBadge');
+  if (shoeBadge) {
+    shoeBadge.textContent = `${ev.shoeMatchPct}% Trefferzone`;
+    shoeBadge.style.backgroundColor = '';
+    shoeBadge.className = ev.shoeMatchPct >= thr.heatmap.badgeLimeMinPct
+      ? 'px-2.5 py-1 rounded-xl text-xs font-extrabold kc-btn-lime'
+      : 'px-2.5 py-1 rounded-xl text-xs font-extrabold kc-box-primary kc-label-accent';
   }
   setText('shoeFootLabel', appState.activeFoot === 'L' ? 'Linker Schuh · Draufsicht' : 'Rechter Schuh · Draufsicht');
   renderFootHeatmap('trainingShoeSvg', appState.displayMode, appState.activeFoot);
 
-  const psi = ev.normPsi;
-  const roll = ev.normRoll;
-  const psiLabel = psi > 22 ? 'Innenrist' : (psi < -22 ? 'Außenrist' : 'Frontal');
-  const alpha = finite(rec.alpha_n_deg);
-  const pitch = finite(rec.theta_pitch_deg);
-  const pitchLabel = pitch < -12 ? 'Spitze tief' : (pitch > 10 ? 'Spitze hoch' : 'Neutral');
-  const rollLabel = Math.abs(roll) < 12 ? 'Flach' : (Math.abs(roll) < 35 ? 'Leicht eingedreht' : 'Stark eingedreht');
-  const d = finite(rec.dtheta_norm);
-  const stabilityLabel = d < 0.10 ? 'Sehr fest' : (d < 0.22 ? 'Stabil' : 'Nachgegeben');
-  const ft = finite(rec.theta_ft_deg);
-  const ftLabel = ft < 30 ? 'Kurz' : (ft < 60 ? 'Sauber durchgezogen' : 'Sehr weit');
+  setText('shoeInfoZone', pm.hitZone);
+  setText('shoeInfoZoneSub', pm.hitZoneSub);
+  setText('shoeInfoPosture', pm.footPosture);
+  setText('shoeInfoPostureSub', pm.footPostureSub);
+  setText('shoeInfoLateral', pm.lateralText);
+  setText('shoeInfoLateralSub', pm.lateralSub);
 
-  setText('valPsiN', `${psiLabel} (${fmt(psi, 1)}°)`);
-  setText('labelPsiZone', psiLabel);
-  setText('valThetaPitch', `${pitchLabel} (${fmt(pitch, 1)}°)`);
-  setText('targetThetaPitch', 'Längsneigung beim Treffen');
-  setText('valPhiRoll', `${rollLabel} (${fmt(roll, 1)}°)`);
-  setText('targetPhiRoll', 'Seitliche Schuhstellung');
-  setText('valQOmega', `${Math.round(finite(rec.Q_omega) * 100)}%`);
-  setText('subQOmega', `Impuls-Übertragung · ${fmt(rec.M_eff_kg, 2)} kg Schlagmasse`);
-  setText('valDTheta', stabilityLabel);
-  setText('unitDTheta', '');
-  setText('subDTheta', `Sprunggelenk-Stabilität · ${fmt(rec.dtheta_norm, 3)}`);
-  setText('valAlphaRel', finite(rec.alpha_rel_s1) >= 1.5 ? 'Explosiv' : (finite(rec.alpha_rel_s1) >= 0.6 ? 'Konstant' : 'Abgebremst'));
-  setText('subAlphaRel', 'Beinbeschleunigung bis zum Ballkontakt');
-  setText('valThetaFT', `${fmt(rec.theta_ft_deg, 0)}°`);
-  setText('subTauHalf', `${ftLabel} · Bremszeit ${fmt(rec.tau_half_ms, 0)} ms`);
-  setText('valCoreTreffer', `${fmt(pitch, 1)}°`);
-  setText('subCoreTreffer', `${pitchLabel} · Stoßwinkel ${fmt(alpha, 1)}°`);
-  setText('valTauHalf', `${fmt(rec.T_stoss_ms, 2)} ms`);
-  setText('subCoreHaltung', 'Kontaktzeit am Ball');
-  setText('metricImpactForce', `${fmt(rec.a_peak_g, 1)} g`);
-  setText('metricEffectiveMass', `${fmt(rec.M_eff_kg, 2)} kg`);
-  setText('metricKInd', fmt(rec.k_ind, 3));
-  setText('metricQOmegaSecondary', `${Math.round(finite(rec.Q_omega) * 100)} %`);
-  setText('metricCompression', `${fmt(rec.delta_max_cm, 2)} cm`);
-  setText('valVBallKmh', fmt(rec.v_ball_kmh ?? finite(rec.v_ball_mps) * 3.6, 1));
-  setText('valVBallMps', `${fmt(rec.v_ball_mps, 1)} m/s (${Math.round(ev.vBallRel * 100)}% Ref.)`);
-  setText('valETanPct', fmt(finite(rec.E_tan) * 100, 1));
-  setText('subETanDesc', spinDescription(rec.E_tan, appState.selectedTech));
-  byId('knuckleEffectBadge')?.classList.toggle('hidden', finite(rec.E_tan) >= 0.05);
+  // RADAR & STELLSCHRAUBEN
+  renderHexagonRadar('trainingRadarSvg', ev.radarScores, ev.overallScore);
+  renderFeatureAttributionUI(ev);
+
+  // EBENE B — UNTEN: KOMPAKTE EXTRA-KARTE „SCHUSSHÄRTE & EFFET“ (ohne m/s, ohne Rotations-Erhalt, ohne Ball-Verformung)
+  const speedKmh = rec.v_ball_kmh ?? finite(rec.v_ball_mps) * 3.6;
+  setText('valVBallKmh', fmt(speedKmh, 1));
+  setText('valVBallRefSub', `${Math.round(ev.vBallRel * 100)} % deiner Referenz`);
+  setText('valETanPct', fmt(pm.effet.pct, 1));
+  setText('subETanDesc', pm.effet.label);
+  byId('knuckleEffectBadge')?.classList.toggle('hidden', !(appState.selectedTech === 'Flatterball' && pm.effet.pct < thr.effet.minimalMaxPct));
+
+  // EBENE C — EINGEKLAPPTE EXPERTEN- & ROHDATEN
+  setText('expQOmega', `${fmt(finite(rec.Q_omega) * 100, 1)} % (${fmt(rec.Q_omega, 3)})`);
+  setText('expDeltaMax', `${fmt(rec.delta_max_cm, 2)} cm`);
+  setText('expTStoss', `${fmt(rec.T_stoss_ms, 2)} ms`);
+  setText('expTauHalf', `${fmt(rec.tau_half_ms, 1)} ms`);
+  setText('expAlphaRel', `${fmt(rec.alpha_rel_s1, 2)} 1/s`);
+  setText('expAPeak', `${fmt(rec.a_peak_g, 1)} g`);
+  setText('expMEff', `${fmt(rec.M_eff_kg, 2)} kg`);
+  setText('expKInd', fmt(rec.k_ind, 3));
+  setText('expDTheta', `${fmt(rec.dtheta_norm, 3)} °/(m/s)`);
+  setText('expVBallETan', `${fmt(rec.v_ball_mps, 1)} m/s · ${fmt(rec.E_tan, 3)}`);
+  setText('expPsiDeg', `${fmtSigned(ev.normPsi, 1)}°`);
+  setText('expAlphaNDeg', `${fmtSigned(rec.alpha_n_deg, 1)}°`);
+  setText('expPitchDeg', `${fmtSigned(rec.theta_pitch_deg, 1)}°`);
+  setText('expRollDeg', `${fmtSigned(ev.normRoll, 1)}°`);
+  setText('expThetaFtDeg', `${fmt(rec.theta_ft_deg, 1)}°`);
+  setText('expVTreffMps', `${fmt(rec.v_treff_mps, 1)} m/s`);
 
   syncWallHitButtonUI();
   updateGoalPreview(data.shot);
   syncGoalCalibrationHeader();
+  if (typeof syncCompactValidationPanelUI === 'function') syncCompactValidationPanelUI();
 }
 
 function setText(id, value) { if (byId(id)) byId(id).textContent = value; }
-function spinDescription(value, tech) {
-  if (tech === 'Top-Spin') return 'Vertikaler Dip-Anteil';
-  if (tech === 'Flatterball' && finite(value) <= 0.05) return 'Knuckle-Flatterflug (Spin-frei)';
-  if (finite(value) < 0.06) return 'Geringer Spin-Anteil';
-  if (finite(value) < 0.22) return 'Moderater Spin-Anteil';
-  return 'Hoher Spin-Anteil';
+function spinDescription(value) {
+  return classifyEffetCategory(value).label;
 }
 
 function renderHexagonRadar(id, scores, overall) {
@@ -5359,43 +6390,241 @@ function renderHexagonRadar(id, scores, overall) {
   svg.innerHTML = markup;
 }
 
-function heatmapCoordinates(rec, foot) {
-  const psi = applyFootSign(rec.psi_n_deg, foot);
-  let x = 75 + clamp(psi / 85, -1, 1) * 35;
-  if (foot === 'L' || foot === 'left') x = 150 - x;
-  const alpha = clamp(finite(rec.alpha_n_deg), -45, 45);
-  const pitch = clamp(finite(rec.theta_pitch_deg), -60, 30);
-  let y = 190 - ((alpha + 45) / 90) * 120 - (pitch + 15) * 0.22;
-  y = clamp(y, 35, 210);
+// Ergonomische Rechtsfuß-Kontur (150x250): breiter Vorfuß/Ballen, leichte Mittelfuß-Taillierung, schmalere Fersenkappe
+const BOOT_OUTLINE_PATH_R = 'M 68 10 C 50 10, 37 26, 35 54 C 34 72, 36 92, 40 112 C 44 132, 48 152, 48 172 C 48 192, 49 214, 56 229 C 61 239, 67 242, 74 242 C 81 242, 88 239, 93 229 C 100 214, 101 192, 102 170 C 103 148, 111 124, 114 96 C 116 70, 111 44, 99 26 C 90 14, 79 10, 68 10 Z';
+
+// Wetterkarten-/Fußball-Heatmap-Farbskala (Transparent -> Hellblau -> Dunkelblau -> Grün -> Gelb -> Orange -> Rot -> Pink -> Violett)
+const HEATMAP_COLOR_LUT = (() => {
+  const stops = [
+    [0.00,   0,   0,   0,   0],
+    [0.035, 56, 189, 248,   0],
+    [0.14,  56, 189, 248, 118],
+    [0.27,  29,  78, 216, 158],
+    [0.41,  34, 197,  94, 186],
+    [0.55, 234, 179,   8, 206],
+    [0.68, 249, 115,  22, 222],
+    [0.80, 239,  68,  68, 234],
+    [0.91, 236,  72, 153, 244],
+    [1.00, 139,  92, 246, 252]
+  ];
+  const lut = new Uint8ClampedArray(1024 * 4);
+  for (let i = 0; i < 1024; i++) {
+    const t = i / 1023;
+    let s0 = stops[0];
+    let s1 = stops[stops.length - 1];
+    for (let k = 0; k < stops.length - 1; k++) {
+      if (t >= stops[k][0] && t <= stops[k + 1][0]) {
+        s0 = stops[k];
+        s1 = stops[k + 1];
+        break;
+      }
+    }
+    const span = Math.max(1e-6, s1[0] - s0[0]);
+    const u = clamp((t - s0[0]) / span, 0, 1);
+    const smooth = u * u * (3 - 2 * u);
+    const idx = i * 4;
+    lut[idx] = Math.round(s0[1] + (s1[1] - s0[1]) * smooth);
+    lut[idx + 1] = Math.round(s0[2] + (s1[2] - s0[2]) * smooth);
+    lut[idx + 2] = Math.round(s0[3] + (s1[3] - s0[3]) * smooth);
+    lut[idx + 3] = Math.round(s0[4] + (s1[4] - s0[4]) * smooth);
+  }
+  return lut;
+})();
+
+function heatmapCoordinates(rec, shotFoot = appState.activeFoot, displayFoot = shotFoot) {
+  const normPsi = applyFootSign(rec?.psi_n_deg, shotFoot);
+  const medialOffset = clamp(normPsi / 75, -1, 1) * 28;
+  const isLeftDisplay = (displayFoot === 'L' || displayFoot === 'left');
+  // Rechter Schuh: Innenrist (normPsi > 0) links (x < 75), Außenrist (normPsi < 0) rechts (x > 75)
+  // Linker Schuh: Innenrist (normPsi > 0) rechts (x > 75), Außenrist (normPsi < 0) links (x < 75)
+  const rawX = isLeftDisplay ? (75 + medialOffset) : (75 - medialOffset);
+  const x = clamp(rawX, 42, 108);
+  const alpha = clamp(finite(rec?.alpha_n_deg, -16), -42, 20);
+  const pitch = clamp(finite(rec?.theta_pitch_deg, -45), -68, 10);
+  const rawY = 112 - (alpha + 16) * 1.15 - (pitch + 45) * 0.35;
+  const y = clamp(rawY, 44, 174);
   return { x, y };
 }
 
-function renderFootHeatmap(id, mode, foot) {
-  const svg = byId(id);
-  if (!svg) return;
-  const mirror = (foot === 'L' || foot === 'left') ? 'transform="translate(150 0) scale(-1 1)"' : '';
-  const shape = `<g ${mirror}><path d="M75 8 C52 10 36 28 34 54 C31 91 42 124 40 157 C38 184 46 218 57 237 C63 248 87 248 93 237 C104 218 112 184 110 157 C108 124 119 91 116 54 C114 28 98 10 75 8Z" fill="var(--shoe-body-fill)" stroke="var(--shoe-body-stroke)" stroke-width="3"/><path d="M49 48 Q75 32 101 48 L105 92 Q75 105 45 92Z" fill="var(--shoe-toe-fill)" opacity=".85"/><path d="M50 101 Q75 89 100 101 L99 150 Q75 163 51 150Z" fill="var(--shoe-laces-fill)" stroke="var(--shoe-laces-stroke)"/><path d="M50 103L100 103 M51 115L99 115 M52 127L98 127 M54 139L96 139" stroke="var(--shoe-body-stroke)" stroke-width="2" stroke-linecap="round"/><path d="M45 75 Q26 110 43 143" fill="none" stroke="var(--shoe-zone-stroke)" stroke-opacity="0.72" stroke-width="8" stroke-linecap="round"/><path d="M105 75 Q124 110 107 143" fill="none" stroke="var(--shoe-zone-stroke)" stroke-opacity="0.72" stroke-width="8" stroke-linecap="round"/><path d="M53 178 Q75 165 97 178 L95 213 Q75 226 55 213Z" fill="var(--shoe-toe-fill)" stroke="var(--shoe-body-stroke)"/><text x="75" y="27" text-anchor="middle" font-size="8" font-weight="bold" fill="var(--shoe-label)">ZEHEN</text><text x="75" y="126" text-anchor="middle" font-size="8" font-weight="bold" fill="var(--shoe-label)">VOLLSPANN</text><text x="26" y="113" text-anchor="middle" font-size="7" font-weight="bold" fill="var(--shoe-side-label)" transform="rotate(-90 26 113)">INNENRIST</text><text x="124" y="113" text-anchor="middle" font-size="7" font-weight="bold" fill="var(--shoe-side-label)" transform="rotate(90 124 113)">AUSSENRIST</text><text x="75" y="228" text-anchor="middle" font-size="8" font-weight="bold" fill="var(--shoe-label)">RIST</text></g>`;
-  const valid = appState.sessionShots.map(s => ({ s, pt: heatmapCoordinates(s.raw.reconstructed, s.raw.foot) }));
-  let impacts = [];
-  if (mode === 'avg') {
-    const bins = new Map();
-    valid.forEach(({ pt }) => {
-      const key = `${Math.round(pt.x / 9)}:${Math.round(pt.y / 9)}`;
-      const b = bins.get(key) || { x: pt.x, y: pt.y, count: 0 };
-      b.x = (b.x * b.count + pt.x) / (b.count + 1);
-      b.y = (b.y * b.count + pt.y) / (b.count + 1);
-      b.count++;
-      bins.set(key, b);
-    });
-    impacts = [...bins.values()].map(b => {
-      const color = b.count >= 5 ? '#EF4444' : b.count >= 4 ? '#F97316' : b.count >= 3 ? '#EAB308' : b.count >= 2 ? '#16A34A' : '#22C55E';
-      return `<g><circle cx="${b.x}" cy="${b.y}" r="${12 + Math.min(9, b.count * 2)}" fill="${color}" fill-opacity=".22"/><circle cx="${b.x}" cy="${b.y}" r="${5 + Math.min(8, b.count * 1.6)}" fill="${color}" fill-opacity=".85" stroke="#FFFFFF" stroke-width="1"/><text x="${b.x + 11}" y="${b.y - 9}" font-size="8" font-weight="bold" fill="var(--shoe-label)">${b.count > 1 ? b.count : ''}</text></g>`;
-    });
-  } else if (valid.length) {
-    const p = valid[valid.length - 1].pt;
-    impacts = [`<circle cx="${p.x}" cy="${p.y}" r="17" fill="var(--primary-label)" fill-opacity=".28"/><circle cx="${p.x}" cy="${p.y}" r="8" fill="var(--primary-label)" stroke="#FFFFFF" stroke-width="2"/><circle cx="${p.x}" cy="${p.y}" r="2.5" fill="#FFFFFF"/>`];
+function renderBootKdeCanvas(canvasId, points, isLeft) {
+  const canvas = byId(canvasId);
+  if (!canvas) return;
+  const hmCfg = getUiThresholds().heatmap;
+  const w = hmCfg.gridW || 150;
+  const h = hmCfg.gridH || 250;
+  const dprScale = clamp(Math.ceil((window.devicePixelRatio || 1) * 2), 2, 4);
+  const cw = w * dprScale;
+  const ch = h * dprScale;
+  if (canvas.width !== cw || canvas.height !== ch) {
+    canvas.width = cw;
+    canvas.height = ch;
   }
-  svg.innerHTML = shape + impacts.join('');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, cw, ch);
+  if (!points.length) return;
+
+  const density = new Float32Array(w * h);
+  const sigmaX = hmCfg.sigmaX || 15.5;
+  const sigmaY = hmCfg.sigmaY || 20.0;
+  const invTwoSx2 = 1.0 / (2.0 * sigmaX * sigmaX);
+  const invTwoSy2 = 1.0 / (2.0 * sigmaY * sigmaY);
+  const radX = Math.ceil(sigmaX * 3.1);
+  const radY = Math.ceil(sigmaY * 3.1);
+
+  for (let p = 0; p < points.length; p++) {
+    const px = points[p].x;
+    const py = points[p].y;
+    const x0 = Math.max(0, Math.floor(px - radX));
+    const x1 = Math.min(w - 1, Math.ceil(px + radX));
+    const y0 = Math.max(0, Math.floor(py - radY));
+    const y1 = Math.min(h - 1, Math.ceil(py + radY));
+    for (let yy = y0; yy <= y1; yy++) {
+      const dy = yy - py;
+      const wy = Math.exp(-(dy * dy) * invTwoSy2);
+      const rowOffset = yy * w;
+      for (let xx = x0; xx <= x1; xx++) {
+        const dx = xx - px;
+        density[rowOffset + xx] += wy * Math.exp(-(dx * dx) * invTwoSx2);
+      }
+    }
+  }
+
+  let maxD = 0;
+  for (let i = 0; i < density.length; i++) {
+    if (density[i] > maxD) maxD = density[i];
+  }
+  if (maxD <= 1e-8) return;
+
+  if (!renderBootKdeCanvas._offscreen) {
+    renderBootKdeCanvas._offscreen = document.createElement('canvas');
+  }
+  const off = renderBootKdeCanvas._offscreen;
+  off.width = w;
+  off.height = h;
+  const octx = off.getContext('2d');
+  const img = octx.createImageData(w, h);
+  const data = img.data;
+  const gamma = hmCfg.gamma || 0.88;
+  const cutoff = hmCfg.cutoff || 0.035;
+
+  for (let i = 0; i < density.length; i++) {
+    const norm = density[i] / maxD;
+    if (norm < cutoff) continue;
+    const curved = Math.pow(clamp(norm, 0, 1), gamma);
+    const lutIdx = Math.min(1023, Math.floor(curved * 1023)) * 4;
+    const pIdx = i * 4;
+    data[pIdx] = HEATMAP_COLOR_LUT[lutIdx];
+    data[pIdx + 1] = HEATMAP_COLOR_LUT[lutIdx + 1];
+    data[pIdx + 2] = HEATMAP_COLOR_LUT[lutIdx + 2];
+    data[pIdx + 3] = HEATMAP_COLOR_LUT[lutIdx + 3];
+  }
+  octx.putImageData(img, 0, 0);
+
+  ctx.save();
+  ctx.scale(dprScale, dprScale);
+  ctx.save();
+  if (isLeft) {
+    ctx.translate(w, 0);
+    ctx.scale(-1, 1);
+  }
+  try {
+    if (typeof Path2D !== 'undefined') {
+      const clipPath = new Path2D(BOOT_OUTLINE_PATH_R);
+      ctx.clip(clipPath);
+    }
+  } catch (e) {}
+  if (isLeft) {
+    // Undo mirror so already-mapped Left-foot coordinates draw upright inside mirrored clip
+    ctx.scale(-1, 1);
+    ctx.translate(-w, 0);
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(off, 0, 0, w, h);
+  ctx.restore();
+  ctx.restore();
+}
+
+function renderFootHeatmap(id, mode, foot) {
+  const topSvg = byId(id);
+  if (!topSvg) return;
+  const baseSvgId = id.replace(/Svg$/, 'BaseSvg');
+  const canvasId = id.replace(/Svg$/, 'Canvas');
+  const baseSvg = byId(baseSvgId);
+  const isLeft = (foot === 'L' || foot === 'left');
+  const mirrorAttr = isLeft ? 'transform="translate(150 0) scale(-1 1)"' : '';
+
+  if (baseSvg) {
+    baseSvg.innerHTML = `
+      <defs>
+        <filter id="${id}_shadow" x="-15%" y="-10%" width="130%" height="125%">
+          <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#000000" flood-opacity="0.28"/>
+        </filter>
+      </defs>
+      <g ${mirrorAttr}>
+        <!-- Dezente Stollen-/Sohlen-Akzente -->
+        <g fill="var(--shoe-body-stroke)" fill-opacity="0.34">
+          <circle cx="43" cy="40" r="3.4"/>
+          <circle cx="101" cy="36" r="3.4"/>
+          <circle cx="37" cy="78" r="3.4"/>
+          <circle cx="113" cy="82" r="3.4"/>
+          <circle cx="54" cy="227" r="3.6"/>
+          <circle cx="94" cy="227" r="3.6"/>
+        </g>
+        <!-- Ergonomischer Schuhkörper -->
+        <path d="${BOOT_OUTLINE_PATH_R}" fill="var(--shoe-body-fill)" filter="url(#${id}_shadow)"/>
+        <path d="M 41 62 Q 75 43, 109 62 L 106 38 Q 74 14, 42 40 Z" fill="var(--shoe-toe-fill)" fill-opacity="0.45"/>
+        <path d="M 54 166 Q 75 154, 96 168 L 93 224 Q 75 236, 57 224 Z" fill="var(--shoe-toe-fill)" fill-opacity="0.35"/>
+      </g>
+    `;
+  }
+
+  const pts = appState.sessionShots.map(s => heatmapCoordinates(s.raw.reconstructed, s.raw.foot, foot));
+  renderBootKdeCanvas(canvasId, pts, isLeft);
+
+  const leftSideLabel = isLeft ? 'AUSSENRIST' : 'INNENRIST';
+  const rightSideLabel = isLeft ? 'INNENRIST' : 'AUSSENRIST';
+  let reticleMarkup = '';
+  if (pts.length > 0) {
+    const p = pts[pts.length - 1];
+    reticleMarkup = `
+      <g pointer-events="none">
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="none" stroke="rgba(3, 4, 7, 0.72)" stroke-width="3.0"/>
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
+        <path d="M${(p.x - 10.5).toFixed(1)} ${p.y.toFixed(1)} H${(p.x - 4.2).toFixed(1)} M${(p.x + 4.2).toFixed(1)} ${p.y.toFixed(1)} H${(p.x + 10.5).toFixed(1)} M${p.x.toFixed(1)} ${(p.y - 10.5).toFixed(1)} V${(p.y - 4.2).toFixed(1)} M${p.x.toFixed(1)} ${(p.y + 4.2).toFixed(1)} V${(p.y + 10.5).toFixed(1)}" stroke="rgba(3, 4, 7, 0.72)" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M${(p.x - 10.5).toFixed(1)} ${p.y.toFixed(1)} H${(p.x - 4.2).toFixed(1)} M${(p.x + 4.2).toFixed(1)} ${p.y.toFixed(1)} H${(p.x + 10.5).toFixed(1)} M${p.x.toFixed(1)} ${(p.y - 10.5).toFixed(1)} V${(p.y - 4.2).toFixed(1)} M${p.x.toFixed(1)} ${(p.y + 4.2).toFixed(1)} V${(p.y + 10.5).toFixed(1)}" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round"/>
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="1.8" fill="#FFFFFF"/>
+      </g>
+    `;
+  }
+
+  topSvg.innerHTML = `
+    <g ${mirrorAttr} pointer-events="none">
+      <!-- Saubere Sohlen- und Schuh-Außenkontur -->
+      <path d="${BOOT_OUTLINE_PATH_R}" fill="none" stroke="var(--shoe-body-stroke)" stroke-width="2.6" stroke-linejoin="round"/>
+      <!-- Vorfuß-Panelnaht -->
+      <path d="M 38 66 Q 74 49, 112 67" fill="none" stroke="var(--shoe-body-stroke)" stroke-opacity="0.45" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+      <!-- Seitliche Innenrist- & Außenrist-Konturlinien -->
+      <path d="M 39 76 Q 31 116, 46 154" fill="none" stroke="var(--shoe-zone-stroke)" stroke-opacity="0.72" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M 111 76 Q 119 116, 104 154" fill="none" stroke="var(--shoe-zone-stroke)" stroke-opacity="0.72" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- Schnürungs- & Zungen-Silhouette (Vollspann-Zone) -->
+      <path d="M 55 86 Q 74 78, 95 86 L 91 154 Q 74 162, 57 154 Z" fill="var(--shoe-laces-fill)" fill-opacity="0.28" stroke="var(--shoe-laces-stroke)" stroke-width="1.2"/>
+      <path d="M 59 94 L 89 98 M 89 94 L 59 98 M 59 109 L 89 113 M 89 109 L 59 113 M 60 124 L 88 128 M 88 124 L 60 128 M 61 139 L 87 143 M 87 139 L 61 143" stroke="var(--shoe-body-stroke)" stroke-opacity="0.68" stroke-width="1.45" stroke-linecap="round"/>
+      <!-- Fersenkragen & Einstieg -->
+      <ellipse cx="74" cy="197" rx="16" ry="24" fill="none" stroke="var(--shoe-body-stroke)" stroke-opacity="0.68" stroke-width="1.6"/>
+      <path d="M 56 225 Q 74 235, 93 225" fill="none" stroke="var(--shoe-body-stroke)" stroke-opacity="0.52" stroke-width="1.3"/>
+    </g>
+    ${reticleMarkup}
+    <!-- SEPARATE UNGESPIEGELTE TEXT-EBENE FÜR ALLE LABELS -->
+    <g class="boot-labels-unmirrored" pointer-events="none">
+      <text class="kc-shoe-label-halo" x="75" y="27" text-anchor="middle" font-size="7.8" font-weight="800" letter-spacing="0.06em" fill="var(--shoe-label)">ZEHEN</text>
+      <text class="kc-shoe-label-halo" x="75" y="121" text-anchor="middle" font-size="7.4" font-weight="800" letter-spacing="0.05em" fill="var(--shoe-label)">VOLLSPANN</text>
+      <text class="kc-shoe-label-halo" x="15" y="114" text-anchor="middle" font-size="6.8" font-weight="800" letter-spacing="0.05em" fill="var(--shoe-side-label)" transform="rotate(-90 15 114)">${leftSideLabel}</text>
+      <text class="kc-shoe-label-halo" x="135" y="114" text-anchor="middle" font-size="6.8" font-weight="800" letter-spacing="0.05em" fill="var(--shoe-side-label)" transform="rotate(90 135 114)">${rightSideLabel}</text>
+      <text class="kc-shoe-label-halo" x="75" y="232" text-anchor="middle" font-size="7.8" font-weight="800" letter-spacing="0.06em" fill="var(--shoe-label)">FERSE</text>
+    </g>
+  `;
 }
 
 // =====================================================================
@@ -5419,92 +6648,151 @@ function updateCoachModeBadge(statusText) {
     badge.textContent = statusText;
     return;
   }
-  badge.textContent = getGeminiApiKey() ? 'Gemini 2.5 Flash · Bereit' : 'Lokaler Coach · Aktiv';
+  badge.textContent = getGeminiApiKey() ? 'Gemini Live · Bereit' : 'Offline-Coach · Bereit';
+}
+
+function recordCoachReply(text) {
+  const clean = String(text || '').trim();
+  if (!clean) return;
+  if (!Array.isArray(appState.recentCoachReplies)) appState.recentCoachReplies = [];
+  appState.recentCoachReplies.push(clean);
+  if (appState.recentCoachReplies.length > 4) {
+    appState.recentCoachReplies = appState.recentCoachReplies.slice(-4);
+  }
+}
+
+function pickCoachPhrase(bucket, variants) {
+  if (!Array.isArray(variants) || !variants.length) return '';
+  if (variants.length === 1) return variants[0];
+  if (!appState.coachPhraseHistory || typeof appState.coachPhraseHistory !== 'object') {
+    appState.coachPhraseHistory = {};
+  }
+  const recent = Array.isArray(appState.coachPhraseHistory[bucket])
+    ? appState.coachPhraseHistory[bucket]
+    : [];
+  const blockCount = variants.length >= 4 ? 2 : 1;
+  const blocked = new Set(recent.slice(-blockCount));
+  let candidates = variants.map((_, i) => i).filter(i => !blocked.has(i));
+  if (!candidates.length) {
+    candidates = variants.map((_, i) => i).filter(i => i !== recent[recent.length - 1]);
+  }
+  const chosenIdx = candidates[Math.floor(Math.random() * candidates.length)];
+  appState.coachPhraseHistory[bucket] = [...recent.slice(-3), chosenIdx];
+  return variants[chosenIdx];
+}
+
+function sanitizeCoachOutputText(text) {
+  let out = String(text || '').trim();
+  if (!out) return '';
+  out = out.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '');
+  out = out.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/__([^_]+)__/g, '$1');
+  out = out.replace(/^\s*[-*•]\s+/gm, '');
+  out = out.replace(/(?:^|\n|\s)(?:Fazit|Stark umgesetzt|Wichtigste Korrektur|Verbesserung|Tipp|Analyse|Bewertung|Motivation|Zusammenfassung|Satz\s*[123])\s*:\s*/gi, ' ');
+  out = out.replace(/\([^)]*(?:°|ms\b|psi_n|alpha_n|E_tan|Q_omega|dtheta_norm|tau_half|T_stoss|alpha_rel)[^)]*\)/gi, '');
+  out = out.replace(/\b(?:psi_n(?:_deg)?|alpha_n(?:_deg)?|E_tan|Q_omega|dtheta_norm|tau_half(?:_ms)?|T_stoss(?:_ms)?|alpha_rel(?:_s1)?)\b/gi, '');
+  out = out.replace(/Zielkorridor/gi, 'Sollbereich');
+  out = out.replace(/\d+(?:[.,]\d+)?\s*[×x]\s*Max\b/gi, 'Bestwert');
+  out = out.replace(/Relative Schusshärte/gi, 'Schusskraft');
+  out = out.replace(/Technik-Score erreicht/gi, 'saubere Technik gezeigt');
+  out = out.replace(/BLE-Sensorschuss/gi, 'Sensorschuss');
+  out = out.replace(/(\d+(?:[.,]\d+)?)\s*°(?:\/\(m\/s\))?/g, '');
+  out = out.replace(/(\d+(?:[.,]\d+)?)\s*ms\b/g, '');
+  out = out.replace(/\(\s*\)/g, '').replace(/\s+([.,!?;:])/g, '$1').replace(/\s+/g, ' ').trim();
+  const sentences = out.split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ0-9„"'])/).filter(Boolean);
+  if (sentences.length > 3) {
+    out = sentences.slice(0, 3).join(' ').trim();
+  }
+  if (out && !/[.!?]$/.test(out)) out += '.';
+  return out;
+}
+
+function getShotHiddenDragSignals(shot) {
+  const rec = shot?.raw?.reconstructed || {};
+  const qOmega = finite(rec.Q_omega, 1.0);
+  const alphaRel = finite(rec.alpha_rel_s1, 1.0);
+  const signals = [];
+  if (qOmega < 0.85) {
+    signals.push({
+      type: 'qomega',
+      plainText: 'Im Ballkontakt ging spürbar Tempo und Energieübertragung verloren'
+    });
+  }
+  if (alphaRel < 0.82) {
+    signals.push({
+      type: 'alpha',
+      plainText: 'Direkt vor dem Treffpunkt hat der letzte Beschleunigungszug etwas nachgelassen'
+    });
+  }
+  return signals;
 }
 
 function buildGeminiCoachPayload(shot, userQuestion = null) {
-  const rec = shot.raw.reconstructed;
+  const rec = shot.raw.reconstructed || {};
   const ev = shot.eval;
-  const foot = shot.raw.foot;
+  const foot = shot.raw.foot || appState.activeFoot;
   const techMeta = getTechMetaOrCustom(shot.raw.technique);
   const modeName = shot.raw.mode || appState.selectedMode;
   const clicked = shot.clickedGoal;
   const wallHit = Boolean(shot.wallHit);
-  const actualOnTarget = wallHit ? false : (clicked ? isLocalOnTarget(clicked.y_goal_m, clicked.z_goal_m) : null);
+  const pm = evaluatePlayerMetrics(rec, ev, shot.raw.technique, foot, shot.raw.target_height ?? appState.targetHeight);
+  const kmh = Number((finite(rec.v_ball_mps) * 3.6).toFixed(1));
+  const refPct = Math.round(finite(ev.vBallRel, 0) * 100);
+  const precisionZone = clicked
+    ? (clicked.zone || evaluateGoalPrecisionZone(clicked.y_goal_m, clicked.z_goal_m, appState.goalWidthM, appState.goalHeightM))
+    : null;
+  const hiddenSignals = getShotHiddenDragSignals(shot).map(s => s.plainText);
+  const weakKey = ev.topLosses?.[0]?.feature || '';
+  const strongKey = ev.topStrengths?.[0]?.feature || '';
 
   return {
-    training_mode: modeName,
-    target_technique: techMeta.title,
-    is_custom_technique: Boolean(techMeta.isCustom),
-    technique_description: techMeta.description,
-    esp_shot_type_foot_adjusted: adjustEspShotTypeForFoot(shot.raw.shot_type, foot),
-    foot: (foot === 'L' || foot === 'left') ? 'left' : 'right',
-    target_height: shot.raw.target_height || appState.targetHeight || 'any',
-    goal_dist_m: shot.raw.goal_dist_m ?? appState.distanceM,
-    goal_width_m: appState.goalWidthM,
-    goal_height_m: appState.goalHeightM,
-    local_on_target: actualOnTarget,
-    wall_hit: wallHit,
-    wall_setup: modeName === 'Freistöße' ? {
-      wall_size: shot.raw.wall_size ?? appState.wallSize,
-      wall_pos: shot.raw.wall_pos ?? appState.wallPos
-    } : null,
-    clicked_goal_m: clicked ? {
-      y_goal_m: clicked.y_goal_m,
-      z_goal_m: clicked.z_goal_m,
-      is_goal: isLocalOnTarget(clicked.y_goal_m, clicked.z_goal_m),
-      placement_label: clicked.placement || classifyGoalPlacement(clicked.y_goal_m, clicked.z_goal_m),
-      over_wall: Boolean(clicked.over_wall),
-      wall_context: clicked.wall_context || null
-    } : null,
-    final_score_pct: ev.overallScore,
-    cap_penalty_pct: ev.capPenalty,
-    active_cap_reason: ev.triggeredCaps?.length ? ev.triggeredCaps.map(c => c.reason).join('; ') : null,
-    power_baseline: {
-      v_ball_kmh: Number((finite(rec.v_ball_mps) * 3.6).toFixed(1)),
-      v_ball_rel: Number(ev.vBallRel.toFixed(2)),
-      is_personal: Boolean(ev.baseline?.is_personal)
+    trainingsmodus: modeName,
+    uebung: techMeta.title,
+    fuss: (foot === 'L' || foot === 'left') ? 'Links' : 'Rechts',
+    schusshaerte_kmh: kmh,
+    kraft_gegen_referenz_prozent: refPct,
+    gesamteindruck_prozent: ev.overallScore,
+    spieler_kennwerte: {
+      trefferzone: `${pm.hitZone} (${pm.hitZoneSub})`,
+      trefferzone_passt_zur_uebung: pm.zoneMatches,
+      treffhoehe: `${pm.hitHeight} (${pm.hitHeightSub})`,
+      fusshaltung: `${pm.footPosture} (${pm.lateralText})`,
+      fussstabilitaet: `${pm.stability} (${pm.stabilitySub})`,
+      durchschwingen: `${pm.followThrough} (${pm.followThroughSub})`,
+      effet: `${pm.effet.label} (${pm.effet.pct} Prozent)`
     },
-    telemetry_anchors: {
-      Q_omega: Number(finite(rec.Q_omega).toFixed(3)),
-      T_stoss_ms: Number(finite(rec.T_stoss_ms).toFixed(2)),
-      E_tan: Number(finite(rec.E_tan).toFixed(3)),
-      psi_n_deg_ref: Number(finite(ev.normPsi).toFixed(1)),
-      theta_pitch_deg: Number(finite(rec.theta_pitch_deg).toFixed(1)),
-      phi_roll_deg_ref: Number(finite(ev.normRoll).toFixed(1)),
-      theta_ft_deg: Number(finite(rec.theta_ft_deg).toFixed(1)),
-      tau_half_ms: Number(finite(rec.tau_half_ms).toFixed(1)),
-      alpha_rel_s1: Number(finite(rec.alpha_rel_s1).toFixed(2)),
-      a_peak_g: Number(finite(rec.a_peak_g).toFixed(1))
-    },
-    top_strengths: (ev.topStrengths || []).slice(0, 2).map(s => ({
-      label: s.label,
-      score_pct: Math.round(s.score),
-      actual: s.actualFormatted
-    })),
-    top_losses: (ev.topLosses || []).slice(0, 3).map(l => ({
-      label: l.label,
-      loss_pct: Number(l.loss.toFixed(1)),
-      actual: l.actualFormatted,
-      target: l.targetFormatted
-    })),
-    session_shot_count: appState.sessionShots.length,
-    user_question: userQuestion || null
+    verdeckte_einfluesse: hiddenSignals,
+    staerkster_bereich: strongKey ? mapPlayerMetricLabel(strongKey) : 'Trefferzone',
+    schwaechster_bereich: !pm.zoneMatches ? 'Trefferzone' : (weakKey ? mapPlayerMetricLabel(weakKey) : 'Durchschwingen'),
+    mauertreffer: wallHit,
+    praezision_tor: wallHit
+      ? 'Mauer getroffen (kein Tor)'
+      : precisionZone
+        ? `${precisionZone.label} (${precisionZone.pct} Prozent)`
+        : 'Noch kein Punkt im Tor angetippt',
+    time_attack_restzeit_sek: modeName === 'Time Attack' && Number.isFinite(shot.taRemainingAtShot)
+      ? Math.max(0, Math.round(shot.taRemainingAtShot))
+      : null,
+    letzte_coach_antworten: (appState.recentCoachReplies || []).slice(-2),
+    rueckfrage: userQuestion || null
   };
 }
 
 async function requestGeminiCoachingText(payloadObj) {
   const apiKey = getGeminiApiKey();
-  if (!apiKey || navigator.onLine === false) return null;
+  if (!apiKey || navigator.onLine === false) {
+    updateCoachModeBadge('Offline-Coach');
+    return null;
+  }
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 12000);
   try {
-    updateCoachModeBadge('Gemini analysiert …');
+    updateCoachModeBadge('Gemini Live …');
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
-    const userPrompt = payloadObj.user_question
-      ? `Beantworte diese Spieler-Rückfrage auf Basis der Schussdaten präzise auf Deutsch: "${payloadObj.user_question}"\nMessdaten-JSON:\n${JSON.stringify(payloadObj)}`
-      : `Analysiere diesen Fußballschuss prägnant auf Deutsch (nutze clicked_goal_m / wall_hit / wall_setup falls vorhanden; keine Treffer-Spekulation wenn clicked_goal_m null ist):\n${JSON.stringify(payloadObj)}`;
+    const antiRepeatNote = 'Wiederhole keine Einstiege, Satzmuster oder Schlusssätze aus letzte_coach_antworten. Antworte in maximal 3 kurzen Sätzen ohne Überschriften, ohne Listen, ohne Emojis und ohne verbotene Laborbegriffe oder Einheiten wie Grad oder Millisekunden.';
+    const userPrompt = payloadObj.rueckfrage
+      ? `Beantworte diese Spieler-Rückfrage direkt wie ein Trainer auf dem Platz: "${payloadObj.rueckfrage}". ${antiRepeatNote}\nDaten:\n${JSON.stringify(payloadObj)}`
+      : `Gib direktes Platz-Feedback zu diesem Schuss. ${antiRepeatNote}\nDaten:\n${JSON.stringify(payloadObj)}`;
 
     const response = await fetch(url, {
       method: 'POST',
@@ -5515,18 +6803,21 @@ async function requestGeminiCoachingText(payloadObj) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: KICKCOACH_SYSTEM_PROMPT }] },
         contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-        generationConfig: { temperature: 0.45, maxOutputTokens: 320 }
+        generationConfig: { temperature: 0.8, maxOutputTokens: 280 }
       }),
       signal: controller.signal
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
-    const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
-    updateCoachModeBadge('Gemini 2.5 Flash');
-    return text || null;
+    const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+    const cleanText = sanitizeCoachOutputText(rawText);
+    if (!cleanText) throw new Error('Leere Gemini-Antwort');
+    recordCoachReply(cleanText);
+    updateCoachModeBadge('Gemini Live');
+    return cleanText;
   } catch (err) {
-    console.warn('Gemini-Anfrage fehlgeschlagen, nutze lokalen Coaching-Fallback:', err?.message || err);
-    updateCoachModeBadge('Lokaler Fallback');
+    console.warn('Gemini-Anfrage fehlgeschlagen, nutze Offline-Coach:', err?.message || err);
+    updateCoachModeBadge('Offline-Coach');
     return null;
   } finally {
     clearTimeout(timeoutId);
@@ -5538,7 +6829,12 @@ async function triggerAutomaticCoachForShot(shot) {
   shot.coachAnalyzed = true;
   const payload = buildGeminiCoachPayload(shot, null);
   const geminiReply = await requestGeminiCoachingText(payload);
-  shot.coachBubbleEl = pushCoachMessage(geminiReply || buildShotCoachNarrative(shot));
+  const finalText = geminiReply || buildShotCoachNarrative(shot);
+  if (!geminiReply) {
+    recordCoachReply(finalText);
+    updateCoachModeBadge('Offline-Coach');
+  }
+  shot.coachBubbleEl = pushCoachMessage(finalText);
 }
 
 function scheduleCoachUpdateAfterGoalMark(shot) {
@@ -5549,7 +6845,11 @@ function scheduleCoachUpdateAfterGoalMark(shot) {
   } else {
     shot.coachBubbleEl = pushCoachMessage(localText);
   }
-  if (!getGeminiApiKey() || navigator.onLine === false) return;
+  if (!getGeminiApiKey() || navigator.onLine === false) {
+    recordCoachReply(localText);
+    updateCoachModeBadge('Offline-Coach');
+    return;
+  }
   if (coachManualGoalTimer) clearTimeout(coachManualGoalTimer);
   coachManualGoalTimer = setTimeout(async () => {
     const geminiReply = await requestGeminiCoachingText(buildGeminiCoachPayload(shot, null));
@@ -5559,59 +6859,405 @@ function scheduleCoachUpdateAfterGoalMark(shot) {
   }, 650);
 }
 
+const COACH_PHRASE_BANK = {
+  opening_top: [
+    'Richtig starker {tech} mit satten {kmh} km/h',
+    'Das war ein rundum gelungener {tech} mit {kmh} km/h auf dem Tacho',
+    'Klasse Ausführung beim {tech} und ordentliche {kmh} km/h in der Bewegung',
+    'Sehr sauberer {tech} bei {kmh} km/h – der Ablauf hatte richtig Qualität'
+  ],
+  opening_solid: [
+    'Solider {tech} mit {kmh} km/h und einer guten Grundstruktur',
+    'Ordentlicher {tech} bei {kmh} km/h, da ist schon viel Rhythmus drin',
+    'Brauchbarer {tech} mit {kmh} km/h – das Grundgerüst steht',
+    'Guter Ansatz beim {tech} mit {kmh} km/h, auch wenn im Detail noch Luft ist'
+  ],
+  opening_work: [
+    'Bei diesem {tech} mit {kmh} km/h hat das Timing im Ablauf noch nicht ganz gepasst',
+    'Dieser {tech} bringt zwar {kmh} km/h, wirkt im Treffmoment aber noch zu unruhig',
+    'Hier hast du beim {tech} trotz {kmh} km/h einiges an Kontrolle liegen lassen',
+    'Der {tech} mit {kmh} km/h war technisch noch nicht sauber genug getroffen'
+  ],
+  hidden_qomega: [
+    ' – im Ballkontakt ist dir allerdings spürbar Durchschlagskraft weggerutscht.',
+    ', nur beim Auftreffen auf den Ball ging dir ein Stück Energie verloren.',
+    ', wobei der Kontakt am Ball etwas zu weich war und Zug gekostet hat.',
+    ' – im eigentlichen Treffmoment hat der letzte Druck im Fuß gefehlt.'
+  ],
+  hidden_alpha: [
+    ', allerdings hast du kurz vor dem Treffpunkt minimal Tempo rausgenommen.',
+    ' – unmittelbar vor dem Ballkontakt fehlte der letzte aktive Beschleunigungszug.',
+    ', nur beim Ausholen direkt vor dem Ball kam das Bein leicht ins Stocken.',
+    ', wobei der Schwung auf dem letzten Stück zum Ball etwas abgeflacht ist.'
+  ],
+  strength_zone: [
+    ', und der Ball saß sauber auf dem richtigen Bereich am Fuß.',
+    ' – die Trefferzone passt genau zu dieser Übung.',
+    ', vor allem der Kontaktpunkt am Schuh war absolut auf den Punkt.',
+    ' – das Gefühl für die richtige Kontaktfläche am Fuß war direkt da.'
+  ],
+  strength_height: [
+    ' – und die Treffhöhe am Ball hat genau gestimmt.',
+    ', vor allem hast du den Ball in der idealen Höhe erwischt.',
+    ', dabei war die Höhe am Ballpunkt richtig sauber kontrolliert.',
+    ' – der Ball wurde genau auf der passenden Höhe mitgenommen.'
+  ],
+  strength_posture: [
+    ' – besonders deine Fußhaltung im Kontakt sah richtig kontrolliert aus.',
+    ', und die Stellung deiner Fußspitze war absolut stimmig.',
+    ', dabei hat der Anstellwinkel des Schuhs perfekt zur Technik gepasst.',
+    ' – vor allem die Haltung vom Fuß beim Auftreffen war stark.'
+  ],
+  strength_stability: [
+    ', vor allem dein Sprunggelenk stand im Aufprall bombenfest.',
+    ' – dein Knöchel hat den Ballkontakt ohne Wackeln sauber weggedrückt.',
+    ', und die Spannung im Fußgelenk war richtig stabil.',
+    ' – besonders die feste Fußführung im Treffmoment überzeugt.'
+  ],
+  strength_followthrough: [
+    ' – und das Durchschwingen nach dem Kontakt lief schön flüssig durch.',
+    ', dazu hast du das Bein nach dem Treffer sauber durch das Ziel gezogen.',
+    ', vor allem der Schwung nach dem Ball war rund und kontrolliert.',
+    ' – besonders die Weiterführung vom Bein nach vorne hat gepasst.'
+  ],
+  strength_effet: [
+    ' – dazu hatte der Ball eine richtig gute Seitwärtsdrehung im Kontakt.',
+    ', und der Mitnahme-Effekt für den Schnitt hat wunderbar gegriffen.',
+    ', besonders der kontrollierte Effet-Impuls am Ball sticht heraus.',
+    ' – die Rotation über den Spann kam richtig sauber auf den Ball.'
+  ],
+  strength_default: [
+    ', und der Grundschwung war stimmig aufgebaut.',
+    ' – die Basisbewegung Richtung Ball passt schon gut.',
+    ', dabei lief der Anlauf insgesamt ordentlich durch.',
+    ' – wichtige Teile vom Bewegungsablauf sitzen bereits.'
+  ],
+  tip_mismatch: [
+    'Statt {hitZone} solltest du beim {tech} das Standbein einen Tick weiter zur Seite setzen und die Hüfte sauber auf die gewünschte Spannfläche ausrichten',
+    'Du bist auf dem {hitZone} gelandet statt im Bereich für {tech} – fixiere vor dem letzten Schritt den Standfuß konsequenter parallel zum Ziel und drehe das Knie bewusst mit',
+    'Um vom {hitZone} sauber auf {tech} zu kommen, richte den Oberkörper ruhiger über dem Ball aus und führe die Fußspitze klarer auf den geplanten Treffpunkt',
+    'Weil der Kontakt eher am {hitZone} saß statt beim {tech}, achte beim nächsten Anlauf auf die letzte Fußstellung und korrigiere den Abstand zum Ball um eine halbe Fußbreite'
+  ],
+  tip_hitZone: [
+    'Setze das Standbein beim nächsten Versuch etwas bewusster neben den Ball, damit du die angepeilte Kontaktfläche am Schuh exakt triffst',
+    'Öffne oder schließe deine Hüfte im letzten Schritt nur minimal weniger, dann wandert der Kontaktpunkt direkt auf die gewünschte Stelle',
+    'Führe den Gegenarm sauber als Ausgleich nach außen und ziele mit dem Spann mittiger durch die Ballachse',
+    'Bleib beim letzten Schritt ruhig neben dem Ball, damit dein Schussfuß nicht seitlich wegrutscht und die richtige Fläche erwischt'
+  ],
+  tip_hitHeight_low: [
+    'Lehne den Oberkörper im Treffmoment leicht weiter über den Ball und zieh die Ferse aktiv an, damit du nicht zu tief darunter greifst',
+    'Setze deinen Standfuß direkt auf Ballhöhe statt dahinter, sonst hebst du die Zehenspitze unbewusst zu tief unter den Ball',
+    'Halte den Blick fest auf dem Ballmittelpunkt und drücke die Schultern minimal nach vorne, um höher am Ball zu bleiben',
+    'Spanne das Bein beim Ausholen kompakter nach vorne durch, damit die Spitze beim Kontakt nicht zu weit unter den Ball taucht'
+  ],
+  tip_hitHeight_high: [
+    'Stelle deinen Standfuß beim nächsten Mal eine halbe Länge weiter zurück, dann kommst du sauberer unter die Ballmitte',
+    'Lass den Oberkörper minimal aufrechter und hol aus der Hüfte etwas flacher aus, um nicht zu hoch oben auf dem Ball zu landen',
+    'Führe das Schussbein nach dem Schwung bewusster von leicht unten nach vorne oben statt von oben auf den Ball zu drücken',
+    'Kippe beim Standfuß das Knie etwas weicher ein und triff den Ball ein Stück tiefer Richtung Zentrum'
+  ],
+  tip_footPosture_flat: [
+    'Drück die Zehenspitze schon vor dem Auftreffen entschlossener nach unten und zieh die Ferse hinten hoch, damit der Spann hart am Ball steht',
+    'Strecke den Fußrist im letzten Moment aktiv durch statt den Fuß flach zu lassen, dann gleitet der Spann sauber über den Ball',
+    'Arbeite aus der Wade und spanne den Spann bewusst nach unten durch, während dein Oberkörper ruhig über dem Standbein bleibt',
+    'Achte schon beim Ausholen auf eine klar nach unten zeigende Schuhspitze, damit die harte Spannfläche zum Ball zeigt'
+  ],
+  tip_footPosture_steep: [
+    'Nimm die Zehenspitze einen Hauch aus der extremen Streckung zurück und führe den Fuß weicher aus dem Knie nach vorne',
+    'Lockere das Sprunggelenk minimal zwischen Ausholen und Treffen, damit die Spitze nicht in den Rasen sticht',
+    'Setze den Standfuß eine Idee tiefer neben den Ball und schwinge kontrollierter nach vorne durch',
+    'Halte den Kopf über dem Ball und zieh die Ferse beim Treffen rund durch, statt den Fuß zu steil abzuknicken'
+  ],
+  tip_footPosture_open: [
+    'Drehe Hüfte und Fußspitze im Treffmoment wieder gerader Richtung Tor, statt den Schuh schon vorher zu weit aufzuklappen',
+    'Führe das Knie geschlossener durch die Mitte und halte mit dem Gegenarm dagegen, damit sich der Fuß nicht seitlich öffnet',
+    'Richte deinen Oberkörper kompakter nach vorne aus, so bleibt der Schuh im Kontakt gerade statt wegzudrehen',
+    'Halte die Innenseite bis nach dem Treffen ruhig und ziehe das Schussbein geradliniger durch die Schussachse'
+  ],
+  tip_footPosture_closed: [
+    'Öffne das Schussbein beim Durchgang ein kleines Stück bewusster, damit du sauber mit der gewünschten Fläche durchkommst',
+    'Setze den Standfuß minimal weiter weg vom Ball, um Platz für eine ruhigere Fußstellung zu schaffen',
+    'Lass die Hüfte im Anlauf lockerer mitlaufen und drehe die Kante nicht schon vor dem Treffpunkt ein',
+    'Nimm den Arm auf der Standbeinseite weiter raus für Balance, so kippst du im letzten Schritt weniger nach innen'
+  ],
+  tip_footStability: [
+    'Spann Fußgelenk und Wadenmuskel schon kurz vor dem Kontakt komplett fest, damit beim Aufprall nichts wegknickt',
+    'Verriegele deinen Knöchel bewusst, sobald das Bein nach vorne schnellt, und balanciere den Schwung aktiv mit dem Gegenarm aus',
+    'Fokussiere im Treffmoment eine feste Zehenspitze und drücke durch das Schussbein durch, statt im Gelenk nachzugeben',
+    'Geh stabil auf dem Standbein in die Kniebeuge und halte die Spannung im Sprunggelenk bis nach dem Ballkontakt hoch'
+  ],
+  tip_followThrough_short: [
+    'Ziehe das Schussbein nach dem Ballkontakt lang in Zielrichtung weiter und lass die Ferse sauber nach vorne ausschwingen',
+    'Stoppe die Bewegung direkt nach dem Treffer nicht ab, sondern nimm Schwung und Hüfte flüssig Richtung Tor mit',
+    'Lande beim nächsten Versuch aktiv ein Stück vor dem Ball auf dem Schussfuß, das verlängert dein Durchschwingen automatisch',
+    'Führe dein Knie nach dem Aufprall frei durch die Luft nach vorne hoch statt den Schwung abzubremsen'
+  ],
+  tip_followThrough_wide: [
+    'Kontrolliere das Ausschwingen früher über den Oberkörper, indem du mit dem Gegenarm kompakt gegenhältst statt wegzudrehen',
+    'Halte die Schultern nach dem Kontakt stabiler zum Ziel ausgerichtet, so überziehst du am Ende weniger zur Seite',
+    'Zieh den Schwung sauber durch und bremse ihn weich über die Hüfte ab, statt das Bein völlig herumzureißen',
+    'Bleib mit dem Körperschwerpunkt ruhiger über dem Standbein, das bringt Kontrolle ins Ende deiner Bewegung'
+  ],
+  tip_effet_low: [
+    'Wische im Kontakt etwas schneller seitlich um den Ball herum und zieh das Bein bogenförmig zur gegenüberliegenden Schulter durch',
+    'Stelle den Standfuß leicht seitlicher zum Ball und streife mit dem Schuh spürbar an der Außenhälfte vorbei für mehr Spin',
+    'Gib dem Fuß im letzten Moment mehr Peitschenzug aus Hüfte und Unterschenkel, damit du richtig Effet mitgibst',
+    'Drehe die Schulter beim Ausholen weiter auf und wickle den Spann zügig um den Ball statt ihn nur frontal wegzustoßen'
+  ],
+  tip_effet_high: [
+    'Triff den Ball gerader durch die Mitte seiner Längsachse und halte den Schuh stabil auf Linie, damit er ohne unnötigen Drall fliegt',
+    'Führe den Fuß ohne seitliches Wischen schnurgerade auf das Ziel zu, während dein Oberkörper ruhig steht',
+    'Setze das Standbein sauber parallel zum Ball, dann bleibt dein Kontakt gerade und nimmt unerwünschten Seitenschnitt raus',
+    'Halte Knie und Fußspitze strikt auf einer geraden Linie zum Tor, so geht die Energie ohne Drall voll nach vorn'
+  ],
+  tip_balanced: [
+    'Halte genau dieses Gleichgewicht aus lockerem Anlauf, festem Fußgelenk und ruhigem Gegenarm beim nächsten Versuch bei',
+    'Nimm für die nächste Wiederholung die gleiche ruhige Standbein-Position mit und lass den Schwung wieder so frei durchlaufen',
+    'Bleib in den Schultern genauso entspannt und verriegele erst im letzten Bruchteil vorm Kontakt den Knöchel',
+    'Konzentriere dich weiter auf diesen runden Rhythmus vom letzten Schritt bis zum sauberen Nachschwingen'
+  ],
+  wall_hit: [
+    'Um über die Mauer zu kommen, geh mit dem Oberkörper etwas weiter zurück, stich die Zehenspitze unter die Ballmitte und zieh den Schwung steiler nach oben durch',
+    'Beim Mauertreffer warst du zu flach unterwegs – setz das Standbein leicht versetzt an und heb den Fuß mit aktiver Hüfte höher am Ball entlang',
+    'Gib dem Ball vor der Mauer mehr Höhe oder Bogen, indem du das Standbein tief beugst und das Schussbein konsequent bis über Hüfthöhe durchziehst',
+    'Löse den Kontakt sauberer über die Kante, dreh die Hüfte am Ende voll mit und bring so mehr Bogen um oder über die Mauer'
+  ],
+  precision_top: [
+    ' – so eine präzise Platzierung in {zoneLabel} ist für jeden Torwart kaum zu erreichen.',
+    ' – passend zum starken Abschluss landet der Ball unhaltbar in {zoneLabel}.',
+    ' – genau mit dieser Ruhe setzt du ihn wie hier in {zoneLabel}.',
+    ' – und in {zoneLabel} untergebracht wird der Ball richtig gefährlich.'
+  ],
+  precision_good: [
+    ' – damit bringst du solche Versuche wie in {zoneLabel} noch näher in den Winkel.',
+    ' – die Richtung in {zoneLabel} stimmt schon, mit der kleinen Korrektur fällt er noch sauberer.',
+    ' – auf dieser Basis wird aus {zoneLabel} direkt die nächste Top-Ecke.',
+    ' – und gerade bei Abschlüssen wie {zoneLabel} zahlt sich diese saubere Körperhaltung sofort aus.'
+  ],
+  precision_mid: [
+    ' – so kriegst du den Ball statt in {zoneLabel} deutlich weiter weg vom Torwart.',
+    ' – dann wandert der nächste Schuss aus {zoneLabel} raus und scharf Richtung Pfosten.',
+    ' – genau dieser kleine Kniff holt den Abschluss aus {zoneLabel} in die gefährlichen Ecken.',
+    ' – mit dieser Anpassung lenkst du ihn aus {zoneLabel} direkt auf die Torlinie am Eck.'
+  ],
+  precision_miss: [
+    ' – genau das hilft dir nach dem Fehlschuss in {zoneLabel}, die Kontrolle zurück ins Netz zu bringen.',
+    ' – so kriegst du nach {zoneLabel} direkt wieder Zug und Zielgenauigkeit in den Rahmen.',
+    ' – damit hältst du den Ball nach dem Ausrutscher in {zoneLabel} verlässlich zwischen den Pfosten.',
+    ' – genau über diese Haltung findest du nach {zoneLabel} sofort wieder die richtige Richtung.'
+  ],
+  time_attack_tight: [
+    ' – und auch bei nur noch {sec} Sekunden auf der Uhr bleibt dir genau die Ruhe für diesen einen klaren Schritt.',
+    ' – lass dich von den letzten {sec} Sekunden nicht hetzen, ein ruhiger Standfuß bringt die Punkte sicherer als Hektik.',
+    ' – gerade wenn nur {sec} Sekunden übrig sind, entscheidet dein sauberer letzter Kontakt.',
+    ' – atme trotz nur noch {sec} Sekunden kurz durch und setz den nächsten Versuch sauber auf den Punkt.'
+  ],
+  time_attack_calm: [
+    ' – mit noch {sec} Sekunden auf der Uhr hast du genug Luft für einen kontrollierten Aufbau.',
+    ' – bei {sec} Sekunden Restzeit lohnt es sich, den letzten Schritt genauso sauber einzuleiten.',
+    ' – nutze die verbleibenden {sec} Sekunden ganz ruhig für saubere Haltung vor jedem Abschluss.',
+    ' – du liegst mit {sec} Sekunden gut in der Zeit, fokussiere voll die Qualität vom Treffer.'
+  ],
+  motivate_high: [
+    'Weiter genau auf diesem Niveau!',
+    'Starkes Ding, bleib direkt in diesem Flow!',
+    'Genauso weitermachen, das sieht richtig rund aus!',
+    'Top-Rhythmus, direkt den nächsten so nachlegen!'
+  ],
+  motivate_mid: [
+    'Du bist dicht dran, der nächste sitzt noch besser!',
+    'Gute Basis – ein kleiner Dreh und das Ding fliegt perfekt!',
+    'Bleib dran, der Zug stimmt schon richtig gut!',
+    'Nächsten Ball schnappen und den Punkt direkt umsetzen!'
+  ],
+  motivate_push: [
+    'Kopf hoch, ein sauberer Kontakt ändert sofort alles!',
+    'Abhaken, kurz lockern und den nächsten sauber durchziehen!',
+    'Genau aus diesen Versuchen lernst du am schnellsten, weiter geht es!',
+    'Ruhig neu aufbauen, der nächste Ball gehört dir!'
+  ],
+  ask_stability: [
+    'Deine Fußstabilität wird gerade als {stability} bewertet. Spanne Zehenspitze und Sprunggelenk schon einen Moment vor dem Auftreffen fest an, als wäre der Schuh aus einem Guss.',
+    'Aktuell liegt deine Stabilität im Bereich {stability}. Geh über das Standbein leicht in die Knie und balanciere den Schwung mit dem Gegenarm aus, damit der Knöchel nicht nachgibt.',
+    'Im Moment zeigt der Fuß {stability}. Ziehe vor dem Kontakt aktiv die Wade an und drücke den Spann konsequent Richtung Boden fest.',
+    'Bei dir steht als Wertung {stability}. Achte auf kompakte Körperspannung in Rumpf und Sprunggelenk, dann überträgt sich deine ganze Kraft ruhig auf den Ball.'
+  ],
+  ask_power: [
+    'Dein Ball liegt bei starken {kmh} km/h und {refPct} Prozent deiner Bestmarke. Echte Schusshärte kommt nicht aus blindem Durchreißen, sondern aus schnellem Beinschwung mit fest verriegeltem Knöchel.',
+    'Mit {kmh} km/h erreichst du {refPct} Prozent deiner Referenz. Setze den Standfuß stabil neben den Ball und zieh die Bewegung flüssig nach vorne durch, damit keine Energie verpufft.',
+    'Aktuell stehen {kmh} km/h und {refPct} Prozent deiner Referenz auf der Uhr. Halte den Oberkörper leicht über dem Ball und lass den Unterschenkel locker aus der Hüfte peitschen.',
+    'Du schaffst hier {kmh} km/h, also {refPct} Prozent deiner Vergleichsleistung. Je sauberer du die Mitte über den Vollspann mit festem Fuß triffst, desto höher springt das Tempo von ganz allein.'
+  ],
+  ask_posture: [
+    'Deine Trefferzone liegt auf dem {hitZone} bei der Fußhaltung {footPosture}. Prüfe beim letzten Schritt den Abstand vom Standfuß zum Ball, denn schon fünf Zentimeter machen den Unterschied für den Kontaktpunkt.',
+    'Gerade zeigt der Kontakt {hitZone} mit {footPosture}. Drehe die Hüfte im Anlauf ruhig Richtung Ziel und achte bewusst darauf, ob die Zehenspitze tief genug steht.',
+    'Du triffst auf dem {hitZone}, dazu meldet die Auswertung {footPosture}. Halte den Gegenarm breit für die Balance, damit dein Körper beim Durchgang exakt in der richtigen Bahn bleibt.',
+    'Aktuell steht dort {hitZone} und als Haltung {footPosture}. Wenn Standfuß und Oberkörper sauber zusammenarbeiten, wandert der Ball ganz natürlich auf die richtige Schuhfläche.'
+  ]
+};
+
+function selectStrengthPhrase(ev, pm) {
+  const topKey = ev?.topStrengths?.[0]?.feature || '';
+  if (topKey === 'psi_n_deg' && pm.zoneMatches) return pickCoachPhrase('strength_zone', COACH_PHRASE_BANK.strength_zone);
+  if (topKey === 'alpha_n_deg' && pm.hitHeightTone === 'ok') return pickCoachPhrase('strength_height', COACH_PHRASE_BANK.strength_height);
+  if ((topKey === 'theta_pitch_deg' || topKey === 'phi_roll_deg') && pm.footPostureTone === 'ok') return pickCoachPhrase('strength_posture', COACH_PHRASE_BANK.strength_posture);
+  if (topKey === 'dtheta_norm' && pm.stabilityTone === 'ok') return pickCoachPhrase('strength_stability', COACH_PHRASE_BANK.strength_stability);
+  if (topKey === 'theta_ft_deg' && pm.followThroughTone === 'ok') return pickCoachPhrase('strength_followthrough', COACH_PHRASE_BANK.strength_followthrough);
+  if (topKey === 'E_tan') return pickCoachPhrase('strength_effet', COACH_PHRASE_BANK.strength_effet);
+  if (pm.stabilityTone === 'ok') return pickCoachPhrase('strength_stability', COACH_PHRASE_BANK.strength_stability);
+  if (pm.followThroughTone === 'ok') return pickCoachPhrase('strength_followthrough', COACH_PHRASE_BANK.strength_followthrough);
+  if (pm.zoneMatches) return pickCoachPhrase('strength_zone', COACH_PHRASE_BANK.strength_zone);
+  return pickCoachPhrase('strength_default', COACH_PHRASE_BANK.strength_default);
+}
+
+function selectBodyPostureTip(shot, ev, pm, techKey) {
+  const techMeta = getTechMetaOrCustom(techKey);
+  if (!pm.zoneMatches) {
+    return pickCoachPhrase('tip_mismatch', COACH_PHRASE_BANK.tip_mismatch)
+      .replaceAll('{hitZone}', pm.hitZone)
+      .replaceAll('{tech}', techMeta.title);
+  }
+  if (pm.stabilityTone === 'err') {
+    return pickCoachPhrase('tip_footStability', COACH_PHRASE_BANK.tip_footStability);
+  }
+  if (pm.hitHeight === 'Zu niedrig') {
+    return pickCoachPhrase('tip_hitHeight_low', COACH_PHRASE_BANK.tip_hitHeight_low);
+  }
+  if (pm.hitHeight === 'Zu hoch') {
+    return pickCoachPhrase('tip_hitHeight_high', COACH_PHRASE_BANK.tip_hitHeight_high);
+  }
+  if (pm.followThrough === 'Zu kurz') {
+    return pickCoachPhrase('tip_followThrough_short', COACH_PHRASE_BANK.tip_followThrough_short);
+  }
+  if (pm.followThrough === 'Zu weit') {
+    return pickCoachPhrase('tip_followThrough_wide', COACH_PHRASE_BANK.tip_followThrough_wide);
+  }
+
+  const weakKey = ev?.topLosses?.[0]?.feature || '';
+  if (weakKey === 'alpha_n_deg' && pm.hitHeightTone !== 'ok') {
+    return pm.hitHeight.includes('niedrig')
+      ? pickCoachPhrase('tip_hitHeight_low', COACH_PHRASE_BANK.tip_hitHeight_low)
+      : pickCoachPhrase('tip_hitHeight_high', COACH_PHRASE_BANK.tip_hitHeight_high);
+  }
+  if (weakKey === 'dtheta_norm' || pm.stabilityTone !== 'ok') {
+    return pickCoachPhrase('tip_footStability', COACH_PHRASE_BANK.tip_footStability);
+  }
+  if ((weakKey === 'theta_pitch_deg' || weakKey === 'phi_roll_deg') || pm.footPostureTone !== 'ok') {
+    const posture = pm.footPosture.toLowerCase();
+    if (posture.includes('flach')) return pickCoachPhrase('tip_footPosture_flat', COACH_PHRASE_BANK.tip_footPosture_flat);
+    if (posture.includes('steil')) return pickCoachPhrase('tip_footPosture_steep', COACH_PHRASE_BANK.tip_footPosture_steep);
+    if (posture.includes('geöffnet') || posture.includes('wenig eingedreht')) {
+      return pickCoachPhrase('tip_footPosture_open', COACH_PHRASE_BANK.tip_footPosture_open);
+    }
+    if (posture.includes('eingedreht')) {
+      return pickCoachPhrase('tip_footPosture_closed', COACH_PHRASE_BANK.tip_footPosture_closed);
+    }
+    return pickCoachPhrase('tip_footPosture_flat', COACH_PHRASE_BANK.tip_footPosture_flat);
+  }
+  if (weakKey === 'theta_ft_deg' || pm.followThroughTone !== 'ok') {
+    return pm.followThrough.includes('weit')
+      ? pickCoachPhrase('tip_followThrough_wide', COACH_PHRASE_BANK.tip_followThrough_wide)
+      : pickCoachPhrase('tip_followThrough_short', COACH_PHRASE_BANK.tip_followThrough_short);
+  }
+  if (weakKey === 'psi_n_deg') {
+    return pickCoachPhrase('tip_hitZone', COACH_PHRASE_BANK.tip_hitZone);
+  }
+  if (weakKey === 'E_tan') {
+    const spinTech = ['Innenseite-Effet', 'Aussenrist', 'Top-Spin'].includes(normalizeTechKey(techKey));
+    return spinTech
+      ? pickCoachPhrase('tip_effet_low', COACH_PHRASE_BANK.tip_effet_low)
+      : pickCoachPhrase('tip_effet_high', COACH_PHRASE_BANK.tip_effet_high);
+  }
+  if (pm.hitHeightTone !== 'ok') {
+    return pm.hitHeight.includes('niedrig')
+      ? pickCoachPhrase('tip_hitHeight_low', COACH_PHRASE_BANK.tip_hitHeight_low)
+      : pickCoachPhrase('tip_hitHeight_high', COACH_PHRASE_BANK.tip_hitHeight_high);
+  }
+  return pickCoachPhrase('tip_balanced', COACH_PHRASE_BANK.tip_balanced);
+}
+
 function buildShotCoachNarrative(shot) {
+  if (!shot || !shot.eval) {
+    return 'Mach einen Schuss, damit ich deine Bewegung direkt bewerten kann.';
+  }
+  const rec = shot.raw?.reconstructed || {};
   const ev = shot.eval;
-  const techMeta = getTechMetaOrCustom(shot.raw.technique);
+  const foot = shot.raw?.foot || appState.activeFoot;
+  const techKey = shot.raw?.technique || appState.selectedTech;
+  const techMeta = getTechMetaOrCustom(techKey);
+  const pm = evaluatePlayerMetrics(rec, ev, techKey, foot, shot.raw?.target_height ?? appState.targetHeight);
+  const kmh = fmt(finite(rec.v_ball_mps) * 3.6, 0);
   const clicked = shot.clickedGoal;
-  const modeName = shot.raw.mode || appState.selectedMode;
-  let result = `Schuss #${shot.sessionShotNumber} (${techMeta.title}) erreicht ${ev.overallScore}% Technik-Score`;
+  const modeName = shot.raw?.mode || appState.selectedMode;
+  const hiddenSignals = getShotHiddenDragSignals(shot);
 
+  // Satz 1: Konkrete Bewertung anhand echter Kennwerte + verdeckter Faktoren
+  let openBucket = 'opening_work';
+  if (ev.overallScore >= 84) openBucket = 'opening_top';
+  else if (ev.overallScore >= 66) openBucket = 'opening_solid';
+  const openBase = pickCoachPhrase(openBucket, COACH_PHRASE_BANK[openBucket])
+    .replaceAll('{tech}', techMeta.title)
+    .replaceAll('{kmh}', kmh);
+
+  let sentence1Tail = '';
+  if (hiddenSignals.length && ev.overallScore < 88) {
+    sentence1Tail = hiddenSignals[0].type === 'qomega'
+      ? pickCoachPhrase('hidden_qomega', COACH_PHRASE_BANK.hidden_qomega)
+      : pickCoachPhrase('hidden_alpha', COACH_PHRASE_BANK.hidden_alpha);
+  } else {
+    sentence1Tail = selectStrengthPhrase(ev, pm);
+  }
+  const sentence1 = `${openBase}${sentence1Tail}`;
+
+  // Satz 2: Genau EIN Körperhaltungs-Tipp + optional Präzision / Mauer / Time Attack
+  let sentence2 = '';
   if (shot.wallHit) {
-    result += ' und traf die Freistoßmauer (kein Tor). Achte auf etwas mehr Anstellwinkel am Fuß und aktiven Durchschwung, um über die Mauer zu kommen.';
-  } else if (clicked) {
-    const isGoal = isLocalOnTarget(clicked.y_goal_m, clicked.z_goal_m);
-    const placeLabel = clicked.placement || classifyGoalPlacement(clicked.y_goal_m, clicked.z_goal_m);
-    const wallNote = modeName === 'Freistöße'
-      ? (clicked.wall_context === 'ueber_mauer_ins_tor' ? ' · stark über die Mauer gezirkelt' : (clicked.wall_context === 'freies_eck' ? ' · ins freie Eck' : ''))
-      : '';
-    result += isGoal
-      ? ` und war ein Treffer (${placeLabel}${wallNote} · y ${fmt(clicked.y_goal_m, 2)} m / z ${fmt(clicked.z_goal_m, 2)} m).`
-      : ` und ging vorbei (${placeLabel} · y ${fmt(clicked.y_goal_m, 2)} m / z ${fmt(clicked.z_goal_m, 2)} m).`;
+    sentence2 = `${pickCoachPhrase('wall_hit', COACH_PHRASE_BANK.wall_hit)}.`;
   } else {
-    result += ' (tippe ins 2D-Tor, um Treffer & Lage auszuwerten).';
+    const bodyTip = selectBodyPostureTip(shot, ev, pm, techKey);
+    let contextTail = '.';
+    if (clicked) {
+      const z = clicked.zone || evaluateGoalPrecisionZone(clicked.y_goal_m, clicked.z_goal_m, appState.goalWidthM, appState.goalHeightM);
+      let pBucket = 'precision_mid';
+      if (z.pct === 0) pBucket = 'precision_miss';
+      else if (z.pct >= 90) pBucket = 'precision_top';
+      else if (z.pct >= 68) pBucket = 'precision_good';
+      contextTail = pickCoachPhrase(pBucket, COACH_PHRASE_BANK[pBucket]).replaceAll('{zoneLabel}', z.label);
+    } else if (modeName === 'Time Attack' && Number.isFinite(shot.taRemainingAtShot)) {
+      const sec = Math.max(0, Math.round(shot.taRemainingAtShot));
+      const taBucket = sec <= 12 ? 'time_attack_tight' : 'time_attack_calm';
+      contextTail = pickCoachPhrase(taBucket, COACH_PHRASE_BANK[taBucket]).replaceAll('{sec}', String(sec));
+    }
+    sentence2 = `${bodyTip}${contextTail}`;
   }
 
-  if (ev.topStrengths?.length) {
-    result += ` Stark umgesetzt: ${ev.topStrengths[0].label} (${ev.topStrengths[0].actualFormatted}).`;
-  }
-  if (ev.triggeredCaps?.length && ev.capPenalty > 0.5) {
-    result += ` Wichtigste Korrektur: ${ev.triggeredCaps[0].reason} (−${fmt(ev.capPenalty, 1)}%).`;
-  } else if (ev.topLosses?.length) {
-    const topL = ev.topLosses[0];
-    result += ` Wichtigster Hebel ist ${topL.label} (Ist ${topL.actualFormatted} statt ${topL.targetFormatted}): Fokussiere beim nächsten Anlauf gezielt Standfuß-Abstand und Fußspannung im Treffmoment.`;
-  } else {
-    result += ' Deine Ausführung liegt bereits voll im Zielkorridor – halte diesen Rhythmus konstant!';
-  }
-  return result;
+  // Satz 3: Kurzer, natürlicher Motivationssatz
+  let motBucket = 'motivate_push';
+  if (ev.overallScore >= 84) motBucket = 'motivate_high';
+  else if (ev.overallScore >= 66) motBucket = 'motivate_mid';
+  const sentence3 = pickCoachPhrase(motBucket, COACH_PHRASE_BANK[motBucket]);
+
+  return sanitizeCoachOutputText(`${sentence1} ${sentence2} ${sentence3}`);
 }
 
 function buildSessionCoachNarrative() {
   const d = getActiveDashboardData();
-  if (!d) return 'Für eine Verlaufsanalyse werden echte Sensorschüsse benötigt.';
+  if (!d) return 'Schieße zuerst ein paar Bälle, dann bekommst du eine Übersicht zur bisherigen Serie.';
   const shots = appState.sessionShots;
   const first = shots[0].eval.overallScore;
   const last = shots[shots.length - 1].eval.overallScore;
   const delta = last - first;
-  const avg = shots.reduce((a, s) => a + s.eval.overallScore, 0) / shots.length;
+  const avgKmh = fmt(shots.reduce((a, s) => a + finite(s.raw?.reconstructed?.v_ball_mps) * 3.6, 0) / shots.length, 0);
   const trend = delta > 2
-    ? 'Deine Technik-Qualität steigt im Verlauf sichtbar an.'
+    ? `Über deine ${shots.length} Schüsse bei rund ${avgKmh} km/h zeigt die Kurve klar nach oben.`
     : delta < -2
-      ? 'Die letzten Schüsse lagen etwas unter dem Startniveau – achte auf ruhige Vorbereitung ohne Ermüdung.'
-      : 'Deine Ausführung bleibt über die Serie stabil.';
-  const mainLever = d.eval.topLosses?.[0]
-    ? `Größter Hebel im Schnitt ist ${d.eval.topLosses[0].label} (Ø ${d.eval.topLosses[0].actualFormatted}, Ziel ${d.eval.topLosses[0].targetFormatted}).`
-    : 'Alle Kern-Parameter liegen im Durchschnitt im grünen Bereich.';
-  return `Über ${shots.length} Schüsse liegt dein Schnitt bei ${Math.round(avg)}%. ${trend} ${mainLever} Bleib bei sauberen, kontrollierten Wiederholungen.`;
+      ? `Bei den letzten von ${shots.length} Schüssen um ${avgKmh} km/h war etwas Unruhe drin – nimm dir vorm Anlauf wieder einen Atemzug mehr Zeit.`
+      : `Deine Serie aus ${shots.length} Schüssen bei durchschnittlich ${avgKmh} km/h läuft sehr konstant durch.`;
+  const latest = shots[shots.length - 1];
+  const pm = evaluatePlayerMetrics(latest.raw.reconstructed, latest.eval, latest.raw.technique, latest.raw.foot, latest.raw.target_height ?? appState.targetHeight);
+  const tip = selectBodyPostureTip(latest, latest.eval, pm, latest.raw.technique);
+  const mot = pickCoachPhrase('motivate_mid', COACH_PHRASE_BANK.motivate_mid);
+  return sanitizeCoachOutputText(`${trend} ${tip}. ${mot}`);
 }
 
 function addCoachMessage(role, text) {
@@ -5637,7 +7283,7 @@ async function askAiCoach(question) {
   addCoachMessage('user', q);
   const d = getActiveDashboardData();
   if (!d) {
-    pushCoachMessage('Für eine konkrete Einschätzung benötige ich zuerst einen echten Sensorschuss.');
+    pushCoachMessage('Gib mir zuerst einen Schuss auf das Tor, dann schauen wir direkt auf deine Haltung und Schusshärte.');
     return;
   }
   const refShot = d.shot || appState.sessionShots.at(-1);
@@ -5649,23 +7295,35 @@ async function askAiCoach(question) {
       return;
     }
   }
-  // Lokaler Offline-Fallback
+  updateCoachModeBadge('Offline-Coach');
   const rec = d.rec;
-  const psi = applyFootSign(rec.psi_n_deg, appState.activeFoot);
-  const roll = applyFootSign(rec.phi_roll_deg, appState.activeFoot);
+  const ev = d.eval;
+  const foot = d.shot?.raw?.foot || appState.activeFoot;
+  const tech = d.shot?.raw?.technique || appState.selectedTech;
+  const pm = evaluatePlayerMetrics(rec, ev, tech, foot, d.shot?.raw?.target_height ?? appState.targetHeight);
+  const kmh = fmt(finite(rec.v_ball_mps) * 3.6, 0);
+  const refPct = String(Math.round(finite(ev.vBallRel, 0) * 100));
+
   let answer;
   if (appState.displayMode === 'avg') {
     answer = buildSessionCoachNarrative();
   } else if (/stabil|knöchel|gelenk/i.test(q)) {
-    answer = `Deine Knöchel-Stabilität liegt bei ${fmt(rec.dtheta_norm, 3)} °/(m/s) (${rec.dtheta_norm < 0.1 ? 'sehr fest' : rec.dtheta_norm < 0.22 ? 'stabil' : 'mit Nachgeben'}). Spanne Fußspitze und Sprunggelenk schon vor dem Aufprall aktiv fest.`;
+    answer = pickCoachPhrase('ask_stability', COACH_PHRASE_BANK.ask_stability)
+      .replaceAll('{stability}', pm.stability);
   } else if (/kraft|übertrag|power|härte/i.test(q)) {
-    answer = `Deine Kraftübertragung beträgt ${Math.round(finite(rec.Q_omega) * 100)}% bei ${fmt(rec.M_eff_kg, 2)} kg effektiver Schlagmasse (${fmt(finite(rec.v_ball_mps) * 3.6, 1)} km/h). Ein verriegelter Knöchel bringt mehr Tempo als bloßes Durchreißen.`;
+    answer = pickCoachPhrase('ask_power', COACH_PHRASE_BANK.ask_power)
+      .replaceAll('{kmh}', kmh)
+      .replaceAll('{refPct}', refPct);
   } else if (/fuß|haltung|treff|kontakt/i.test(q)) {
-    answer = `Dein Treffpunkt liegt bei ${fmt(psi, 1)}° (${psi > 22 ? 'Innenrist' : psi < -22 ? 'Außenrist' : 'Frontal'}), Schuhneigung ${fmt(rec.theta_pitch_deg, 1)}°, Kippung ${fmt(roll, 1)}°. Positioniere den Standfuß bewusst passend zur Zieltechnik.`;
+    answer = pickCoachPhrase('ask_posture', COACH_PHRASE_BANK.ask_posture)
+      .replaceAll('{hitZone}', pm.hitZone)
+      .replaceAll('{footPosture}', pm.footPosture);
   } else {
     answer = buildShotCoachNarrative(refShot);
   }
-  pushCoachMessage(answer);
+  const clean = sanitizeCoachOutputText(answer);
+  recordCoachReply(clean);
+  pushCoachMessage(clean);
 }
 
 function handleAiCoachSubmit(event) {
@@ -5735,18 +7393,60 @@ function handleValidationIsGoalChange() {
   byId('validationMissWrap')?.classList.toggle('hidden', isGoal);
 }
 
+const COMPACT_VAL_QUALITY_SCORES = {
+  'Sauber (Referenz)': 9,
+  'Okay': 6,
+  'Fehlerhaft': 3
+};
+
+const COMPACT_VAL_ERROR_TAGS = [
+  'Rücklage',
+  'Zu weit vorgebeugt',
+  'Standbein falsch',
+  'Arm eng',
+  'Ferse nicht hoch',
+  'Wenig Durchschwung'
+];
+
 // Exakte 45-Spalten-Zuordnung (ungespiegelte Rohwerte, Dezimaltrennzeichen '.')
 function makeValidationRecord(shot, isValid = 1) {
   const rec = shot.raw.reconstructed || {};
   const cal = shot.raw.calibration || appState.calibration || {};
   const clicked = shot.clickedGoal;
   const wallHit = Boolean(shot.wallHit);
-  const techKey = normalizeTechKey(shot.raw.technique || appState.selectedTech);
+  const vMeta = shot.validationMeta || null;
+  const techKey = normalizeTechKey(vMeta?.technique || shot.raw.technique || appState.selectedTech);
   const footStr = (shot.raw.foot === 'L' || shot.raw.foot === 'left') ? 'left' : 'right';
   const modalOpen = Boolean(byId('modalValidation') && !byId('modalValidation').classList.contains('hidden'));
   const isGoalVal = (modalOpen && byId('validationIsGoal'))
     ? Number(byId('validationIsGoal').value === '1')
     : Number(wallHit ? 0 : (clicked ? isLocalOnTarget(clicked.y_goal_m, clicked.z_goal_m) : isLocalOnTarget(rec.y_goal_m, rec.z_goal_m)));
+
+  let techScoreVal = '';
+  let effetScoreVal = '';
+  let dipScoreVal = '';
+  if (isValid) {
+    if (!modalOpen && vMeta?.quality) {
+      const mappedScore = String(COMPACT_VAL_QUALITY_SCORES[vMeta.quality] || 6);
+      techScoreVal = mappedScore;
+      effetScoreVal = ['Innenseite-Effet', 'Aussenrist'].includes(techKey) ? mappedScore : '';
+      dipScoreVal = ['Flatterball', 'Top-Spin'].includes(techKey) ? mappedScore : '';
+    } else {
+      techScoreVal = byId('validationTechScore')?.value || '';
+      effetScoreVal = byId('validationEffetScore')?.value || '';
+      dipScoreVal = byId('validationDipScore')?.value || '';
+    }
+  }
+
+  const tagList = Array.isArray(vMeta?.tags) ? vMeta.tags.filter(Boolean) : [];
+  const noteStr = String(vMeta?.note ?? (modalOpen ? (byId('validationNotes')?.value || '') : '')).trim();
+  const valSummary = vMeta
+    ? [vMeta.quality || '', tagList.length ? tagList.join(', ') : '', noteStr].filter(Boolean).join(' | ')
+    : noteStr;
+  const rawEspType = shot.raw.shot_type || '';
+  const espShotWithTags = valSummary
+    ? (rawEspType ? `${rawEspType} | ${valSummary}` : valSummary)
+    : rawEspType;
 
   const vBallMps = Number.isFinite(Number(rec.v_ball_mps)) ? Number(rec.v_ball_mps) : 0;
   const vBallKmh = Number.isFinite(Number(rec.v_ball_kmh)) ? Number(rec.v_ball_kmh) : Number((vBallMps * 3.6).toFixed(2));
@@ -5760,12 +7460,12 @@ function makeValidationRecord(shot, isValid = 1) {
     goal_width_m: Number(finite(shot.raw.goal_width_m ?? appState.goalWidthM, 7.32).toFixed(2)),
     goal_height_m: Number(finite(shot.raw.goal_height_m ?? appState.goalHeightM, 2.44).toFixed(2)),
     target_technique: techKey,
-    esp_shot_type: shot.raw.shot_type || '',
+    esp_shot_type: espShotWithTags,
     height_level: shot.raw.height_level || 'mid',
     is_valid: isValid ? 1 : 0,
-    tech_score: isValid ? (byId('validationTechScore')?.value || '') : '',
-    effet_score: isValid ? (byId('validationEffetScore')?.value || '') : '',
-    dip_score: isValid ? (byId('validationDipScore')?.value || '') : '',
+    tech_score: techScoreVal,
+    effet_score: effetScoreVal,
+    dip_score: dipScoreVal,
     is_goal: isGoalVal,
     y_clicked_m: clicked ? clicked.y_goal_m : '',
     z_clicked_m: clicked ? clicked.z_goal_m : '',
@@ -5800,6 +7500,11 @@ function makeValidationRecord(shot, isValid = 1) {
     // Interne Metadaten (werden beim 45-Spalten-CSV-Export ignoriert)
     mode: shot.raw.mode || appState.selectedMode,
     wall_hit: wallHit,
+    notes: valSummary,
+    validation_quality: vMeta?.quality || '',
+    validation_tags: [...tagList],
+    validation_note: noteStr,
+    esp_shot_type_raw: rawEspType,
     _uid: shot.uid || `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     _uploaded: false
   };
@@ -5810,7 +7515,11 @@ function updateValidationRecordSensorFieldsInPlace(existingRecord, updatedShot) 
   const rec = updatedShot.raw?.reconstructed || updateShotRecFallback(updatedShot);
   const cal = updatedShot.calibration || updatedShot.raw?.calibration || {};
   existingRecord.goal_dist_m = Number(finite(updatedShot.goal_dist_m, existingRecord.goal_dist_m).toFixed(2));
-  existingRecord.esp_shot_type = updatedShot.shot_type || existingRecord.esp_shot_type;
+  const rawEspType = updatedShot.shot_type || existingRecord.esp_shot_type_raw || '';
+  existingRecord.esp_shot_type_raw = rawEspType;
+  existingRecord.esp_shot_type = existingRecord.notes
+    ? (rawEspType ? `${rawEspType} | ${existingRecord.notes}` : existingRecord.notes)
+    : rawEspType;
   existingRecord.height_level = updatedShot.height_level || existingRecord.height_level;
   RECONSTRUCTED_CSV_FIELDS.forEach(k => {
     if (k === 'on_target') {
@@ -5846,6 +7555,238 @@ function persistValidationRecord(record) {
   persistValidationRecordsList();
 }
 
+function checkAndUnlockCustomTechnique(techKey) {
+  const customObj = appState.customTechniques.find(c => c.id === techKey);
+  if (!customObj) return;
+  const validCount = getCustomTechValidShotCount(techKey);
+  if (validCount < MIN_CUSTOM_VALIDATION_SHOTS) return;
+  const wasUnlocked = Boolean(customObj.unlocked && customObj.learnedProfile);
+  const learned = computeBrowserCustomTechniqueProfile(techKey);
+  if (!learned) return;
+
+  customObj.learnedProfile = learned;
+  customObj.unlocked = true;
+  appState.modelParams.techniques[techKey] = structuredClone(learned);
+  persistCustomTechniques();
+  appState.sessionShots.forEach(s => {
+    s.eval = scoreCoachingMetrics(
+      s.raw.reconstructed,
+      s.raw.technique,
+      s.raw.foot,
+      appState.playerId,
+      s.raw.target_height ?? appState.targetHeight
+    );
+  });
+  refreshTrainingDashboardUI();
+  if (!wasUnlocked) {
+    appState.forcedCustomValidation = false;
+    showSensorToast(
+      'connected',
+      `"${customObj.title}" freigeschaltet!`,
+      '20 gültige Schüsse erreicht: Eigenes Profil aktiv & Synchronisation gestartet.'
+    );
+    uploadValidationCsvToGithub(true);
+  }
+}
+
+function populateCompactValTechOptions(selectedTech) {
+  const sel = byId('valCompactTechSelect');
+  if (!sel) return;
+  const opts = BASE_TECHNIQUE_ORDER.map(k => ({ value: k, label: getTechDisplayName(k) }));
+  appState.customTechniques.forEach(ct => {
+    if (ct && !isDeprecatedTech(ct.id)) {
+      opts.push({ value: ct.id, label: ct.title });
+    }
+  });
+  sel.innerHTML = opts
+    .map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`)
+    .join('');
+  const normalized = normalizeTechKey(selectedTech || appState.selectedTech);
+  if (opts.some(o => o.value === normalized)) {
+    sel.value = normalized;
+  }
+}
+
+function initCompactValidationForShot(shot) {
+  if (!shot) return;
+  const meta = shot.validationMeta;
+  const defaultTech = normalizeTechKey(shot.raw?.technique || appState.selectedTech);
+  appState.compactValState = meta ? {
+    shotUid: shot.uid,
+    technique: normalizeTechKey(meta.technique || defaultTech),
+    quality: meta.quality || '',
+    tags: Array.isArray(meta.tags) ? [...meta.tags] : [],
+    note: meta.note || '',
+    saved: Boolean(meta.saved),
+    invalid: Boolean(meta.invalid)
+  } : {
+    shotUid: shot.uid,
+    technique: defaultTech,
+    quality: '',
+    tags: [],
+    note: '',
+    saved: false,
+    invalid: false
+  };
+  syncCompactValidationPanelUI();
+}
+
+function syncCompactValidationPanelUI() {
+  const panel = byId('compactValidationPanel');
+  if (!panel) return;
+  const show = Boolean(appState.validationSession && appState.sessionShots.length > 0);
+  panel.classList.toggle('hidden', !show);
+  if (!show) return;
+
+  const latest = appState.sessionShots.at(-1);
+  if (!latest) return;
+  if (!appState.compactValState || appState.compactValState.shotUid !== latest.uid) {
+    initCompactValidationForShot(latest);
+    return;
+  }
+
+  const st = appState.compactValState;
+  const customObj = appState.customTechniques.find(c => c.id === st.technique);
+  const validSoFar = customObj ? getCustomTechValidShotCount(st.technique) : null;
+  const demoTag = latest.isDemo ? ' (Demo)' : '';
+  const shotLabel = (customObj && validSoFar < MIN_CUSTOM_VALIDATION_SHOTS)
+    ? `Schuss #${latest.sessionShotNumber}${demoTag} · ${validSoFar}/20`
+    : `Schuss #${latest.sessionShotNumber}${demoTag} · Serie ${Math.floor((latest.sessionShotNumber - 1) / 15) + 1}`;
+  setText('valCompactShotLabel', shotLabel);
+
+  populateCompactValTechOptions(st.technique);
+
+  const badge = byId('valCompactSavedBadge');
+  if (badge) {
+    if (st.invalid) {
+      badge.textContent = 'Ungültig';
+      badge.className = 'px-2 py-0.5 rounded-full kc-box-err kc-status-err text-[10px] font-extrabold';
+    } else if (st.saved) {
+      badge.textContent = 'Gespeichert';
+      badge.className = 'px-2 py-0.5 rounded-full kc-box-ok kc-status-ok text-[10px] font-extrabold';
+    } else {
+      badge.textContent = 'Offen';
+      badge.className = 'px-2 py-0.5 rounded-full kc-card-elevated text-[10px] font-bold kc-text-secondary';
+    }
+  }
+
+  document.querySelectorAll('#valCompactQualityGroup button[data-quality]').forEach(btn => {
+    const active = btn.dataset.quality === st.quality && !st.invalid;
+    btn.classList.toggle('kc-val-quality-active', active);
+  });
+
+  document.querySelectorAll('#valCompactTagsGroup button[data-tag]').forEach(btn => {
+    const active = Array.isArray(st.tags) && st.tags.includes(btn.dataset.tag);
+    btn.classList.toggle('kc-val-chip-active', active);
+  });
+
+  const noteInput = byId('valCompactNoteInput');
+  if (noteInput && noteInput.value !== (st.note || '')) {
+    noteInput.value = st.note || '';
+  }
+}
+
+function setCompactValTech(val) {
+  if (!appState.compactValState) return;
+  appState.compactValState.technique = normalizeTechKey(val || appState.selectedTech);
+  appState.compactValState.saved = false;
+  syncCompactValidationPanelUI();
+}
+
+function selectCompactValQuality(quality) {
+  if (!['Sauber (Referenz)', 'Okay', 'Fehlerhaft'].includes(quality)) return;
+  if (!appState.compactValState) return;
+  appState.compactValState.quality = quality;
+  appState.compactValState.saved = false;
+  appState.compactValState.invalid = false;
+  syncCompactValidationPanelUI();
+}
+
+function toggleCompactValTag(tag) {
+  if (!appState.compactValState || !tag) return;
+  const current = Array.isArray(appState.compactValState.tags) ? [...appState.compactValState.tags] : [];
+  if (tag === 'Standard') {
+    appState.compactValState.tags = current.includes('Standard') ? [] : ['Standard'];
+  } else {
+    const filtered = current.filter(t => t !== 'Standard');
+    const idx = filtered.indexOf(tag);
+    if (idx >= 0) filtered.splice(idx, 1);
+    else filtered.push(tag);
+    appState.compactValState.tags = filtered;
+  }
+  appState.compactValState.saved = false;
+  syncCompactValidationPanelUI();
+}
+
+function setCompactValNote(val) {
+  if (!appState.compactValState) return;
+  appState.compactValState.note = String(val || '');
+  appState.compactValState.saved = false;
+}
+
+function saveCompactValidationShot() {
+  const latest = appState.sessionShots.at(-1);
+  if (!latest || !appState.compactValState) return;
+  const st = appState.compactValState;
+  if (!st.quality) {
+    showSensorToast('disconnected', 'Bewertung fehlt', 'Bitte wähle Sauber (Referenz), Okay oder Fehlerhaft aus.');
+    return;
+  }
+  const cleanNote = String(byId('valCompactNoteInput')?.value ?? st.note ?? '').trim();
+  st.note = cleanNote;
+  st.saved = true;
+  st.invalid = false;
+
+  latest.validationMeta = {
+    technique: st.technique,
+    quality: st.quality,
+    tags: [...st.tags],
+    note: cleanNote,
+    saved: true,
+    invalid: false
+  };
+
+  const record = makeValidationRecord(latest, 1);
+  if (!latest.isDemo) {
+    persistValidationRecord(record);
+    checkAndUnlockCustomTechnique(st.technique);
+    showSensorToast('connected', 'Tags gespeichert', `${getTechDisplayName(st.technique)} · ${st.quality}`);
+  } else {
+    latest.demoValidationRecord = record;
+    showSensorToast('connected', 'Demo-Tags gespeichert', `${getTechDisplayName(st.technique)} · ${st.quality} (Demo wird nicht in CSV exportiert).`);
+  }
+  syncCompactValidationPanelUI();
+}
+
+function markCompactValidationShotInvalid() {
+  const latest = appState.sessionShots.at(-1);
+  if (!latest || !appState.compactValState) return;
+  const st = appState.compactValState;
+  const cleanNote = String(byId('valCompactNoteInput')?.value ?? st.note ?? '').trim();
+  st.note = cleanNote;
+  st.invalid = true;
+  st.saved = false;
+
+  latest.validationMeta = {
+    technique: st.technique,
+    quality: st.quality || 'Fehlerhaft',
+    tags: [...st.tags],
+    note: cleanNote,
+    saved: false,
+    invalid: true
+  };
+
+  const record = makeValidationRecord(latest, 0);
+  if (!latest.isDemo) {
+    persistValidationRecord(record);
+    showSensorToast('connected', 'Schuss als ungültig gespeichert', 'Im Validierungsdatensatz vermerkt.');
+  } else {
+    latest.demoValidationRecord = record;
+    showSensorToast('connected', 'Demo-Schuss als ungültig markiert', 'Lokale Markierung gesetzt.');
+  }
+  syncCompactValidationPanelUI();
+}
+
 function confirmValidationShot() {
   const shot = appState.currentValidationShot;
   if (!shot) return;
@@ -5870,42 +7811,7 @@ function confirmValidationShot() {
   byId('modalValidation')?.classList.add('hidden');
   appState.currentValidationShot = null;
 
-  // Prüfe 20-Schuss-Freischaltung für eigene Custom-Schusstechniken!
-  const customObj = appState.customTechniques.find(c => c.id === techKey);
-  if (customObj) {
-    const validCount = getCustomTechValidShotCount(techKey);
-    if (validCount >= MIN_CUSTOM_VALIDATION_SHOTS) {
-      const wasUnlocked = Boolean(customObj.unlocked && customObj.learnedProfile);
-      const learned = computeBrowserCustomTechniqueProfile(techKey);
-      if (learned) {
-        customObj.learnedProfile = learned;
-        customObj.unlocked = true;
-        appState.modelParams.techniques[techKey] = structuredClone(learned);
-        persistCustomTechniques();
-        // Aktuelle Session-Schüsse direkt gegen das neu gelernte Profil neu bewerten!
-        appState.sessionShots.forEach(s => {
-          s.eval = scoreCoachingMetrics(
-            s.raw.reconstructed,
-            s.raw.technique,
-            s.raw.foot,
-            appState.playerId,
-            s.raw.target_height ?? appState.targetHeight
-          );
-        });
-        refreshTrainingDashboardUI();
-        if (!wasUnlocked) {
-          appState.forcedCustomValidation = false;
-          showSensorToast(
-            'connected',
-            `🎉 "${customObj.title}" freigeschaltet!`,
-            `20 gültige Schüsse erreicht: Zielkorridore (15.–85. Perzentil) aktiv & Synchronisation mit GitHub/train.py gestartet.`
-          );
-          uploadValidationCsvToGithub(true);
-        }
-      }
-    }
-  }
-
+  checkAndUnlockCustomTechnique(techKey);
 }
 
 function markValidationShotInvalid() {
@@ -6466,6 +8372,8 @@ function confirmDiscardAndExit() {
   appState.forcedCustomValidation = false;
   appState.sessionShots = [];
   appState.currentPendingShot = null;
+  if (appState.compactValState) appState.compactValState.shotUid = null;
+  byId('compactValidationPanel')?.classList.add('hidden');
   byId('modalValidation')?.classList.add('hidden');
   navigateTo('screen-home');
   showSensorToast('connected', 'Training verworfen', 'Die Einheit wurde ohne Speichern beendet.');
@@ -6482,6 +8390,8 @@ async function commitSaveSession() {
     appState.forcedCustomValidation = false;
     appState.sessionShots = [];
     appState.currentPendingShot = null;
+    if (appState.compactValState) appState.compactValState.shotUid = null;
+    byId('compactValidationPanel')?.classList.add('hidden');
     navigateTo('screen-home');
     return;
   }
@@ -6534,6 +8444,8 @@ async function commitSaveSession() {
   appState.forcedCustomValidation = false;
   appState.sessionShots = [];
   appState.currentPendingShot = null;
+  if (appState.compactValState) appState.compactValState.shotUid = null;
+  byId('compactValidationPanel')?.classList.add('hidden');
   navigateTo('screen-home');
   showSensorToast('connected', 'Training gespeichert', `${entry.mode} – ${getTechDisplayName(entry.technique)} wurde in der Historie gespeichert.`);
 }
@@ -6712,6 +8624,18 @@ window.addEventListener('online', () => {
   if (appState.pendingGithubUploads.length > 0 && getGithubPat()) {
     retryPendingGithubUploads();
   }
+});
+
+let bootHeatmapResizeTimer = null;
+window.addEventListener('resize', () => {
+  if (bootHeatmapResizeTimer) clearTimeout(bootHeatmapResizeTimer);
+  bootHeatmapResizeTimer = setTimeout(() => {
+    if (appState.screen === 'screen-training') {
+      renderFootHeatmap('trainingShoeSvg', appState.displayMode, appState.activeFoot);
+    } else if (appState.screen === 'screen-report') {
+      renderFootHeatmap('reportShoeSvg', 'avg', appState.activeFoot);
+    }
+  }, 120);
 });
 
 window.addEventListener('DOMContentLoaded', async () => {

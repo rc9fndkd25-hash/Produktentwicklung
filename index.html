@@ -379,6 +379,15 @@
       color: #FFFFFF !important;
       border-color: var(--status-err) !important;
     }
+    .kc-btn-stand-warn {
+      background-color: var(--status-warn) !important;
+      color: #FFFFFF !important;
+      border-color: var(--status-warn) !important;
+    }
+    .kc-btn-stand-pending {
+      opacity: 0.85;
+      cursor: wait;
+    }
 
     .kc-status-ok { color: var(--status-ok); }
     .kc-status-err { color: var(--status-err); }
@@ -2973,7 +2982,8 @@ const appState = {
     imu_ok: null, sys_state: '–', goal_dist_m: 16.0, battery_v: null, battery_pct: null,
     latest_shot_id: null, pending_shots: 0, reject_count: 0, last_reject_code: 'NONE',
     ax_g: null, ay_g: null, az_g: null,
-    gx_dps: null, gy_dps: null, gz_dps: null, u: null, theta_pitch_deg: null, phi_roll_deg: null
+    gx_dps: null, gy_dps: null, gz_dps: null, u: null, theta_pitch_deg: null, phi_roll_deg: null,
+    stand_cal_id: null, stand_cal_ok: null
   },
   taWindowSec: 15,
   taPhase: 'idle',
@@ -3009,6 +3019,14 @@ const BLE = {
 
 let toastTimer = null;
 let standCalBtnTimer = null;
+const standCalWaitState = {
+  active: false,
+  token: 0,
+  baseStandCalId: null,
+  baseCalibCount: 0,
+  baseStandCalOk: null,
+  timeoutTimer: null
+};
 let coachManualGoalTimer = null;
 let rejectedBannerTimer = null;
 let rejectedBannerHideTimer = null;
@@ -3927,14 +3945,17 @@ function showSensorToast(type, headline, bodyText, durationMs = 4800) {
   const box = byId('sensorPopupBox');
   const badge = byId('sensorPopupBadge');
   const isOk = type === 'connected' || type === 'ok';
+  const isWarn = type === 'warn' || type === 'warning';
   if (box) {
     box.className = 'pointer-events-auto w-full max-w-[375px] rounded-2xl p-4 shadow-2xl border-2 flex items-start gap-3.5 kc-modal-panel';
-    box.style.borderColor = isOk ? 'var(--status-ok)' : 'var(--status-err)';
+    box.style.borderColor = isOk ? 'var(--status-ok)' : (isWarn ? 'var(--status-warn)' : 'var(--status-err)');
   }
   if (badge) {
     badge.className = isOk
       ? 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-base kc-box-ok kc-status-ok'
-      : 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-base kc-box-err kc-status-err';
+      : (isWarn
+        ? 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-base kc-box-warn kc-status-warn'
+        : 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-base kc-box-err kc-status-err');
     badge.textContent = isOk ? '✓' : '!';
   }
   banner.classList.remove('hidden', 'opacity-0', '-translate-y-3');
@@ -4169,6 +4190,8 @@ async function connectSensorFromUserGesture() {
 
     appState.live.reject_count = 0;
     appState.live.last_reject_code = 'NONE';
+    appState.live.stand_cal_id = null;
+    appState.live.stand_cal_ok = null;
     appState.sensorConnected = true;
     syncSensorHeaderUI();
     await acquireScreenWakeLock();
@@ -4198,6 +4221,9 @@ async function connectSensorFromUserGesture() {
 
 function handleGattDisconnected() {
   appState.sensorConnected = false;
+  appState.live.stand_cal_id = null;
+  appState.live.stand_cal_ok = null;
+  cancelPendingStandCalibration(true);
   BLE.server = null;
   BLE.shotCharacteristic = null;
   BLE.liveCharacteristic = null;
@@ -4335,7 +4361,7 @@ function processLivePayload(payload) {
   const fields = [
     'imu_ok', 'sys_state', 'goal_dist_m', 'battery_v', 'battery_pct', 'latest_shot_id',
     'pending_shots', 'reject_count', 'last_reject_code', 'ax_g', 'ay_g', 'az_g', 'gx_dps', 'gy_dps', 'gz_dps', 'u',
-    'theta_pitch_deg', 'phi_roll_deg'
+    'theta_pitch_deg', 'phi_roll_deg', 'stand_cal_id', 'stand_cal_ok'
   ];
   for (const key of fields) {
     if (payload[key] !== undefined) appState.live[key] = payload[key];
@@ -4360,6 +4386,8 @@ function processLivePayload(payload) {
     }
     syncGoalCalibrationHeader();
   }
+
+  evaluateStandCalFromLivePayload(payload);
 
   // Reboot-Detektion beim ersten Status-JSON nach BLE-Connect (Abschnitt 2.5)
   if (BLE.awaitingFirstStatusSync && payload.latest_shot_id !== undefined) {
@@ -5952,27 +5980,176 @@ function setStandCalButtonsVisual(state, labelText) {
   ['btnHomeStandCal', 'btnTrainingStandCal'].forEach(id => {
     const btn = byId(id);
     if (!btn) return;
-    btn.classList.remove('kc-btn-stand-ok', 'kc-btn-stand-err');
+    btn.classList.remove('kc-btn-stand-ok', 'kc-btn-stand-err', 'kc-btn-stand-warn', 'kc-btn-stand-pending');
     if (state === 'ok') btn.classList.add('kc-btn-stand-ok');
     else if (state === 'err') btn.classList.add('kc-btn-stand-err');
+    else if (state === 'warn') btn.classList.add('kc-btn-stand-warn');
+    else if (state === 'pending') btn.classList.add('kc-btn-stand-pending');
+    btn.disabled = (state === 'pending');
     btn.textContent = labelText || 'Sensor im Stand nullen';
   });
 }
 
-async function triggerStandCalibration() {
-  const ok = await enqueueBleCommand({ cmd: 'stand_cal' }, true);
-  if (standCalBtnTimer) clearTimeout(standCalBtnTimer);
-  if (ok) {
-    setStandCalButtonsVisual('ok', '✓ Genullt');
-    showSensorToast('connected', '✓ Genullt', 'Standkalibrierung (stand_cal) erfolgreich an den Sensor gesendet.', 2500);
+function cancelPendingStandCalibration(resetVisual = false) {
+  standCalWaitState.active = false;
+  if (standCalWaitState.timeoutTimer) {
+    clearTimeout(standCalWaitState.timeoutTimer);
+    standCalWaitState.timeoutTimer = null;
+  }
+  if (resetVisual) {
+    if (standCalBtnTimer) {
+      clearTimeout(standCalBtnTimer);
+      standCalBtnTimer = null;
+    }
+    setStandCalButtonsVisual('idle', 'Sensor im Stand nullen');
+  }
+}
+
+function finishStandCalFeedback(kind, btnLabel, toastHeadline, toastBody, durationMs = 2500) {
+  cancelPendingStandCalibration(false);
+  if (standCalBtnTimer) {
+    clearTimeout(standCalBtnTimer);
+    standCalBtnTimer = null;
+  }
+  if (kind === 'ok') {
+    setStandCalButtonsVisual('ok', btnLabel);
+    showSensorToast('connected', toastHeadline, toastBody, durationMs);
+  } else if (kind === 'warn') {
+    setStandCalButtonsVisual('warn', btnLabel);
+    showSensorToast('warn', toastHeadline, toastBody, durationMs);
   } else {
-    setStandCalButtonsVisual('err', 'Nicht verbunden');
-    showSensorToast('disconnected', 'Nicht verbunden', 'Sensor getrennt – Standkalibrierung konnte nicht gesendet werden.', 2500);
+    setStandCalButtonsVisual('err', btnLabel);
+    showSensorToast('disconnected', toastHeadline, toastBody, durationMs);
   }
   standCalBtnTimer = setTimeout(() => {
     setStandCalButtonsVisual('idle', 'Sensor im Stand nullen');
     standCalBtnTimer = null;
-  }, 2500);
+  }, durationMs);
+}
+
+function evaluateStandCalFromLivePayload(payload) {
+  if (!standCalWaitState.active || !payload || typeof payload !== 'object') return;
+  const isStatusPacket = (
+    payload.sys_state !== undefined ||
+    payload.imu_ok !== undefined ||
+    payload.stand_cal_id !== undefined ||
+    payload.stand_cal_ok !== undefined
+  );
+  if (!isStatusPacket) return;
+
+  const hasStandCalId = (
+    payload.stand_cal_id !== undefined &&
+    payload.stand_cal_id !== null &&
+    Number.isFinite(Number(payload.stand_cal_id))
+  );
+  const rawCnt = payload.calibration?.count ?? payload.calibration?.calib_count ?? appState.calibration?.count ?? 0;
+  const incomingCount = Number.isFinite(Number(rawCnt)) ? Number(rawCnt) : 0;
+
+  if (hasStandCalId) {
+    const incomingId = Number(payload.stand_cal_id);
+    if (standCalWaitState.baseStandCalId === null) {
+      if (incomingId <= 0) {
+        standCalWaitState.baseStandCalId = 0;
+        return;
+      }
+    } else if (incomingId <= standCalWaitState.baseStandCalId) {
+      return;
+    }
+
+    const isOk = payload.stand_cal_ok === true ||
+      (payload.stand_cal_ok === undefined && incomingCount > standCalWaitState.baseCalibCount);
+    if (isOk) {
+      finishStandCalFeedback(
+        'ok',
+        '✓ Genullt',
+        '✓ Genullt',
+        'Sensor im Stand erfolgreich kalibriert.',
+        2500
+      );
+    } else {
+      finishStandCalFeedback(
+        'warn',
+        'Bitte stillstehen',
+        'Bitte kurz stillstehen & erneut tippen',
+        'Bewegung oder Schräglage erkannt – bitte ruhig im Stand wiederholen.',
+        2500
+      );
+    }
+    return;
+  }
+
+  // Fallback für Firmware ohne stand_cal_id
+  if (standCalWaitState.baseStandCalId !== null) return;
+  if (incomingCount > standCalWaitState.baseCalibCount) {
+    finishStandCalFeedback(
+      'ok',
+      '✓ Genullt',
+      '✓ Genullt',
+      'Sensor im Stand erfolgreich kalibriert.',
+      2500
+    );
+  } else if (payload.stand_cal_ok === false && standCalWaitState.baseStandCalOk !== false) {
+    finishStandCalFeedback(
+      'warn',
+      'Bitte stillstehen',
+      'Bitte kurz stillstehen & erneut tippen',
+      'Bewegung oder Schräglage erkannt – bitte ruhig im Stand wiederholen.',
+      2500
+    );
+  }
+}
+
+async function triggerStandCalibration() {
+  if (!appState.sensorConnected || !BLE.commandCharacteristic) {
+    finishStandCalFeedback(
+      'err',
+      'Nicht verbunden',
+      'Nicht verbunden',
+      'Sensor getrennt – Standkalibrierung konnte nicht gesendet werden.',
+      2500
+    );
+    return;
+  }
+  if (standCalWaitState.active) return;
+
+  if (standCalBtnTimer) {
+    clearTimeout(standCalBtnTimer);
+    standCalBtnTimer = null;
+  }
+
+  const curIdRaw = appState.live?.stand_cal_id;
+  const hasKnownId = curIdRaw !== null && curIdRaw !== undefined && Number.isFinite(Number(curIdRaw));
+  const curCountRaw = appState.calibration?.count ?? appState.calibration?.calib_count ?? 0;
+
+  const reqToken = ++standCalWaitState.token;
+  standCalWaitState.active = true;
+  standCalWaitState.baseStandCalId = hasKnownId ? Number(curIdRaw) : null;
+  standCalWaitState.baseCalibCount = Number.isFinite(Number(curCountRaw)) ? Number(curCountRaw) : 0;
+  standCalWaitState.baseStandCalOk = appState.live?.stand_cal_ok ?? null;
+
+  setStandCalButtonsVisual('pending', 'Nullen …');
+
+  standCalWaitState.timeoutTimer = setTimeout(() => {
+    if (!standCalWaitState.active || standCalWaitState.token !== reqToken) return;
+    finishStandCalFeedback(
+      'warn',
+      'Bitte stillstehen',
+      'Bitte kurz stillstehen & erneut tippen',
+      'Keine Bestätigung innerhalb von 3 s vom Sensor empfangen.',
+      2500
+    );
+  }, 3000);
+
+  const ok = await enqueueBleCommand({ cmd: 'stand_cal' }, true);
+  if (!ok && standCalWaitState.active && standCalWaitState.token === reqToken) {
+    finishStandCalFeedback(
+      'err',
+      'Nicht verbunden',
+      'Nicht verbunden',
+      'Sensor getrennt – Standkalibrierung konnte nicht gesendet werden.',
+      2500
+    );
+  }
 }
 
 function updateGoalPrecisionCardUI(shot) {
